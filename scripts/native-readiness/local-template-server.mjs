@@ -41,7 +41,7 @@ function latest(platform, hostApp) {
     status: 'ACTIVE', releaseId: `template-${phase}`, releaseSequence: sequence,
     selectionSchemaVersion: 1,
     selection: { kind: 'full', policyRevision: String(revision), reason: 'latest_full' },
-    versionCodeRange: { min: '1', max: '999999999' }, lynxSdkRange: { min: '4.1', max: '4.1.0' },
+    versionCodeRange: { min: '1', max: '999999999' }, lynxSdkRange: { min: '4.1', max: '4.3.0' },
     asyncBundleManifest: asyncRef,
     changedBundles: names.map((name, index) => ({
       pageId: index + 1, bundlePath: name, bundleUrl: `${origin}/files/${name}`,

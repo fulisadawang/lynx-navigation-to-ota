@@ -4,13 +4,13 @@
 
 | 平台 | Lynx / PrimJS | Service / XElement | 默认启用 |
 |---|---|---|---:|
-| Android | Lynx/Service/XElement `4.1.0`；PrimJS `4.1.1` | 同左 | 是 |
-| iOS | Lynx/Service/XElement `4.1.0`；PrimJS `4.1.1` | 同左 | 是 |
-| HarmonyOS | Lynx/Service/XElement `4.1.0`；PrimJS `4.1.1` | OHPM 官方包 | 是 |
+| Android | Lynx/Service/XElement `4.3.0`；PrimJS `4.3.0` | 同左 | 是 |
+| iOS | Lynx/Service/XElement `4.3.0`；PrimJS `4.3.0` | 同左 | 是 |
+| HarmonyOS | Lynx/Service/XElement `4.2.0`；PrimJS `4.2.1` | OHPM 官方包 | 是 |
 | Sparkling Playground UI | `main` 源码参考 | iOS 默认首页，重新构建为 Lynx 4.1 Bundle | 否 |
 | Sparkling Native Runtime | `main` 源码参考 | 不加入默认主链路 | 否 |
 
-HarmonyOS 当前使用官方 Lynx/Service/XElement `4.1.0` OHPM 包和 PrimJS `4.1.1`；版本通过根 `parameter.json` 传递，不能把 Android Maven 坐标机械改写成不存在的 Harmony 包。
+HarmonyOS 当前使用官方 Lynx/Service/XElement `4.2.0` OHPM 包和 PrimJS `4.2.1`；模块依赖与根 `parameter.json` 保持同版，Gfx 由根工程 override 指向本地 HAR，不能把 Android Maven 坐标机械改写成不存在的 Harmony 包。
 
 ## XElement 边界
 

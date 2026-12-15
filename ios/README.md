@@ -1,6 +1,6 @@
-# iOS Lynx 4.1 Shell
+# iOS Lynx 4.3 Shell
 
-技术栈：Swift、UIKit、CocoaPods、Lynx 4.1。
+技术栈：Swift、UIKit、CocoaPods、Lynx 4.3。
 
 主工程使用 Swift + UIKit；Shell Runtime 与地图能力分别收进显式 CocoaPods Module
 `LynxShellKit` 和 `LynxMapKit`，Sample App 不再直接编译壳源码。`LynxShellKit` 默认安装
@@ -26,7 +26,7 @@
 - `LynxShellModule`：页面打开、关闭、隔离存储、AppInfo 与媒体方法。
 - `ShellMediaBridge`：相册/相机选择、上传、下载和 Data URL 落盘。
 
-## XElement 4.1 全量接入
+## XElement 4.3 全量接入
 
 `LynxShellKit.podspec` 已显式声明 `Input`、`BlurView`、`Overlay`、
 `ScrollCoordinator`、`ViewPager`、`WebView`、`SVG`、`Refresh`、`Markdown` 与
@@ -35,7 +35,7 @@
 
 `Behavior` 通过官方 `LYNX_LAZY_REGISTER_*` 机制自动完成组件映射，宿主不重复手工注册。`Native/LynxNativeRuntime.m` 还导入了全部组件公开头和 AutoRegistry 头，作为真实编译时的缺失检测哨兵。`project.yml` 与 Debug/Release Target 均加入 `-ObjC`，保证静态 Framework 内的自动注册类被链接。
 
-该范围严格对应 Lynx 4.1.0 的 `XElement` Specs，详情见根目录 [XELEMENT_INTEGRATION.md](../XELEMENT_INTEGRATION.md)。
+该范围使用 Lynx 4.3.0 的 `XElement` Specs，详情见根目录 [XELEMENT_INTEGRATION.md](../XELEMENT_INTEGRATION.md)。
 
 ## 工程入口
 

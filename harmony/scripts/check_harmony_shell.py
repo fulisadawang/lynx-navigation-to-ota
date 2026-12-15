@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lynx 4.1 HarmonyOS 壳静态验收。
+"""Lynx 4.2 HarmonyOS 壳静态验收。
 
 只检查源码、配置和跨文件契约；不会下载 OHPM 依赖，也不会替代 DevEco/Hvigor 编译。
 """
@@ -168,8 +168,8 @@ def versions_and_dependencies() -> None:
     dependencies = module_package["dependencies"]
 
     require(root_package["dependencies"].get("@lynx/primjs") == "@param:dependencies.primjs_version", "HarmonyOS PrimJS 使用独立版本参数")
-    require(params["dependencies"].get("lynx_version") == "4.1.0", "HarmonyOS Lynx OHPM 映射固定为 4.1.0")
-    require(params["dependencies"].get("primjs_version") == "4.1.1", "HarmonyOS PrimJS 固定为 4.1.1")
+    require(params["dependencies"].get("lynx_version") == "4.2.0", "HarmonyOS Lynx OHPM 映射固定为 4.2.0")
+    require(params["dependencies"].get("primjs_version") == "4.2.1", "HarmonyOS PrimJS 固定为 4.2.1")
 
     expected_lynx = {
         "@lynx/gfx",
@@ -188,9 +188,9 @@ def versions_and_dependencies() -> None:
     actual_lynx = {name for name in dependencies if name.startswith("@lynx/")}
     require(actual_lynx == expected_lynx, "HarmonyOS Lynx/Service/XElement OHPM 依赖清单完整（含 Video）")
     require(
-        all(dependencies[name] == "@param:dependencies.lynx_version" for name in expected_lynx if name != "@lynx/gfx")
-        and dependencies.get("@lynx/gfx") == "file:../lynx_gfx",
-        "HarmonyOS @lynx/* 统一引用 4.1.0 参数，Gfx 使用同版本本地原生包",
+        all(dependencies[name] == params["dependencies"]["lynx_version"] for name in expected_lynx)
+        and root_package["overrides"]["@lynx/gfx"] == "file:./lynx_gfx",
+        "HarmonyOS @lynx/* 统一使用 4.2.0，Gfx 使用同版本本地原生包",
     )
     require("@lynx/xelement_animax" not in dependencies, "HarmonyOS 不声明没有稳定 OHPM 包的 AnimaX")
     require(dependencies.get("@ohos/imageknifepro") == "1.0.9", "HarmonyOS ImageKnifePro 固定为官方 Explorer 使用的 1.0.9")
@@ -208,12 +208,12 @@ def versions_and_dependencies() -> None:
     profile = load_json("build-profile.json5")
     require(
         gfx_package.get("name") == "@lynx/gfx"
-        and gfx_package.get("version") == "4.1.0"
+        and gfx_package.get("version") == "4.2.0"
         and gfx_package.get("dependencies", {}).get("liblynxgfx.so") == "file:./src/main/ets/types/liblynxgfx"
         and gfx_module.get("name") == "lynx_gfx"
         and gfx_module.get("type") == "har"
         and any(module.get("name") == "lynx_gfx" for module in profile.get("modules", [])),
-        "HarmonyOS Gfx 本地 HAR 与 4.1.0 工程模块已注册",
+        "HarmonyOS Gfx 本地 HAR 与 4.2.0 工程模块已注册",
     )
     gfx_libs = [
         ROOT / "lynx_gfx/libs/arm64-v8a/liblynxgfx.so",
@@ -828,7 +828,7 @@ def main() -> int:
             fail(f"检查器内部异常 {check.__name__}: {exc}")
 
     if not args.quiet:
-        print("Lynx 4.1 HarmonyOS Shell 静态验收")
+        print("Lynx 4.2 HarmonyOS Shell 静态验收")
         print(f"工程目录: {ROOT}")
         print("说明: 本脚本只检查源码与配置；DevEco/Hvigor/HAP 构建结果需单独验收。\n")
         for message in PASS:

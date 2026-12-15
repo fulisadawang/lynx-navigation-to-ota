@@ -23,8 +23,8 @@ def main():
     if info.get("CFBundleIdentifier") != "com.codex.lynx.bundleloading":
         raise ValueError("仅允许配置独立的 com.codex.lynx.bundleloading 测试产物")
     resources = plistlib.loads((app / "LynxResources.bundle/Info.plist").read_bytes())
-    if resources.get("CFBundleIdentifier") != "org.cocoapods.LynxResources" or resources.get("CFBundleShortVersionString") != "4.1.0":
-        raise ValueError("真实 LynxResources metadata 必须保持可信 ID 和 4.1.0 版本")
+    if resources.get("CFBundleIdentifier") != "org.cocoapods.LynxResources" or resources.get("CFBundleShortVersionString") != "4.3.0":
+        raise ValueError("真实 LynxResources metadata 必须保持可信 ID 和 4.3.0 版本")
     metadata = json.loads((args.fixture_dir / "fixture-metadata.json").read_text())
     destination = app / "BundleLoadingFixtures"
     if destination.exists():

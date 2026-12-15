@@ -468,15 +468,15 @@ full/gray metadata 或用户变更不复制 CAS。100→1 只下载缺失 1、�
 ```bash
 node android/app/scripts/sync_ota_bundles_to_assets.mjs \
   --base-url https://ota.example.com --env TEST --host-app capp \
-  --target android --platform android --versioncode 120 --lynx-sdk-version 4.1.0
+  --target android --platform android --versioncode 120 --lynx-sdk-version 4.3.0
 
 node android/app/scripts/sync_ota_bundles_to_assets.mjs \
   --base-url https://ota.example.com --env TEST --host-app capp \
-  --target ios --platform ios --versioncode 800 --lynx-sdk-version 4.1.0
+  --target ios --platform ios --versioncode 800 --lynx-sdk-version 4.3.0
 
 node android/app/scripts/sync_ota_bundles_to_assets.mjs \
   --base-url https://ota.example.com --env TEST --host-app capp \
-  --target harmony --platform harmony --versioncode 25 --lynx-sdk-version 4.1.0
+  --target harmony --platform harmony --versioncode 25 --lynx-sdk-version 4.2.0
 ```
 
 `--versioncode` 与 `--lynx-sdk-version` 必填，SDK 值也必须对应实际打包依赖。`--platform` 默认等于 target，显式提供也必须一致。

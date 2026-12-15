@@ -31,7 +31,7 @@ android {
 dependencies {
     // 宿主 LynxShell 提供 Lynx 运行时；本 Module 只使用 Android framework 和自有 dispatcher。
     // 宿主 LynxShell 提供 4.1 Runtime；此 Module 继续只编译引用，不打包第二份 Runtime。
-    compileOnly("org.lynxsdk.lynx:lynx:4.1.0")
+    compileOnly("org.lynxsdk.lynx:lynx:4.3.0")
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

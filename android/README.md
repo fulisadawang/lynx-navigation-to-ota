@@ -1,6 +1,6 @@
-# Android Lynx 4.1 Shell
+# Android Lynx 4.3 Shell
 
-技术栈：Kotlin、Android Views、Material Components、Lynx 4.1。
+技术栈：Kotlin、Android Views、Material Components、Lynx 4.3。
 
 ## 主要结构
 
@@ -11,13 +11,13 @@
 - `LynxRuntimeInitializer`：初始化 Fresco、Image/Log/HTTP Service、`LynxEnv` 和 Native Module。
 - `LynxShellActivity`：一个页面一个容器，管理系统栏、Toolbar、错误态和 `LynxView.destroy()`。
 - `LynxContainerFactory`：集中配置 Builder、线程策略、尺寸、密度和 globalProps。
-- `XElementRuntime`：把 Lynx 4.1 全量 XElement Behavior 统一安装到每个 Builder。
+- `XElementRuntime`：把 Lynx 4.3 全量 XElement Behavior 统一安装到每个 Builder。
 - `ShellTemplateProvider`：本地 / HTTPS Bundle、安全校验、体积限制、取消和错误回传。
 - `LynxRouteParser`：解析 Intent、`lynxshell`、Sparkling hybrid 和 Explorer local 地址。
 - `LynxShellModule`：Lynx 调宿主的稳定能力协议。
 - `ShellMediaBridge`：保留五个旧媒体 ABI，经过宿主安装的 `LynxNativeMediaHost` 接到独立 Cap 媒体后端。系统选择器、原生预览、上传/下载及 Data URL 均按实际 View owner 执行；接线与当前验证边界见 [原生媒体统一](../docs/native-media-v1/README.md)。
 
-## XElement 4.1 全量接入
+## XElement 4.3 全量接入
 
 `lynx-shell/build.gradle.kts` 已显式声明：
 
@@ -41,11 +41,11 @@ SVG、Markdown、Refresh 所需的 `lynxtextra:0.1.1`、`servalsvg:0.0.2`、
 `XElementBehaviors().create()` 聚合注册。`consumer-rules.pro` 同时保留反射入口，
 业务侧打开 R8 后会自动合并。
 
-`xelement-video:4.1.0` 提供实验性的 `<video>`，由 4.1 的聚合 `BehaviorGenerator` 注册，
+`xelement-video:4.3.0` 提供实验性的 `<video>`，由聚合 `BehaviorGenerator` 注册，
 业务 Bundle 可以直接使用。AnimaX 宿主接入已拆到独立专项分支；官方聚合器可能携带其传递依赖。
 
-该范围对应 Lynx 4.1 Explorer，核心依赖组合为 Lynx/Service/XElement `4.1.0` 与
-PrimJS `4.1.1`。组件注册边界见 `lynx-shell/src/main/java/com/example/lynxshell/runtime/XElementRuntime.kt`。
+当前核心依赖组合为 Lynx/Service/XElement `4.3.0` 与
+PrimJS `4.3.0`。组件注册边界见 `lynx-shell/src/main/java/com/example/lynxshell/runtime/XElementRuntime.kt`。
 
 ## 使用步骤
 

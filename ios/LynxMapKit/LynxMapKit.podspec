@@ -33,7 +33,7 @@ Pod::Spec.new do |spec|
     'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO',
   }
 
-  spec.dependency 'Lynx/Framework', '4.1.0'
+  spec.dependency 'Lynx/Framework', '4.3.0'
   spec.dependency 'AMap3DMap', '11.2.100'
   spec.dependency 'AMapLocation', '2.12.3'
   spec.dependency 'AMapSearch', '9.8.1'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lynx 4.1 原生壳静态验收脚本。
+"""Lynx 4.3 原生壳静态验收脚本。
 
 本脚本只验证源码结构、配置、语法可解析性与跨端契约一致性；
 不会下载 Maven/CocoaPods 依赖，也不会替代 Gradle/Xcode 真正编译。
@@ -234,18 +234,18 @@ def versions() -> None:
         "org.lynxsdk.lynx:lynx-service-log",
         "org.lynxsdk.lynx:lynx-service-http",
     ]
-    missing_core = [artifact for artifact in android_core_artifacts if f'{artifact}:4.1.0' not in gradle]
+    missing_core = [artifact for artifact in android_core_artifacts if f'{artifact}:4.3.0' not in gradle]
     require(
         not missing_core,
-        "Android Lynx/JSSDK/Trace/Service 核心依赖统一为 4.1.0，PrimJS 使用官方 4.1.1"
+        "Android Lynx/JSSDK/Trace/Service 核心依赖统一为 4.3.0，PrimJS 使用官方 4.3.0"
         if not missing_core
-        else f"Android 缺少 4.1.0 核心依赖: {', '.join(missing_core)}",
+        else f"Android 缺少 4.3.0 核心依赖: {', '.join(missing_core)}",
     )
     require(
-        'org.lynxsdk.lynx:primjs:4.1.1' in gradle,
-        "Android PrimJS 使用官方 4.1.1"
-        if 'org.lynxsdk.lynx:primjs:4.1.1' in gradle
-        else "Android PrimJS 未固定为官方 4.1.1",
+        'org.lynxsdk.lynx:primjs:4.3.0' in gradle,
+        "Android PrimJS 使用官方 4.3.0"
+        if 'org.lynxsdk.lynx:primjs:4.3.0' in gradle
+        else "Android PrimJS 未固定为官方 4.3.0",
     )
 
     expected_android_xelement = {
@@ -263,7 +263,7 @@ def versions() -> None:
     }
     actual_android_xelement = set(
         re.findall(
-            r'implementation\("org\.lynxsdk\.lynx:(xelement(?:-[a-z-]+)?):4\.1\.0"\)',
+            r'implementation\("org\.lynxsdk\.lynx:(xelement(?:-[a-z-]+)?):4\.3\.0"\)',
             gradle,
         )
     )
@@ -279,7 +279,7 @@ def versions() -> None:
         ),
     )
     require(
-        'implementation("org.lynxsdk.lynx:xelement-animax:4.1.0")' not in gradle
+        'implementation("org.lynxsdk.lynx:xelement-animax:4.3.0")' not in gradle
         and 'module = "xelement-animax"' not in gradle,
         "Android 升级主分支不显式引入 AnimaX（官方聚合器仍可能传递该依赖）",
     )
@@ -316,14 +316,14 @@ def versions() -> None:
         "Android R8 保留 XElement BehaviorGenerator 反射入口",
     )
     pod_patterns = [
-        r"spec\.dependency 'Lynx/Framework', '4\.1\.0'",
-        r"spec\.dependency 'PrimJS/quickjs', '4\.1\.1'",
-        r"spec\.dependency 'LynxService/Image', '4\.1\.0'",
-        r"spec\.dependency 'XElement/Behavior', '4\.1\.0'",
+        r"spec\.dependency 'Lynx/Framework', '4\.3\.0'",
+        r"spec\.dependency 'PrimJS/quickjs', '4\.3\.0'",
+        r"spec\.dependency 'LynxService/Image', '4\.3\.0'",
+        r"spec\.dependency 'XElement/Behavior', '4\.3\.0'",
     ]
     require(
         all(re.search(pattern, podspec) for pattern in pod_patterns),
-        "iOS LynxShellKit Podspec 使用 Lynx/Service/XElement 4.1.0 与 PrimJS 4.1.1",
+        "iOS LynxShellKit Podspec 使用 Lynx/Service/XElement 4.3.0 与 PrimJS 4.3.0",
     )
     lynx_ota_sources = "OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift" in podspec
     single_ios_module = (
@@ -353,7 +353,7 @@ def versions() -> None:
     }
     actual_ios_xelement = set(
         re.findall(
-            r"spec\.dependency 'XElement/([A-Za-z]+)', '4\.1\.0'",
+            r"spec\.dependency 'XElement/([A-Za-z]+)', '4\.3\.0'",
             podspec,
         )
     )
@@ -428,7 +428,7 @@ def versions() -> None:
     )
     require(
         "4.0.0" not in gradle and "4.0.0" not in podspec,
-        "默认编译链已切换到 Lynx 4.1，未残留 4.0.0 依赖",
+        "默认编译链已切换到 Lynx 4.3，未残留 4.0.0 依赖",
     )
 
     xelement_doc = read("XELEMENT_INTEGRATION.md")
@@ -1413,7 +1413,7 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             fail(f"检查器内部异常 {check.__name__}: {exc}")
 
-    print("Lynx 4.1 Native Shell 静态验收")
+    print("Lynx 4.3 Native Shell 静态验收")
     print(f"工程目录: {ROOT}")
     print("范围: 结构 / XML / Plist / Swift parse / 版本 / XElement 全量 / 路由 / Bridge / 安全配置")
     print("说明: 未下载依赖，未执行 Gradle、CocoaPods 或 Xcode 编译。\n")

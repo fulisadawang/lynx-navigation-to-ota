@@ -116,32 +116,32 @@ dependencies {
     implementation("androidx.window:window:1.5.0")
     implementation("com.google.android.material:material:1.12.0")
 
-    // Lynx 4.1 核心与 JS Runtime；官方 4.1 组合使用 PrimJS 4.1.1。
+    // Lynx 4.3 核心与 JS Runtime；官方 4.3 组合使用 PrimJS 4.3.0。
     // 公开 Host 接缝包含 LynxView 类型，消费 App 的编译类路径必须能解析同一 Runtime。
-    api("org.lynxsdk.lynx:lynx:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-jssdk:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-trace:4.1.0")
-    implementation("org.lynxsdk.lynx:primjs:4.1.1")
+    api("org.lynxsdk.lynx:lynx:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-jssdk:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-trace:4.3.0")
+    implementation("org.lynxsdk.lynx:primjs:4.3.0")
 
     // Lynx Service 由 Module 内的 RuntimeInitializer 统一注册。
-    implementation("org.lynxsdk.lynx:lynx-service-image:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-service-log:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-service-http:4.1.0")
+    implementation("org.lynxsdk.lynx:lynx-service-image:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-service-log:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-service-http:4.3.0")
 
-    // Lynx 4.1 Explorer 对应的 XElement 全量组件。
-    // xelement:4.1.0 的聚合 BehaviorGenerator 已包含 Video 注册入口；
+    // Lynx 4.3 Explorer 对应的 XElement 全量组件。
+    // xelement:4.3.0 的聚合 BehaviorGenerator 已包含 Video 注册入口；
     // 升级主分支不显式接入 AnimaX；官方聚合器可能携带其传递依赖，专项分支再启用该组件。
-    implementation("org.lynxsdk.lynx:xelement:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-input:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-overlay:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-viewpager:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-scroll-coordinator:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-svg:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-markdown:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-refresh:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-blur-view:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-webview:4.1.0")
-    implementation("org.lynxsdk.lynx:xelement-video:4.1.0")
+    implementation("org.lynxsdk.lynx:xelement:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-input:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-overlay:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-viewpager:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-scroll-coordinator:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-svg:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-markdown:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-refresh:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-blur-view:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-webview:4.3.0")
+    implementation("org.lynxsdk.lynx:xelement-video:4.3.0")
 
     implementation("org.lynxsdk.lynx:lynxtextra:0.1.1")
     implementation("org.lynxsdk.lynx:servalsvg:0.0.2")

@@ -1,7 +1,7 @@
 {
   "name": "lynx-harmony-shell",
   "version": "1.0.0",
-  "description": "Lynx 4.1 HarmonyOS native host shell",
+  "description": "Lynx 4.2 HarmonyOS native host shell",
   "main": "",
   "author": "Lynx Shell",
   "license": "Apache-2.0",

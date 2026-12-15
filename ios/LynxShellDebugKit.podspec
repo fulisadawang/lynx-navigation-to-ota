@@ -22,5 +22,5 @@ Pod::Spec.new do |spec|
   spec.frameworks = 'Foundation', 'UIKit'
   # 由消费Podfile以configurations: ['Debug']显式引入，不能作为Shell生产依赖。
   spec.dependency 'LynxShellKit', '1.1.0'
-  spec.dependency 'LynxService/Http', '4.1.0'
+  spec.dependency 'LynxService/Http', '4.3.0'
 end

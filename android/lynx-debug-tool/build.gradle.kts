@@ -47,9 +47,9 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
 
     // Runtime 由 lynx-shell 提供，Debug Module 不打包第二份 Lynx。
-    compileOnly("org.lynxsdk.lynx:lynx:4.1.0")
-    // 仅 Debug 使用官方 Lynx 4.1 Inspector/DevTool API，用于逐 View Console 归属。
-    implementation("org.lynxsdk.lynx:lynx-devtool:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-service-devtool:4.1.0")
-    compileOnly("org.lynxsdk.lynx:lynx-service-http:4.1.0")
+    compileOnly("org.lynxsdk.lynx:lynx:4.3.0")
+    // 仅 Debug 使用官方 Lynx 4.3 Inspector/DevTool API，用于逐 View Console 归属。
+    implementation("org.lynxsdk.lynx:lynx-devtool:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-service-devtool:4.3.0")
+    compileOnly("org.lynxsdk.lynx:lynx-service-http:4.3.0")
 }

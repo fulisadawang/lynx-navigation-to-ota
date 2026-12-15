@@ -4,7 +4,7 @@ native_source_prefix = ENV['LYNX_NATIVE_REMOTE_SPEC'] == '1' ? 'ios/' : ''
 Pod::Spec.new do |spec|
   spec.name = 'LynxCapacitorKit'
   spec.version = '1.1.0'
-  spec.summary = 'Lynx 4.1 页面使用的独立原生能力模块'
+  spec.summary = 'Lynx 4.3 页面使用的独立原生能力模块'
   spec.homepage = 'https://github.com/fulisadawang/lynx-navigation-to-ota'
   spec.license = { :type => 'Apache-2.0' }
   spec.author = { 'LynxShell' => 'local-module@example.invalid' }
@@ -16,7 +16,7 @@ Pod::Spec.new do |spec|
   spec.requires_arc = true
   spec.resource_bundles = { 'LynxCapacitorKitPrivacy' => ["#{native_source_prefix}LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy"] }
   spec.source_files = ["#{native_source_prefix}LynxCapacitorKit/Bridge/**/*.swift", "#{native_source_prefix}LynxCapacitorKit/Capabilities/**/*.swift"]
-  spec.dependency 'Lynx/Framework', '4.1.0'
+  spec.dependency 'Lynx/Framework', '4.3.0'
   spec.frameworks = 'UIKit', 'AVFoundation', 'AVKit', 'AudioToolbox', 'BackgroundTasks',
                     'Contacts', 'CoreHaptics', 'CoreLocation', 'CoreMotion', 'EventKit',
                     'LocalAuthentication', 'Network', 'Photos', 'PhotosUI', 'QuickLook',
