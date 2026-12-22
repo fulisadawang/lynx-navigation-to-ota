@@ -20,11 +20,37 @@ Sparkling 原生 SDK、`sparkling-app-cli` 或 autolink。
 - 路由、关闭、存储、媒体选择、上传、下载和 Data URL 落盘均由宿主实现。
 - 不依赖 `sparkling-method`、`spkPipe`、codegen 或 autolink。
 
-## 构建
+## 开发闭环
+
+Playground 开发需要一个已经接好 `LynxShellModule` 的 Android 或 iOS Debug 原生宿主。
+`pnpm dev` 只提供 Bundle HTTP 服务，不会启动原生 App，也不会把页面渲染到浏览器。开始前请
+先安装并启动 `android/app` 或 `ios/LynxShellSample` 的 Debug Sample，并确认宿主注册了
+`hybrid://lynxview_page` 路由。
+
+### 1. 启动 Playground dev
 
 ```bash
 cd playground
 pnpm install --frozen-lockfile
+pnpm dev
+```
+
+开发服务器固定监听 **5969** 端口。手机和开发机要处于同一可达网络，二维码中的主机地址
+不能使用手机无法访问的 `localhost`。`@lynx-js/qrcode-rsbuild-plugin` 会打印每个 entry 的
+二维码和 URL，当前配置把 URL 转为 `hybrid://` 入口，形式如下所示。
+
+```text
+hybrid://lynxview_page?url=<URL 编码后的 http://<电脑地址>:5969/<entry>.lynx.bundle?fullscreen=true>
+```
+
+二维码需要由已启动的原生宿主处理。它不是普通浏览器 URL，浏览器能打开 `http://...:5969/`
+只能说明开发服务器可达，不能证明 Lynx Runtime、Shell 路由或 NativeModules 接线正常。
+
+### 2. 类型检查与构建
+
+```bash
+cd playground
+pnpm verify                 # 等价于 pnpm exec tsc --noEmit
 pnpm build
 ```
 
@@ -45,7 +71,32 @@ Android 还会把 `dist/static` 同步到大小写匹配的
 main.lynx.bundle
 ```
 
-## 本地 OTA 发布流水线
+`pnpm verify` 是 TypeScript 静态证据。`pnpm build` 是 Rspeedy 产物和宿主资源同步证据。
+二者都不包含原生安装、二维码打开、真机渲染或导航交互验收。
+
+### 3. OTA fixture 与发布前检查
+
+OTA Store v3 Golden Fixture 可以在没有凭证、没有线上请求的情况下复核：
+
+```bash
+cd playground
+pnpm ota:v3:fixture:verify
+```
+
+需要重建 fixture 时，使用新的临时目录避免覆盖仓库内已有 fixture，再从仓库根目录校验：
+
+```bash
+cd playground
+node scripts/generate-ota-store-v3-fixture.mjs \
+  --output /tmp/lynx-ota-store-v3-fixture
+node ../scripts/verify-ota-store-v3-fixture.mjs \
+  --fixture /tmp/lynx-ota-store-v3-fixture
+```
+
+`ota:v3:fixture` 会调用 Rspeedy 生成 100 个测试 Bundle。它属于构建操作，不能把 fixture
+校验结果当作原生宿主或真实 OTA 服务验收。
+
+## OTA 发布流水线
 
 Playground 提供了不写入凭证的全量 OTA 发布脚本。它会读取 `dist/` 下的全部
 `.lynx.bundle`，保留服务端当前完整 Release 中的旧 Bundle，再把 Playground Bundle 全部
@@ -86,7 +137,9 @@ LYNX_OSS_PREFIX=cappLynx/lynx \
 CI_RELEASE_TOKEN='<CI token>' \
 pnpm ota:build-and-publish
 
-# 只检查完整快照，不上传、不创建 Release
+# 只做发布前 dry-run。不上传、不创建、不校验或发布 Release。
+# 该命令仍会用 CI_RELEASE_TOKEN 读取 Android/iOS 当前完整 Release 作为合并基线，属于线上只读请求。
+# dry-run 不需要 OSS key，但会在 dist/ 写入 bundle-list.json。
 LYNX_OTA_ENV=TEST \
 LYNX_HOST_APP=capp \
 LYNX_APP_ID=10000001 \
@@ -98,12 +151,23 @@ LYNX_OSS_BUCKET=fr-static-new \
 LYNX_OSS_PUBLIC_BASE_URL=https://fr-static-new.oss-cn-hangzhou.aliyuncs.com \
 LYNX_OSS_PREFIX=cappLynx/lynx \
 CI_RELEASE_TOKEN='<CI token>' \
-pnpm ota:publish:dry-run -- --dry-run
+pnpm ota:publish:dry-run
 ```
 
 `LYNX_PAGE_ID=1113` 是基于当前 `10000001` Release 已使用到 `1112` 的下一段起始值；脚本
 仍会按 `bundlePath` 复用已有 pageId。当前脚本不会把 CI token、OSS key 或 secret 放入源码、
 Bundle、日志或文档。
+
+证据边界分为以下几层。
+
+- `ota:v3:fixture:verify` 只验证本地 Fixture 的文件数量、Bundle SHA、Manifest SHA 和三端
+  Manifest 对齐，不连接网络。
+- `ota:publish:dry-run` 只验证本地 Bundle 清单和服务端现有 Android/iOS 基线的合并结果，
+  不上传 OSS，也不创建或发布 Release。它需要显式提供 `CI_RELEASE_TOKEN`，不会自行读取本机
+  凭证。
+- `ota:build-and-publish` 才会执行 OSS 上传、size/SHA 公网回读、create、validate、full
+  publish，以及 Android/iOS latest 回读。它只允许 `TEST`，需要显式提供 OSS 配置和 Release
+  token。一次成功的脚本回读不能替代物理设备上的页面、导航或原生能力验收。
 
 ## 官方 Bundle 示例库
 

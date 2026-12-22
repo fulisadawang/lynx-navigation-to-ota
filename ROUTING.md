@@ -2,6 +2,23 @@
 
 Android、iOS、HarmonyOS 都先把外部输入转换成 `LynxPageRequest`，容器不直接解析 URL。
 
+## Bundle 与路由边界
+
+路由只负责把外部输入归一化为页面请求，Bundle 的发行生命周期由对应 Provider 或 OTA
+Runtime 负责。`*.lynx.bundle` 是构建产物，不是路由表，也不是 OTA 分包。页面在用户真正
+打开时才解析或预取 Bundle，可以延迟网络与容器创建，但不会自动生成 OTA release、current
+或独立的发布版本。
+
+| 模式 | 路由输入 | 资源责任 |
+|---|---|---|
+| Direct | `assets://`、`local://`、裸文件名或完整 HTTPS URL | Provider 直接读取。HTTPS 永远保持 Direct，即使带 `appId` 查询参数 |
+| Embedded | `lynxAppId + bundleName` 命中随包 `embedded-bundles.json` | Shell Registry 按 Manifest 读取并校验 App 资源，不按目录猜身份 |
+| OTA | `lynxAppId + bundleName` 命中远程已提交 current | OTA Runtime 负责 selection、Manifest、下载、size/SHA 校验、激活与回滚 |
+
+`lynxAppId` 是业务 App 的稳定隔离键，`bundleName` 是 Manifest 中的逻辑资源地址。二者
+不能由 URL 猜测，`bundleName` 不能写 HTTPS URL、绝对路径或包含路径穿越。路由解析成功只
+代表请求合法，不代表 Bundle 已下载、校验、激活或首帧完成。
+
 ## 支持入口
 
 ### 本地 Bundle

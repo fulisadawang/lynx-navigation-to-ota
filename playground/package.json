@@ -7,6 +7,7 @@
   "scripts": {
     "build": "rspeedy build",
     "dev": "rspeedy dev",
+    "verify": "pnpm exec tsc --noEmit",
     "preview": "rspeedy preview",
     "ota:v3:fixture": "node scripts/generate-ota-store-v3-fixture.mjs",
     "ota:v3:fixture:verify": "node ../scripts/verify-ota-store-v3-fixture.mjs --fixture fixtures/ota-store-v3-golden-100-v1-v2",

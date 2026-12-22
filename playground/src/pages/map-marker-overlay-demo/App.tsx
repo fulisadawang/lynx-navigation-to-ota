@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from '@lynx-js/react'
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react'
 import { MapTopBar } from '../../components/MapTopBar/index.js'
 import { SafeAreaView } from '../../components/SafeAreaView.js'
 import { LynxMap, type LynxMapRef } from '../../native-elements/map/index.js'

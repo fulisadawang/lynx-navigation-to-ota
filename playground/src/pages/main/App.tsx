@@ -769,7 +769,7 @@ function MainContent() {
   const isDark = resolved === 'dark'
 
   // 安全区已经相对当前容器计算，不再根据导航栏显隐猜测顶部是否需要避让。
-  const gp = (lynx.__globalProps || {}) as Record<string, unknown>
+  const gp = (lynx.__globalProps || {}) as unknown as Record<string, unknown>
   const queryItems = (gp.queryItems || {}) as Record<string, string>
   const insets = getSafeAreaInsetsFromGlobalProps(gp)
 

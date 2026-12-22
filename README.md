@@ -199,15 +199,50 @@ lynx-navigation-to-ota/
 | iOS | Xcode、CocoaPods；当前公开 Shell/Cap/Map/Debug Pod最低 iOS14 |
 | HarmonyOS | DevEco Studio、HarmonyOS SDK 6.1.1(24)、OHPM/Hvigor |
 
-### 1. 构建 Playground
+### 1. Playground 开发闭环
+
+Playground 的 `dev` 只启动 ReactLynx/Rspeedy 开发服务器，页面必须由已经接好
+`LynxShellModule` 的原生宿主承载。开始扫码前，先安装并启动 Android
+`LynxShellSample` 或 iOS `LynxShellSample` 的 Debug 版本。宿主需要注册
+`hybrid://lynxview_page` 路由并允许 Debug 开发服务器的 HTTP Bundle。浏览器打开开发服务器
+只能证明 HTTP 文件可访问，不能证明 Lynx 页面可以在原生 Runtime 中渲染。
+
+#### 任务 A：启动开发服务器并扫码
 
 ```bash
 cd playground
-pnpm install
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`lynx.config.ts` 将开发服务器固定在 **5969** 端口。设备和电脑需要在同一可达网络中，
+扫码输出里不能使用设备无法访问的 `localhost`。`pluginQRCode` 会为每个 entry 打印二维码和
+URL，当前 `lynx.shared.config.ts` 的 `schema` 会把开发 URL 包装成下面这种形式。
+
+```text
+hybrid://lynxview_page?url=<URL 编码后的 http://<电脑地址>:5969/<entry>.lynx.bundle?fullscreen=true>
+```
+
+扫码应在已启动的原生宿主中完成。这个 `hybrid` 地址是宿主路由输入，不是浏览器页面地址。
+也可以把终端打印的完整地址交给宿主的调试入口。开发服务器退出后，二维码地址不再提供 Bundle。
+
+#### 任务 B：构建并做类型检查
+
+```bash
+cd playground
+pnpm verify                 # 等价于 pnpm exec tsc --noEmit
 pnpm build
 ```
 
-`pnpm build` 生成 `playground/dist/*.lynx.bundle`，并通过当前 Rspeedy 插件同步到 Android 和 iOS Sample。需要把单个主 Bundle 同步到三端时，可以使用：
+`pnpm build` 生成 `playground/dist/*.lynx.bundle`，并通过当前 Rspeedy 插件同步到 Android 和
+iOS Sample。构建会更新这些宿主资源目录：
+
+```text
+ios/LynxShellSample/Resources/Bundles
+android/app/src/main/assets/bundles
+```
+
+需要把单个主 Bundle 同步到三端时，可以使用：
 
 ```bash
 ./scripts/sync_bundle.sh /absolute/path/to/main.lynx.bundle
@@ -218,6 +253,9 @@ pnpm build
 ```text
 assets://bundles/main.lynx.bundle
 ```
+
+`pnpm verify` 只做 TypeScript 静态检查，`pnpm build` 只证明 Rspeedy 产物和同步钩子完成。
+它们都不代表 Android/iOS 宿主已安装、二维码已打开、NativeModules 已注册或真机页面已验收。
 
 ### 2. Android
 
@@ -591,7 +629,7 @@ python3 harmony/scripts/check_harmony_shell.py --quiet
 ```bash
 # Playground
 cd playground
-pnpm exec tsc --noEmit
+pnpm verify                 # 等价于 pnpm exec tsc --noEmit
 pnpm build
 
 # OTA Golden Fixture
