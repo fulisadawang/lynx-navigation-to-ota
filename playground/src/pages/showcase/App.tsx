@@ -2,13 +2,14 @@ import { useState } from '@lynx-js/react'
 import { navigate } from '../../lib/navigation.js'
 import { ThemeProvider, useTheme } from '../../lib/theme.js'
 import { SafeAreaView } from '../../components/SafeAreaView.js'
+import type { BundleName } from '../../lib/routes.js'
 
 import './App.css'
 
 interface DemoItem {
   title: string
   description: string
-  bundle: string
+  bundle: BundleName
   icon: string
 }
 

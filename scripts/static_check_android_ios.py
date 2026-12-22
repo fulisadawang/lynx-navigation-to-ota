@@ -592,6 +592,7 @@ def transition_contract() -> None:
     detail = read("playground/src/pages/transition-detail/App.tsx")
     share_component = read("playground/src/components/ShareElement/index.tsx")
     config = read("playground/lynx.shared.config.ts")
+    routes = read("playground/src/lib/routes.ts")
     home = read("playground/src/pages/main/App.tsx")
 
     wrapper_tokens = [
@@ -707,8 +708,11 @@ def transition_contract() -> None:
         "Open Container 演示显式覆盖颜色、圆角、影深、内容过渡和时长",
     )
     require(
-        "'transition-gallery': './src/pages/transition-gallery/index.tsx'" in config
-        and "'transition-detail': './src/pages/transition-detail/index.tsx'" in config
+        (
+            "from './src/lib/routes.js'" in config
+            and re.search(r"^  'transition-gallery',$", routes, re.MULTILINE)
+            and re.search(r"^  'transition-detail',$", routes, re.MULTILINE)
+        )
         and "transition-gallery.lynx.bundle" in home,
         "转场 Gallery/Detail 已注册并接入 Playground 首页",
     )
@@ -1198,10 +1202,14 @@ def official_bundle_library() -> None:
     )
 
     config = read("playground/lynx.shared.config.ts")
+    routes = read("playground/src/lib/routes.ts")
     home = read("playground/src/pages/main/App.tsx")
     page = read("playground/src/pages/go-bundles/App.tsx")
     require(
-        "'go-bundles': './src/pages/go-bundles/index.tsx'" in config
+        (
+            "from './src/lib/routes.js'" in config
+            and re.search(r"^  'go-bundles',$", routes, re.MULTILINE)
+        )
         and "go-bundles.lynx.bundle" in home
         and "GO_LYNX_BUNDLE_EXAMPLES" in page
         and "PAGE_SIZE = 40" in page,

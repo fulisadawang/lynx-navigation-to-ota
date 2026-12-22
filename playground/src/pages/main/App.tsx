@@ -5,6 +5,7 @@ import { localeLabel, useLocale, type LocaleSelection, type SupportedLocale } fr
 import { Navigator, type TabPage } from '../../components/Navigator/index.js'
 import { getItem, setItem } from '../../lib/storage.js'
 import { getSafeAreaInsetsFromGlobalProps, type SafeAreaInsets } from '../../utils/safeAreaInsets.js'
+import type { BundleName } from '../../lib/routes.js'
 
 import { parseSchemeInput, buildSchemeInput } from '../../lib/schemeUrl.js'
 import { getRecentUrls, addRecentUrl, clearRecentUrls } from '../../lib/recentHistory.js'
@@ -13,7 +14,7 @@ import './App.css'
 interface DemoItem {
   title: string
   description: string
-  bundle: string
+  bundle: BundleName
   icon: string
   titleKey?: string
   descriptionKey?: string
