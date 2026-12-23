@@ -234,5 +234,14 @@ public final class LynxDebugBridge {
         guard let view else { return nil }
         return lock.monitorLocked { views.object(forKey: view).map(String.init) }
     }
+
+    /** Debug 下由 LynxHost.activate 自动挂载可选 DebugKit，绝不进入 Release 编译。 */
+    public static func autoInstallToolIfAvailable() {
+        let installSelector = NSSelectorFromString("installFromHost")
+        if let bridgeClass = NSClassFromString("AlokaLynxDebugToolBridge") as? NSObject.Type,
+           bridgeClass.responds(to: installSelector) {
+            _ = bridgeClass.perform(installSelector)
+        }
+    }
 }
 #endif

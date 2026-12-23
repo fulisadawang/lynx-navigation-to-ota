@@ -161,7 +161,7 @@ def main() -> int:
     )
     assert_contains(
         "Harmony transport",
-        "harmony/lynx_capacitor_kit/src/main/ets/module/LynxCapacitorModule.ets",
+        "harmony/lynx_capacitor_kit/src/main/ets/module/LynxHarmonyCapabilityRuntime.ets",
         "callbackId 必须是非空字符串",
         "options must be a JSON object",
         "eventEnvelope",
@@ -173,7 +173,7 @@ def main() -> int:
     )
     assert_contains(
         "Harmony retained event",
-        "harmony/lynx_capacitor_kit/src/main/ets/module/LynxCapacitorModule.ets",
+        "harmony/lynx_capacitor_kit/src/main/ets/module/LynxHarmonyCapabilityRuntime.ets",
         "envelope['eventName']",
         "envelope['sequence']",
         "eventCallbackId",

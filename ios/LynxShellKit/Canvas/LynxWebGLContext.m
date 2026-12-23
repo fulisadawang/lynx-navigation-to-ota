@@ -1,3 +1,5 @@
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
+
 #import "LynxCanvas.h"
 
 #import <EGL/egl.h>
@@ -2628,3 +2630,5 @@ static BOOL isUnsignedUniform(GLenum type) {
 }
 
 @end
+
+#endif  // defined(LYNX_SHELL_ENABLE_WEBGL)

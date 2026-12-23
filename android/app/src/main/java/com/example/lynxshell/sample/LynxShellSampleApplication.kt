@@ -1,24 +1,21 @@
 package com.example.lynxshell.sample
 
 import android.app.Application
-import android.app.Activity
 import android.content.Intent
-import android.os.Bundle
-import com.example.lynxshell.LynxRouter
-import com.example.lynxshell.LynxShell
-import com.example.lynxmap.LynxMapRuntime
-import com.example.lynxshell.monitoring.DiagnosticProvider
-import com.example.lynxshell.monitoring.LynxMonitor
-import com.example.lynxshell.monitoring.MonitorConfig
-import com.example.lynxshell.ota.LynxOtaConfig
-import com.example.lynxshell.routing.AppHomeHandler
+import com.aloka.lynx.DiagnosticProvider
+import com.aloka.lynx.LynxHost
+import com.aloka.lynx.LynxMonitor
+import com.aloka.lynx.LynxOtaConfig
+import com.aloka.lynx.LynxPrivacyConsent
+import com.aloka.lynx.MonitorConfig
 import java.net.URI
 
 /**
- * App 级 Lynx 启动入口。
+ * Sample App 级启动入口（狗粮化消费 `com.aloka.lynx.LynxHost` 零胶水门面）。
  *
- * LynxEnv 必须早于任何 LynxView 创建；初始化顺序集中在 RuntimeInitializer，
- * 避免业务 Activity 重复注册 Service 或 Native Module。
+ * `LynxHost.prepare` + `LynxHost.activate` 自动通过 `ServiceLoader` 发现并装配
+ * `:lynx-map`（`LynxMapPlugin`）与 `:lynx-capacitor`（`LynxCapacitorPlugin`），
+ * 自动管理前后台 OTA 同步、`ComponentCallbacks2` 低内存回收与默认 `SystemUIAdapter`。
  */
 open class LynxShellSampleApplication : Application() {
     companion object {
@@ -28,87 +25,65 @@ open class LynxShellSampleApplication : Application() {
             private set
     }
 
-    private var startedActivityCount = 0
-    private var hasCompletedInitialForeground = false
-
     override fun onCreate() {
         super.onCreate()
-        LynxMapRuntime.configure(this, BuildConfig.AMAP_API_KEY, privacyAgreed = true)
         installLocalMonitoringForDebug()
         val userSelectionDebug = OtaUserSelectionDebug.prepareBeforeInstall(this)
-        // 三端统一入口：Android 具体承载仍是 Activity-first；OTA 适配器只在宿主 App 注入。
-        // Router 不依赖 OTA SDK，也不需要注册 Bundle route 映射。
-        if (BuildConfig.DEBUG && BuildConfig.LYNX_EMBEDDED_ASSETS_DEVICE_E2E) {
-            LynxRouter.install(this)
-        } else {
-            LynxRouter.install(
-                this,
-                LynxOtaConfig(
-                    apiBaseUri = URI.create(
-                        if (BuildConfig.DEBUG && BuildConfig.LYNX_OTA_LOCAL_SERVER) {
-                            BuildConfig.LYNX_OTA_LOCAL_BASE_URL
-                        } else {
-                            "https://lynx-ota-server.test.huangbaoche.com"
-                        },
-                    ),
-                    hostApp = if (BuildConfig.DEBUG && BuildConfig.LYNX_OTA_DEVICE_E2E) "template" else "capp",
-                    environment = "TEST",
-                    platform = "android",
-                    clientToken = BuildConfig.LYNX_OTA_CLIENT_TOKEN,
-                    candidateActivationEnabled = userSelectionDebug?.candidateMode ?: BuildConfig.LYNX_OTA_CANDIDATE_MODE,
-                    storageDirectory = userSelectionDebug?.let { OtaUserSelectionDebug.storageDirectory(this) },
-                    deviceId = if (userSelectionDebug != null) "ota-user-gray-android-device" else null,
-                    storeVersion = com.ota.android.sdk.OtaModels.StoreVersion.V3,
-                    allowLocalHTTPForTest = BuildConfig.DEBUG && BuildConfig.LYNX_OTA_LOCAL_SERVER,
-                ),
-            )
-        }
-        if (userSelectionDebug != null) OtaUserSelectionDebug.verifyRuntimeStore(this)
-        LynxCapacitorDemoHost.install(this)
+        val embeddedAssetsOnly = BuildConfig.DEBUG && BuildConfig.LYNX_EMBEDDED_ASSETS_DEVICE_E2E
+        val debugDeviceId = if (userSelectionDebug != null) "ota-user-gray-android-device" else null
 
-        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityStarted(activity: Activity) {
-                if (startedActivityCount == 0 && hasCompletedInitialForeground) {
-                    // 从后台回到前台：再次拉取全量 latest-bundle-list，并后台更新有变化的包。
-                    LynxRouter.onApplicationForeground()
-                }
-                startedActivityCount += 1
-                hasCompletedInitialForeground = true
-            }
-
-            override fun onActivityStopped(activity: Activity) {
-                startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
-            }
-
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-            override fun onActivityResumed(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
-            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-            override fun onActivityDestroyed(activity: Activity) = Unit
-        })
-
-        // 壳工程没有业务 TabBar，因此示例 Home Handler 返回原生调试首页。
-        // 业务 App 接入时在自己的 Application 中覆盖为“选中 TabBar + 返回根页面”。
-        LynxShell.installAppHomeHandler(
-            AppHomeHandler { activity, _ ->
-                activity.startActivity(
-                    Intent(activity, MainActivity::class.java)
-                        .addFlags(
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                Intent.FLAG_ACTIVITY_NO_ANIMATION,
+        LynxHost.prepare(this) {
+            lazyRuntimeInit = false
+            amap(BuildConfig.AMAP_API_KEY)
+            if (!embeddedAssetsOnly) {
+                ota(
+                    LynxOtaConfig(
+                        apiBaseUri = URI.create(
+                            if (BuildConfig.DEBUG && BuildConfig.LYNX_OTA_LOCAL_SERVER) {
+                                BuildConfig.LYNX_OTA_LOCAL_BASE_URL
+                            } else {
+                                "https://lynx-ota-server.test.huangbaoche.com"
+                            },
                         ),
+                        hostApp = if (BuildConfig.DEBUG && BuildConfig.LYNX_OTA_DEVICE_E2E) "template" else "capp",
+                        environment = "TEST",
+                        platform = "android",
+                        clientToken = BuildConfig.LYNX_OTA_CLIENT_TOKEN,
+                        candidateActivationEnabled = userSelectionDebug?.candidateMode ?: BuildConfig.LYNX_OTA_CANDIDATE_MODE,
+                        storageDirectory = userSelectionDebug?.let {
+                            OtaUserSelectionDebug.storageDirectory(this@LynxShellSampleApplication)
+                        },
+                        deviceId = debugDeviceId,
+                        storeVersion = com.ota.android.sdk.OtaModels.StoreVersion.V3,
+                        allowLocalHTTPForTest = BuildConfig.DEBUG && BuildConfig.LYNX_OTA_LOCAL_SERVER,
+                    ),
+                )
+            }
+            appHome { activity, _ ->
+                activity.startActivity(
+                    Intent(activity, MainActivity::class.java).addFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_NO_ANIMATION,
+                    ),
                 )
                 @Suppress("DEPRECATION")
                 activity.overridePendingTransition(0, 0)
                 true
-            },
-        )
-    }
+            }
+        }
 
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        LynxShell.onTrimMemory(level)
+        LynxHost.activate(
+            LynxPrivacyConsent(
+                core = true,
+                ota = true,
+                map = true,
+                capabilities = true,
+                deviceId = debugDeviceId,
+            ),
+        )
+
+        if (userSelectionDebug != null) OtaUserSelectionDebug.verifyRuntimeStore(this)
     }
 
     /**

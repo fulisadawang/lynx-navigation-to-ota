@@ -1,5 +1,7 @@
 package com.example.lynxshell.web
 
+import com.aloka.lynx.LynxHost
+import com.aloka.lynx.LynxOkHttpClientFactory
 import com.lynx.jsbridge.network.HttpRequest
 import com.lynx.jsbridge.network.HttpResponse
 import com.lynx.jsbridge.network.HttpStreamingDelegate
@@ -42,10 +44,28 @@ object ShellHttpService : ILynxHttpService {
             Cookies.store.loadForRequest(url)
     }
 
-    private val client by lazy {
-        OkHttpClient.Builder()
-            .cookieJar(dynamicCookieJar)
-            .build()
+    @Volatile
+    private var cachedFactory: LynxOkHttpClientFactory? = null
+
+    @Volatile
+    private var cachedClient: OkHttpClient? = null
+
+    private fun resolveClient(): OkHttpClient {
+        val factory = LynxHost.okHttpClientFactory()
+        val existing = cachedClient
+        if (existing != null && cachedFactory === factory) return existing
+        return synchronized(this) {
+            val current = cachedClient
+            if (current != null && cachedFactory === factory) {
+                current
+            } else {
+                val builder = factory?.create()?.newBuilder() ?: OkHttpClient.Builder()
+                builder.cookieJar(dynamicCookieJar).build().also {
+                    cachedFactory = factory
+                    cachedClient = it
+                }
+            }
+        }
     }
 
     override fun request(request: HttpRequest, callback: LynxHttpRequestCallback) {
@@ -68,7 +88,8 @@ object ShellHttpService : ILynxHttpService {
         val body = if ("GET".equals(request.httpMethod, ignoreCase = true)) {
             null
         } else {
-            (request.httpBody ?: byteArrayOf()).toRequestBody()
+            val bytes = request.httpBody ?: byteArrayOf()
+            bytes.toRequestBody(null, 0, bytes.size)
         }
         val headers = request.httpHeaders
             ?.asHashMap()
@@ -86,7 +107,7 @@ object ShellHttpService : ILynxHttpService {
             it.statusCode = CODE_FAILED_INTERNALLY
         }
 
-        client.newCall(okRequest).enqueue(object : Callback {
+        resolveClient().newCall(okRequest).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 callback.invoke(httpResponse.also { it.statusText = e.toString() })
             }

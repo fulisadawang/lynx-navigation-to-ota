@@ -1,0 +1,516 @@
+# Aloka Lynx (`com.aloka.lynx` `v1.2.0`) — Complete Machine-Readable Reference (`llms-full.txt`)
+
+> Single-file, high-density API and integration reference for LLMs, Context7, and Cursor `@Docs`.
+> All package coordinates, method signatures, subspecs, props, UIMethods, and CLI options below are verified directly against the repository source for `v1.2.0`.
+
+---
+
+## 1. Engine & SDK Version Baseline
+
+| Dimension | Requirement / Value |
+| --- | --- |
+| SDK Namespace & Version | `com.aloka.lynx` · `1.2.0` |
+| Lynx & PrimJS Engine | Android & iOS: **Lynx `4.3.0` + PrimJS `4.3.0`**; HarmonyOS: **Lynx `4.2.0` + PrimJS `4.2.1`** |
+| Android Baseline | `minSdk = 26`, `compileSdk = 36`, Java/Kotlin JVM Target `17`, Gradle 8.11+ / AGP 8.9+ |
+| iOS Baseline | `iOS 14.0+`, Swift 5+, CocoaPods `use_frameworks! :linkage => :static`, `OTHER_LDFLAGS = $(inherited) -ObjC`, SwiftPM `swift-tools-version: 6.0` |
+| HarmonyOS Baseline | API `13`, Target SDK `24` (optional `platforms=all` HAR release) |
+| Frontend Packages | `@aloka/lynx-*` `^1.2.0`, all declare `"peerNativeSdk": ">=1.2.0 <2.0.0"` |
+| Privacy Error Code | `1403` / `PRIVACY_CONSENT_REQUIRED` (returned safely if `open(...)` is called before `activate(...)`) |
+
+---
+
+## 2. Android SDK (`com.aloka.lynx:1.2.0`)
+
+### 2.1 Gradle BOM & Artifacts (`android/lynx-bom/build.gradle.kts`)
+
+```kotlin
+dependencies {
+    implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))
+
+    // Core Shell + Native Capabilities (zero dangerous permissions by default)
+    implementation("com.aloka.lynx:lynx-shell-android")
+    implementation("com.aloka.lynx:lynx-capacitor-android")
+
+    // Optional: AMap <lynx-map> + <lynx-map-marker> (auto-discovered via ServiceLoader SPI; omit for Google Play builds)
+    implementation("com.aloka.lynx:lynx-map-android")
+
+    // Debug-only: floating Debug panel with built-in 5th "Doctor" tab (never shipped in Release)
+    debugImplementation("com.aloka.lynx:lynx-debug-tool-android")
+}
+```
+
+BOM pins all 4 Aloka modules (`1.2.0`) plus Lynx `4.3.0` (`lynx`, `lynx-jssdk`, `lynx-trace`, `primjs`, `lynx-service-image`, `lynx-service-log`, `lynx-service-http`, `lynx-devtool`, `lynx-service-devtool`) and all 11 XElement `4.3.0` modules (`xelement`, `xelement-input`, `xelement-overlay`, `xelement-viewpager`, `xelement-scroll-coordinator`, `xelement-svg`, `xelement-markdown`, `xelement-refresh`, `xelement-blur-view`, `xelement-webview`, `xelement-video`).
+
+### 2.2 `LynxHost` Kotlin / Java Public API (`com.aloka.lynx.LynxHost`)
+
+```kotlin
+package com.aloka.lynx
+
+object LynxHost {
+    const val SDK_VERSION: String = "1.2.0"
+    const val NAMESPACE: String = "com.aloka.lynx"
+    const val ERROR_CODE_PRIVACY_CONSENT_REQUIRED: Int = 1403
+    const val REASON_PRIVACY_CONSENT_REQUIRED: String = "PRIVACY_CONSENT_REQUIRED"
+
+    enum class PrivacyStage { UNPREPARED, PREPARED, ACTIVATED }
+
+    // Stage 0 (before privacy consent): pure in-memory config.
+    // Strictly 0 disk I/O, 0 network, 0 ANDROID_ID, 0 AMap init, 0 CookieHandler.setDefault.
+    @JvmStatic @JvmOverloads
+    fun prepare(application: Application, block: LynxHostConfig.Builder.() -> Unit = {})
+
+    // Stage 1 (after privacy consent): idempotent, thread-safe activation.
+    // Auto-discovers LynxPlugin via ServiceLoader (LynxMapPlugin, LynxCapacitorPlugin),
+    // registers ActivityLifecycleCallbacks (foreground OTA) & ComponentCallbacks2 (16MB Fresco trim).
+    @JvmStatic @JvmOverloads
+    fun activate(consent: LynxPrivacyConsent = LynxPrivacyConsent()): Boolean
+
+    // Shortcut when privacy consent is already granted (prepare + activate).
+    @JvmStatic @JvmOverloads
+    fun install(
+        application: Application,
+        consent: LynxPrivacyConsent = LynxPrivacyConsent(),
+        block: LynxHostConfig.Builder.() -> Unit = {},
+    ): Boolean
+
+    @JvmStatic fun isActivated(): Boolean
+    @JvmStatic fun currentConsent(): LynxPrivacyConsent?
+    @JvmStatic fun currentConfig(): LynxHostConfig?
+    @JvmStatic fun okHttpClientFactory(): LynxOkHttpClientFactory?
+    @JvmStatic fun installGlobalCookieHandler(): Boolean
+    @JvmStatic @JvmOverloads fun ensureEngineInitialized(application: Application? = null)
+    @JvmStatic fun configureViewBuilder(builder: LynxViewBuilder)
+
+    // Optional Activity callbacks for custom host Activities (LynxShellActivity wires these automatically)
+    @JvmStatic fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?)
+    @JvmStatic fun onRequestPermissionsResult(activity: Activity, requestCode: Int, permissions: Array<out String>, grantResults: IntArray)
+    @JvmStatic fun onNewIntent(activity: Activity, intent: Intent)
+
+    // Navigation entrypoints (safely blocked with 1403 PRIVACY_CONSENT_REQUIRED before activate)
+    @JvmStatic @JvmOverloads
+    fun open(context: Context, url: String, params: Map<String, Any?> = emptyMap(), options: Map<String, Any?> = emptyMap()): LynxNavigationResult
+
+    @JvmStatic
+    fun openWithOptionsJson(context: Context, url: String, optionsJson: String): LynxNavigationResult
+
+    @JvmStatic @JvmOverloads
+    fun open(context: Context, lynxAppId: String, bundleName: String, params: Map<String, Any?> = emptyMap(), options: Map<String, Any?> = emptyMap()): LynxNavigationResult
+
+    @JvmStatic @JvmOverloads
+    fun openOta(context: Context, lynxAppId: String, bundleName: String, params: Map<String, Any?> = emptyMap(), options: Map<String, Any?> = emptyMap()): LynxNavigationResult
+
+    @JvmStatic @JvmOverloads
+    fun open(context: Context, request: LynxPageRequest, options: LynxNavigationOptions = LynxNavigationOptions()): LynxNavigationResult
+
+    // Sanitized runtime health report (never leaks API keys or tokens; drives Debug Doctor Tab)
+    @JvmStatic fun diagnose(): JSONObject
+}
+```
+
+### 2.3 `LynxHostConfig.Builder` & `LynxPrivacyConsent`
+
+```kotlin
+data class LynxPrivacyConsent(
+    val core: Boolean = true,
+    val ota: Boolean = true,
+    val map: Boolean = false,          // Default false; enable explicitly after map privacy consent
+    val capabilities: Boolean = true,
+    val deviceId: String? = null,      // Optional host-supplied anonymous ID (SDK never reads ANDROID_ID)
+)
+
+class LynxHostConfig.Builder {
+    var autoDiscoverPlugins: Boolean = true        // ServiceLoader.load(LynxPlugin::class.java)
+    var lazyRuntimeInit: Boolean = true            // Defer Fresco & Lynx C++ init until first open/view
+    var installGlobalCookieHandler: Boolean = false // Never hijack host JVM CookieHandler by default
+
+    fun ota(config: LynxOtaConfig): Builder
+    fun ota(apiBaseUri: URI, hostApp: String = "capp", environment: String = "PROD", clientToken: String? = null, candidateActivationEnabled: Boolean = false): Builder
+    fun ota(apiBaseUrl: String, hostApp: String = "capp", environment: String = "PROD", clientToken: String? = null, candidateActivationEnabled: Boolean = false): Builder
+    fun activityBundleRuntime(runtime: ActivityBundleRuntime?): Builder
+    fun amap(apiKey: String, enabled: Boolean = true): Builder
+    fun appHome(handler: AppHomeHandler): Builder
+    fun sessionExit(handler: SessionExitHandler?): Builder
+    fun okHttpClientFactory(factory: LynxOkHttpClientFactory): Builder
+    fun plugin(plugin: LynxPlugin): Builder
+}
+```
+
+### 2.4 Android Host Rules
+- `LynxShellActivity` defaults to `android:exported="false"`. Never set `exported="true"` directly; validate external DeepLinks in a host router Activity and forward to `LynxHost.open(...)`.
+- Never hardcode AMap keys or OTA tokens in `AndroidManifest.xml` or committed source; pass at runtime via `BuildConfig` or secure config inside `LynxHost.prepare`.
+
+---
+
+## 3. iOS SDK (`v1.2.0`)
+
+### 3.1 Modular CocoaPods Subspecs
+
+#### `LynxShellKit` (3 Subspecs — default `Core`)
+| Subspec | Includes | Notes |
+| --- | --- | --- |
+| `LynxShellKit/Core` (default) | `LynxHost`, Router, `LynxContainerViewController`, OTA Store v3 (`OtaIOSSDK`), Canvas 2D, Lynx `4.3.0`, PrimJS `4.3.0`, all 11 XElement `4.3.0` subspecs, `PrivacyInfo.xcprivacy` | Zero ANGLE (~20MB saved, 0 dynamic frameworks), zero AMap, fast Apple Silicon simulator builds |
+| `LynxShellKit/WebGL` | Depends on `Core`; adds `LynxWebGLContext.m` + ANGLE `libEGL.xcframework` & `libGLESv2.xcframework` | Sets `LYNX_SHELL_ENABLE_WEBGL=1` |
+| `LynxShellKit/Map` | Depends on `Core` + `LynxMapKit` `1.2.0` | Sets `LYNX_SHELL_ENABLE_MAP=1`; pulls AMap via `LynxMapKit` |
+
+#### `LynxCapacitorKit` (10 Subspecs — default `Core`, prevents App Store `ITMS-90683`)
+| Subspec | Linked Apple Frameworks | Required `Info.plist` Keys |
+| --- | --- | --- |
+| `Core` (default) | Foundation, UIKit, AudioToolbox, BackgroundTasks, CoreHaptics, ImageIO, Network, QuickLook, SafariServices, Security, UniformTypeIdentifiers, UserNotifications, WebKit, `sqlite3` | None (zero sensitive symbols; includes `PrivacyInfo.xcprivacy`) |
+| `Media` | AVFoundation, AVKit, ImageIO, MediaPlayer, Photos, PhotosUI, UniformTypeIdentifiers | `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSMicrophoneUsageDescription` |
+| `Location` | CoreLocation, CoreMotion | `NSLocationWhenInUseUsageDescription`, `NSMotionUsageDescription` (add `NSLocationAlwaysAndWhenInUseUsageDescription` if using always/geofence) |
+| `Biometrics` | LocalAuthentication, Security | `NSFaceIDUsageDescription` |
+| `Bluetooth` | CoreBluetooth | `NSBluetoothAlwaysUsageDescription` |
+| `NFC` | CoreLocation + weak `CoreNFC`, `NetworkExtension` | `NFCReaderUsageDescription` (+ NFC entitlement if scanning tags) |
+| `ContactsCalendar` | Contacts, ContactsUI, EventKit, EventKitUI | `NSContactsUsageDescription`, `NSCalendarsUsageDescription` (iOS 17+: `NSCalendarsFullAccessUsageDescription` / `NSCalendarsWriteOnlyAccessUsageDescription`) |
+| `Accounts` | AuthenticationServices, StoreKit | Sign in with Apple / In-App Purchase capability as used |
+| `Tracking` | AppTrackingTransparency, AdSupport | `NSUserTrackingUsageDescription` |
+| `All` | Depends on all 9 subspecs above | Must declare every `NS*UsageDescription` above |
+
+#### Debug Pod
+- `pod 'LynxShellDebugKit', '1.2.0', :configurations => ['Debug']` — never ship in Release.
+- App Target Build Settings must include `OTHER_LDFLAGS = $(inherited) -ObjC` for XElement AutoRegistry.
+
+### 3.2 Swift Package Manager (`Package.swift` — `AlokaLynx`)
+- Platforms: `.iOS(.v14)`, `.macOS(.v14)`.
+- Default library product: `AlokaLynxOTA` (pure Swift `OtaIOSSDK` Store v3).
+- Prebuilt binary XCFramework targets auto-mounted via `ALOKA_LYNX_XCFRAMEWORK_MANIFEST` JSON or local `dist/native/ios/xcframeworks/` (`ALOKA_LYNX_XCFRAMEWORKS_DIR`):
+  - `AlokaLynxShellKit` (auto-attaches `libEGL`/`libGLESv2` if present in manifest)
+  - `AlokaLynxCapacitorKit`
+  - `AlokaLynxMapKit`
+- Build script: `python3 scripts/build_ios_xcframeworks.py [--dry-run]`.
+
+### 3.3 `LynxHost` Swift & `@objc(AlokaLynxHost)` API (`ios/LynxShellKit/Host/LynxHost.swift`)
+
+```swift
+@objc(AlokaLynxPrivacyStage)
+public enum LynxPrivacyStage: Int { case unprepared = 0, prepared = 1, activated = 2 }
+
+@objc(AlokaLynxPrivacyConsent) @objcMembers
+public final class LynxPrivacyConsent: NSObject {
+    public let core: Bool
+    public let ota: Bool
+    public let map: Bool
+    public let capabilities: Bool
+    public let deviceId: String?
+    public init(core: Bool = true, ota: Bool = true, map: Bool = false, capabilities: Bool = true, deviceId: String? = nil)
+    public static let all: LynxPrivacyConsent
+    public static let standard: LynxPrivacyConsent   // core=true, ota=true, map=false, capabilities=true
+    public static let coreOnly: LynxPrivacyConsent   // core=true, ota=false, map=false, capabilities=false
+    public static let none: LynxPrivacyConsent
+}
+
+@objc(AlokaLynxHostConfig) @objcMembers
+public final class LynxHostConfig: NSObject {
+    public weak var navigationController: UINavigationController?
+    @nonobjc public var otaConfiguration: LynxOtaConfiguration?
+    public var amapAPIKey: String?
+    public var autoReadInfoPlistAMapKey: Bool = true
+    public var appHomeHandler: LynxShell.AppHomeHandler?
+    public var hostManagedBackGesture: Bool = false
+    public var autoDiscoverPlugins: Bool = true
+    public var autoAttachDebugTool: Bool = true
+    public var launchURL: URL?
+
+    @nonobjc public func ota(_ configuration: LynxOtaConfiguration?)
+    public func configureOTA(apiBaseURL: URL, hostApp: String, defaultLynxAppId: String, environment: String = "PROD", clientToken: String)
+    public func amap(apiKey: String?)
+    public func appHome(_ handler: @escaping LynxShell.AppHomeHandler)
+    public func registerPlugin(_ plugin: LynxHostPlugin)
+}
+
+@objc(AlokaLynxHost) @objcMembers
+public final class LynxHost: NSObject {
+    public static let sdkVersion = "1.2.0"
+    public static let namespace = "com.aloka.lynx"
+    public static let privacyRequiredCode = 1403
+    public static var privacyStage: LynxPrivacyStage { get }
+    public static var isActivated: Bool { get }
+
+    @objc(prepare:) public static func prepare(_ configure: (LynxHostConfig) -> Void)
+    @objc(activateAll) public static func activateAll()
+    public static func activate(consent: LynxPrivacyConsent = .all)
+    @objc(installWithConsent:configure:) public static func install(consent: LynxPrivacyConsent = .all, configure: (LynxHostConfig) -> Void = { _ in })
+    @objc(attachToNavigationController:) public static func attach(to navigationController: UINavigationController)
+
+    @nonobjc @discardableResult
+    public static func open(url: String, from navigationController: UINavigationController? = nil, options: [String: Any] = [:]) -> LynxShellResult
+    @discardableResult @objc(openURL:fromNavigationController:options:)
+    public static func openObjC(url: String, from navigationController: UINavigationController?, options: [String: Any]) -> [String: Any]
+
+    // AppDelegate / SceneDelegate forwarding (all return Void; buffered in memory if called before activate)
+    @objc(handleOpenURL:) public static func handleOpenURL(_ url: URL)
+    @objc(handleDeviceToken:) public static func handleDeviceToken(_ data: Data)
+    @objc(handlePushRegistrationError:) public static func handlePushRegistrationError(_ error: Error)
+    @objc(handleRemoteNotification:) public static func handleRemoteNotification(_ userInfo: [AnyHashable: Any])
+    @objc(handleShortcutItem:) public static func handleShortcutItem(_ shortcutItem: UIApplicationShortcutItem)
+    @objc(handleShortcutWithId:route:) public static func handleShortcut(id: String, route: String? = nil)
+
+    @objc(diagnose) public static func diagnose() -> [String: Any]
+}
+```
+
+---
+
+## 4. Frontend `@aloka/*` Packages (`^1.2.0`)
+
+All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
+
+### 4.1 `@aloka/lynx-bridge`
+- **Navigation & Transitions**: `navigate(req, cb?)`, `navigateWithPreset(req, cb?)` (presets: `'fade' | 'slide' | 'up' | 'upwards' | 'zoom' | 'modal' | 'bottomSheet' | 'heroSheet' | 'cupertinoModal' | 'cupertinoModalInside' | 'modalNavigation' | 'shared' | 'container' | 'none'`), `navigateSharedElement`, `navigateSharedElements`, `navigateOpenContainer`, `shareElementSelector(key)`, `open(req, cb?)`, `close(cb?)`, `back(delta?, opts?, cb?)`, `popTo(routeKey, opts?, cb?)`, `closeAll(opts?, cb?)`, `reLaunch(opts?, cb?)`, `redirect(req, cb?)`, `getNavigationState(cb)`, `setBackGestureEnabled(enabled, cb?)`, `closeWithResult(result, cb?)`, `consumeNavigationResult(cb)`, `prepareRoute(req, cb)`, `cancelPreparedRoute(token, cb?)`, `markTransitionReady(txId, cb?)`, `getTransitionState(cb)`, `onRouteDone(listener)`, `onTransitionSettled(listener)`.
+- **OTA & Host**: `configureBridgeOta({ otaAppId, directBundleNames })`, `markOtaHealthy()`, `deleteOtaBundles(lynxAppId)`, `deleteAllOtaBundles()`, `getAppInfo()`, `emitToNative(event, payload, cb?)`, `broadcast(event, payload, cb?)`, `sendToPage(pageId, event, payload, cb?)`, `reportBusinessEvent(group, name, attrs?)`.
+- **Storage**: `setItem({ key, data, biz? }, cb?)`, `getItem({ key, biz? }, cb)`, `removeItem(key, biz?)`, `clearStorage()`.
+- **Media**: `chooseMedia`, `uploadFile`, `uploadImage`, `downloadFile`, `saveDataURL`.
+- **Locale**: `readInitialLocaleState(gp?)`, `getLocale()`, `setLocale(selection)`, `onLocaleChanged(listener)`, `localeLabel(locale)`, `LOCALE_CHANGED_EVENT`.
+- **Layout / SafeArea**: `getSafeAreaInsetsFromGlobalProps(gp?)`, `getShellLayoutFromGlobalProps(gp?)`, `onLayoutChanged(listener)`, `LAYOUT_CHANGED_EVENT`.
+- **Capacitor Bridge**: `LYNX_CAPACITOR_CATALOG`, `LYNX_CAPACITOR_DOMAIN_COUNT` (40), `LYNX_CAPACITOR_METHOD_COUNT` (146), `callCapacitor(pluginId, methodName, options?)`, `capacitor.<Domain>.<method>(options?)`, `getCapacitorPlatform()`, `getCapacitorPluginHeaders()`, `getCapacitorCapabilityStatus()`, `onCapacitorEvent(listener)`.
+- **SDK Compatibility Guard**: `assertNativeSdkCompatibility({ nativeSdkVersion?, globalProps?, minVersion?, maxExclusiveMajor?, strict?, throwOnMismatch? })`, `satisfiesNativeSdkRange(version)`, `readHostSdkVersionFromGlobalProps(gp?)`, `NativeSdkCompatibilityError`.
+
+### 4.2 `@aloka/lynx-web-standards`
+- One-call installer: `installWebStandards(target = globalThis, { force?: boolean })`.
+- Individual exports & installers:
+  - Crypto: `crypto` (`getRandomValues`, `randomUUID`), `installCrypto`, `seedRandomPool`, `CRYPTO_MODULE` (`'AngularLynxCrypto'`).
+  - WebSocket: `LynxWebSocket`, `installWebSocket`, `WEBSOCKET_MODULE` (`'AngularLynxWebSocket'`), `WEBSOCKET_EVENT`.
+  - Text Codec: `LynxTextEncoder`, `LynxTextDecoder` (multi-byte UTF-8 streaming safe), `installTextCodec`.
+  - Streams & SSE: `LynxReadableStream`, `installReadableStream`, `streamFetch` (backed by `AngularLynxHttpStream`), `StreamHeaders`, `LynxEventSource`, `installEventSource`, `HTTP_STREAM_MODULE`, `HTTP_STREAM_EVENT`.
+  - Misc: `LynxBlob`, `LynxDOMException`, `createDOMException`, `lynxAtob`, `lynxBtoa`, `installBase64Globals`, `lynxStructuredClone`, `installStructuredClone`.
+
+### 4.3 `@aloka/lynx-capabilities`
+- `ANGULAR_LYNX_MODULE_NAMES` (38 names), `ANGULAR_LYNX_MODULE_CATALOG`, `probeRegisteredModules()`, `getLynxCapacitorCapabilitySummary()`.
+- 38 typed module clients (see Section 6).
+
+### 4.4 `@aloka/lynx-canvas`
+- `<Canvas>` component + `ensureCanvasRuntime()` (auto-called on import) + `isCanvas2DAvailable()`.
+- Canvas 2D: `LynxCanvasRenderingContext2D`, `LynxPath2D`, `LynxCanvasGradient`, `LynxCanvasPattern`, `LynxDOMMatrix`, `LynxImageData`, `LynxTextMetrics`.
+- WebGL2 & Offscreen: `LynxWebGL2RenderingContext`, `OffscreenCanvas` (`LynxOffscreenCanvas`), `LynxDetachedCanvas`, `LynxImageBitmap`, `createImageBitmap`, `imageBitmapOfCanvas`.
+- Video-to-Canvas & Layout: `LynxVideoElement`, `wrapCanvas`, `wrapVideo`, `notifyLayout`, `releaseCanvas`.
+- Three.js Main-Thread External Bundle helper: `createThreeExternalBundleConfig({ id?, entryPath?, entryName?, engineVersion?, mainThreadLayer?, extraPlugins? })`.
+
+### 4.5 `@aloka/lynx-map`
+- Components: `<LynxMap ref={mapRef} ...>` and `<LynxMapMarker ref={markerRef} ...>`.
+- Marker helpers: `DEFAULT_MARKER_ANCHOR` (`[0.5, 1]`), `buildMarkerDomId`, `invokeRefreshMarker(domId)`, `normalizeMarkerProps`.
+- AMap Services: `search` (POI / keyword / around / regeocode / route planning) & `location` clients.
+
+### 4.6 `@aloka/lynx-ui`
+- Auto-imports `primjs-compat` (`installPrimJsChartCompat()` polyfilling `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll`).
+- 6 Pure-SVG Charts: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`, plus `ChartSurface`, `tooltip`, `createChartTheme`, `resolveChartColorScheme`, `createChartFocusModel`, `zoomWindow`, `panWindow`.
+- Adaptive Liquid Glass UI: `GlassCard` (alias `GlassSurface`), `GlassContainer`, `GlassPillBar`, `concentricRadius`, `resolveGlassDesign`, `readLynxPlatformSnapshot`.
+
+---
+
+## 5. Native Elements: Exact Props, Events & UIMethods
+
+### 5.1 `<Canvas>` (`@aloka/lynx-canvas`, MTS `AngularLynxWebGL`)
+- **Props**: `canvas-id` / `canvasId?: string`, `width?: number | string`, `height?: number | string`, `main-thread:bindlayoutchange`, `main-thread:bindtouchstart`, `main-thread:bindtouchmove`, `main-thread:bindtouchend`, `main-thread:bindtouchcancel`.
+- **Usage rule**: Drawing runs on Main Thread (`'main thread'`) using `wrapCanvas(el)` + `el.getContext('2d' | 'webgl2')`; sync size via `notifyLayout(el, width, height)` in `main-thread:bindlayoutchange` and release via `releaseCanvas(el)` on unmount.
+
+### 5.2 `<LynxMap>` (`@aloka/lynx-map`, native `<lynx-map>`)
+- **Props**: `id`, `className`, `style`, `center` (`{ latitude, longitude }`), `zoom`, `bearing`, `pitch`, `anchor` (`{ x, y }`), `markers`, `polylines`, `massPoints`, `cluster`, `layerVisible`, `layerOpacity`, `layerZIndex`, `mapType`, `trafficEnabled`, `zoomEnabled`, `scrollEnabled`, `rotateEnabled`, `rotateCameraEnabled`, `touchBlockTopRatio` (for BottomSheet touch pass-through), `showsCompass`, `showsScale`, `showsLabels`, `showsBuildings`, `touchPOIEnabled`, `children` (`<LynxMapMarker>` nodes).
+- **Events**: `onReady`, `onError`, `onMapTap`, `onMarkerTap`, `onMarkerSelected`, `onMarkerDeselected`, `onMarkerDrag`, `onMassPointTap`, `onLongPress`, `onRegionChange`.
+- **Ref UIMethods (`LynxMapRef`)**:
+  - `moveCamera(camera & { animated? })`
+  - `getCamera()` / `getCameraState()`
+  - `projectCoordinate({ latitude, longitude }) -> { x, y, visible }`
+  - `selectMarker(id, animated?)` / `deselectMarker(id, animated?)`
+  - `showMarkers(ids, padding?, animated?)`
+  - `fitBounds({ bounds: { southwest, northeast }, padding?, animated? })`
+  - `getCapabilities()` / `getPerformanceSnapshot()`
+
+### 5.3 `<LynxMapMarker>` (`@aloka/lynx-map`, native `<lynx-map-marker>`)
+- **Props**: `id: string` (required), `position: { latitude: number, longitude: number }` (required), `anchor?: [number, number]` (default `[0.5, 1]`, range `0..1`), `zIndex?: number`, `alpha?: number`, `enableClick?: boolean`, `draggable?: boolean`, `selected?: boolean`, `onClickMarker?: (detail) => void`, `children?: ReactNode`, `className`, `style`. Always renders with `flatten={false}`.
+- **UIMethod**: `markerRef.current?.refreshMarker()` or `invokeRefreshMarker(buildMarkerDomId(id))` — call after dynamic JSX child content/state changes so native re-snapshots the marker view.
+- **Rendering rule**: Avoid CSS `transform: rotate(45deg)` + asymmetric border triangles inside `<LynxMapMarker>` (causes Android offscreen software canvas artifacts). Use symmetric pill/circle badges with `flatten={false}`.
+
+### 5.4 Native `<markdown>` (XElement `ServalMarkdown`, Lynx 4.3.0)
+- **Props**:
+  - `id`, `className`, `style`
+  - `content?: string` (append-only Markdown text during SSE streaming)
+  - `content-id?: string` (change to reset typewriter state for a new turn)
+  - `content-complete?: boolean` (set `true` when SSE stream finishes)
+  - `animation-type?: 'none' | 'typewriter' | 'line-expand'`
+  - `animation-velocity?: number` — **CRITICAL: unit is characters/second (`chars/s`), NOT a speed multiplier!** Use e.g. `120` (comfortable) or `260` (fast); values `<= 10` will look frozen.
+  - `animation-frame-rate?: number`, `initial-animation-step?: number`
+  - `typewriter-dynamic-height?: boolean`, `typewriter-height-transition-duration?: number`, `typewriter-height-transition-prefetch?: boolean`
+  - `text-selection?: boolean`, `selection-background-color?: string`, `selection-handle-color?: string`, `selection-handle-size?: number`
+  - `markdown-style?: LynxMarkdownStyleMap`, `markdown-max-height?: number`, `text-maxline?: number`, `allow-break-around-punctuation?: boolean`
+- **Events**: `bindparseend`, `bindlayout`, `bindlink` (`detail: { url, content }`), `bindanimationstep` (`detail: { animationStep, maxAnimationStep }`).
+- **UIMethods** (invoked via `lynx.createSelectorQuery().select('#md-id').invoke({ method, params, success, fail }).exec()`):
+  - `pauseAnimation`
+  - `resumeAnimation` (optional `params: { animationStep?: number }`)
+
+### 5.5 SVG Charts & Glass UI (`@aloka/lynx-ui`)
+- **Charts**: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`. Powered by pure SVG (`<svg>` XElement) with `ChartSurface`, `createChartTheme`, zoom/pan windows, and `primjs-compat`.
+- **Glass UI**:
+  - `<GlassCard>` / `<GlassSurface>`: `blurMaterial?: 'ultra-thin' | 'thin' | 'regular' | 'thick' | 'chrome'`, `blurRadius?: string` (default `'24px'`), `variant?: 'regular' | 'clear'`, `borderRadius?: number`, `padding?: number`, `glassEffectId?: string`, `interactive?: boolean`, `tintColor?: string`, `appearance?: 'light' | 'dark'`, `glassOptions?: { android?: 'material' | 'glass' }`, `children?: ReactNode | (({ innerRadius }) => ReactNode)`.
+  - `<GlassContainer>`: `spacing?: number` (default `12`, merges sibling Liquid Glass surfaces on iOS 26+).
+  - `<GlassPillBar>`: `items: { id, label, badge? }[]`, `activeId`, `onChange`, `glassEffectId`, `outerRadius`, `inset`.
+
+---
+
+## 6. All 38 `AngularLynx*` Modules & 40-Domain / 146-Method Capacitor Catalog
+
+### 6.1 38 `AngularLynx*` Native Modules (`@aloka/lynx-capabilities`)
+
+| Category | Module Name | TS Export (`@aloka/lynx-capabilities`) | iOS `LynxCapacitorKit` Subspec |
+| --- | --- | --- | --- |
+| Web Standards & Host (4) | `AngularLynxCrypto` | `cryptoBridge` | `Core` (Shell) |
+| | `AngularLynxWebSocket` | `webSocketBridge` | `Core` (Shell) |
+| | `AngularLynxHttpStream` | `httpStreamBridge` | `Core` |
+| | `AngularLynxShell` | `angularShell` | `Core` (Shell) |
+| Storage (3) | `AngularLynxSecureStorage` | `secureStorage` | `Core` |
+| | `AngularLynxLocalStorage` | `localStorageBridge` | `Core` |
+| | `AngularLynxSessionStorage` | `sessionStorageBridge` | `Core` |
+| Hardware (10) | `AngularLynxBluetooth` | `bluetooth` | `Bluetooth` |
+| | `AngularLynxNfc` | `nfc` | `NFC` |
+| | `AngularLynxWifi` | `wifi` | `NFC` |
+| | `AngularLynxGeolocation` | `geolocation` | `Location` |
+| | `AngularLynxMotion` | `motion` | `Location` |
+| | `AngularLynxPedometer` | `pedometer` | `Location` |
+| | `AngularLynxBiometrics` | `biometrics` | `Biometrics` |
+| | `AngularLynxBarcodeScanner` | `barcodeScanner` | `Media` |
+| | `AngularLynxAudioPlayer` | `audioPlayer` | `Media` |
+| | `AngularLynxAudioRecorder` | `audioRecorder` | `Media` |
+| Device (5) | `AngularLynxNetwork` | `networkStatus` | `Core` |
+| | `AngularLynxHaptics` | `haptics` | `Core` |
+| | `AngularLynxClipboard` | `clipboard` | `Core` |
+| | `AngularLynxNotifications` | `notifications` | `Core` |
+| | `AngularLynxPush` | `pushNotifications` | `Core` |
+| Media & PIM (6) | `AngularLynxImagePicker` | `imagePicker` | `Media` |
+| | `AngularLynxPhotoLibrary` | `photoLibrary` | `Media` |
+| | `AngularLynxFilePicker` | `filePicker` | `Media` |
+| | `AngularLynxContacts` | `contacts` | `ContactsCalendar` |
+| | `AngularLynxContactPicker` | `contactPicker` | `ContactsCalendar` |
+| | `AngularLynxCalendar` | `calendar` | `ContactsCalendar` |
+| Sharing & Links (4) | `AngularLynxShare` | `share` | `Core` |
+| | `AngularLynxShareTarget` | `shareTarget` | `Core` |
+| | `AngularLynxLinking` | `linking` | `Core` |
+| | `AngularLynxShortcuts` | `shortcuts` | `Core` |
+| Accounts & Monetization (6) | `AngularLynxWebAuth` | `webAuth` | `Accounts` |
+| | `AngularLynxAppleSignIn` | `appleSignIn` | `Accounts` |
+| | `AngularLynxGoogleSignIn` | `googleSignIn` | `Accounts` |
+| | `AngularLynxPurchases` | `purchases` | `Accounts` |
+| | `AngularLynxStoreReview` | `storeReview` | `Accounts` |
+| | `AngularLynxTracking` | `tracking` | `Tracking` |
+
+### 6.2 Canonical 40-Domain / 146-Method `LynxCapacitorModule` (`@aloka/lynx-bridge`)
+
+Exact domain order and method list (immutable contract across Android/iOS/HarmonyOS):
+1. `Device` (5): `getInfo`, `getId`, `getBatteryInfo`, `getLanguageCode`, `getLanguageTag`
+2. `Biometrics` (3): `isAvailable`, `getBiometryType`, `authenticate`
+3. `App` (3): `getInfo`, `getState`, `getLaunchUrl`
+4. `AppLauncher` (2): `canOpenUrl`, `openUrl`
+5. `Contacts` (5): `checkPermissions`, `requestPermissions`, `save`, `find`, `remove`
+6. `Preferences` (4): `set`, `get`, `keys`, `remove`
+7. `Dialog` (3): `alert`, `confirm`, `prompt`
+8. `ActionSheet` (1): `showActions`
+9. `Toast` (3): `show`, `getCapabilities`, `cancel`
+10. `Haptics` (10): `impact`, `notification`, `selection`, `vibrate`, `vibrateLong`, `vibrateWaveform`, `vibratePredefined`, `vibrateComposition`, `getCapabilities`, `cancel`
+11. `Share` (2): `canShare`, `share`
+12. `Clipboard` (2): `write`, `read`
+13. `Filesystem` (6): `writeFile`, `readFile`, `readdir`, `stat`, `mkdir`, `getUri`
+14. `Camera` (8): `checkPermissions`, `requestPermissions`, `getPhoto`, `pickImages`, `chooseFromGallery`, `takePhoto`, `recordVideo`, `playVideo`
+15. `Audio` (7): `checkPermissions`, `requestPermissions`, `record`, `stopRecording`, `play`, `stopPlayback`, `getState`
+16. `FileTransfer` (3): `downloadFile`, `getStatus`, `cancel`
+17. `FileViewer` (1): `openDocumentFromLocalPath`
+18. `Network` (1): `getStatus`
+19. `CapacitorHttp` (3): `request`, `get`, `post`
+20. `CapacitorCookies` (3): `setCookie`, `getCookies`, `clearAllCookies`
+21. `Browser` (2): `open`, `close`
+22. `InAppBrowser` (2): `openInWebView`, `close`
+23. `Geolocation` (3): `checkPermissions`, `requestPermissions`, `getCurrentPosition`
+24. `Motion` (5): `addListener`, `removeListener`, `removeAllListeners`, `start`, `stop`
+25. `StatusBar` (4): `getInfo`, `setStyle`, `hide`, `show`
+26. `SystemBars` (1): `setStyle`
+27. `ScreenOrientation` (3): `orientation`, `lock`, `unlock`
+28. `ScreenReader` (2): `isEnabled`, `speak`
+29. `TextZoom` (3): `getPreferred`, `get`, `set`
+30. `Keyboard` (3): `getResizeMode`, `setStyle`, `hide`
+31. `SplashScreen` (2): `hide`, `show`
+32. `PrivacyScreen` (3): `isEnabled`, `enable`, `disable`
+33. `Calendar` (8): `createCalendar`, `createEvent`, `findEvents`, `deleteEvent`, `deleteCalendar`, `checkPermissions`, `requestPermissions`, `listCalendars`
+34. `LocalNotifications` (8): `checkPermissions`, `requestPermissions`, `schedule`, `getPending`, `cancel`, `getDeliveredNotifications`, `createChannel`, `listChannels`
+35. `PushNotifications` (3): `checkPermissions`, `requestPermissions`, `register`
+36. `CapacitorBarcodeScanner` (1): `scanBarcode`
+37. `BackgroundRunner` (3): `checkPermissions`, `requestPermissions`, `dispatchEvent`
+38. `KeepAwake` (4): `isSupported`, `isKeptAwake`, `keepAwake`, `allowSleep`
+39. `SafeArea` (3): `setSystemBarsStyle`, `hideSystemBars`, `showSystemBars`
+40. `CapacitorSQLite` (8): `echo`, `createConnection`, `open`, `execute`, `run`, `query`, `close`, `isAvailable`
+
+---
+
+## 7. OTA Store v3 & Runtime Diagnostics
+
+- **Bundle identities**: Direct (`assets://bundles/foo.lynx.bundle` or `https://...`) vs OTA (`lynxAppId` + `bundleName`).
+- **Store v3**: App-ID scoped SHA-256 Content-Addressable Storage (CAS), atomic state commits, lease protection, automatic rollback on failed startup, Mark-and-Sweep GC, and full/gray user targeting with native build & Lynx runtime compatibility checks (compatible full V7 beats gray V6).
+- **Healthy confirmation**: Pages call `markOtaHealthy()` from `@aloka/lynx-bridge` after first meaningful render.
+- **Runtime diagnostics**: Call `LynxHost.diagnose()` on Android/iOS or open the floating **Lynx Debug** panel -> 5th **`Doctor`** tab (`sdkVersion`, `namespace`, `privacyStage`, `engineReady`, `xelementReady`, `webglEnabled`, `mapReady`, `otaReady`, `plugins`, `registeredModulesCount`, Android `frescoMaxBitmapMb = 16`).
+
+---
+
+## 8. CLI & AI Agent Tooling (`v1.2.0`)
+
+### 8.1 `create-aloka-lynx`
+```bash
+npx create-aloka-lynx my-app \
+  --name MyApp \
+  --package com.myorg.app \
+  --features core,map,media \
+  --yes
+# Add --no-ai to skip generating AGENTS.md, CLAUDE.md, .cursor/rules/aloka-lynx.mdc, .mcp.json, .agents/skills/aloka-lynx/SKILL.md
+```
+Supported `--features`: `core`, `map`, `webgl`, `media`, `location`, `biometrics`, `bluetooth`, `nfc`, `contacts`, `accounts`, `tracking`.
+
+### 8.2 `@aloka/lynx-doctor`
+```bash
+npx @aloka/lynx-doctor --dir my-app --strict
+npx @aloka/lynx-doctor --dir my-app --strict --check-ai --json
+```
+- `--json`: returns structured checks including `targetFile` and `fixSnippet` for automated AI remediation.
+- `--check-ai`: verifies `AGENTS.md`, `.mcp.json`, `.agents/skills`, and SDK version consistency.
+
+### 8.3 `@aloka/lynx-skills`
+```bash
+npx @aloka/lynx-skills list
+npx @aloka/lynx-skills install --dir . --agent all --with-mcp
+# Or via universal skills CLI:
+npx skills add fulisadawang/lynx-navigation-to-ota
+```
+- `--agent`: `all | cursor | claude | antigravity | codex`.
+- `--with-mcp`: installs/losslessly merges `.mcp.json` / `.cursor/mcp.json` without overwriting existing servers.
+
+### 8.4 `@aloka/lynx-mcp` (Stdio MCP Server, JSON-RPC 2.0 `2024-11-05`)
+```json
+{
+  "mcpServers": {
+    "aloka-lynx": {
+      "command": "npx",
+      "args": ["-y", "@aloka/lynx-mcp"]
+    }
+  }
+}
+```
+- **7 MCP Tools**:
+  1. `aloka_search_docs({ query, limit? })`
+  2. `aloka_list_capabilities({ category?, platform?, search? })`
+  3. `aloka_get_component_spec({ component })`
+  4. `aloka_generate_host_integration({ platform, packageName, appName?, features })`
+  5. `aloka_scaffold_project({ targetDir, appName?, packageName?, features? })`
+  6. `aloka_run_doctor({ projectDir, strict?, checkAi? })`
+  7. `aloka_check_primjs_code({ code, filename? })`
+- **4 MCP Resources**:
+  - `aloka://docs/llms-txt`
+  - `aloka://docs/quickstart`
+  - `aloka://catalog/capabilities`
+  - `aloka://catalog/primjs-pitfalls`
+
+---
+
+## 9. PrimJS & ReactLynx 4.3 Mandatory Pitfalls Reference
+
+1. **No full `new URL(...)` in PrimJS**: `globalThis.URL` lacks full `.protocol`/`.host`/`.searchParams`. Use regex/string parsing or `parseHttpUrl()` from `@aloka/lynx-web-standards`.
+2. **Never use inline `style={{ flex: 1 }}`**: PrimJS/Lynx inline style objects reject or mis-expand the `flex` shorthand. Always expand to `{ flexGrow: 1, flexShrink: 1, flexBasis: '0%' }`.
+3. **Android safe-area top inset double-padding**: When a page is hosted under a native navigation bar on Android, guard `topInset` as `isAndroid && hasNativeNavBar ? 0 : insets.top` (read `insets` via `getSafeAreaInsetsFromGlobalProps()`).
+4. **Native `<markdown animation-velocity={...}>` is chars/second**: `ServalMarkdown` measures velocity in `chars/s` (`1.0` = 1 char/sec), NOT a multiplier. Always pass e.g. `120`–`260` (never `<= 10`).
+5. **No browser DOM (`window` / `document`)**: ReactLynx has no DOM. Never access `window.location`, `document.getElementById`, or `localStorage` directly; use `@aloka/lynx-bridge`, `@aloka/lynx-capabilities`, and `lynx.createSelectorQuery()`.
+6. **Never use `rotate(45deg)` triangle pointers inside `<LynxMapMarker>`**: Causes Android offscreen software Canvas clipping/tearing artifacts. Keep `<LynxMapMarker>` children symmetric (`flatten={false}`) and invoke `refreshMarker()` after async state updates.
+7. **ES2021/ES2022 built-ins in PrimJS/QuickJS**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, and `String.prototype.replaceAll` may be missing. Import `@aloka/lynx-ui` (auto-runs `installPrimJsChartCompat()`) or avoid unguarded usage.
+8. **Zero hardcoded secrets & thread isolation**: Never embed AMap keys, OTA tokens, or credentials in JSX/TS or native manifests. Mark background-only event handlers with `'background only'` and canvas/gesture handlers with `'main thread'` per `docs/lynx-threading-contract.md`.

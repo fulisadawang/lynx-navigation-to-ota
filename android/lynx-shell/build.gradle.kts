@@ -45,7 +45,11 @@ abstract class GenerateProductionSources : DefaultTask() {
                 }
             }.joinToString("\n", postfix = "\n")
             check(!debugBlock) { "${file.name} 调试块没有闭合" }
-            check(!production.contains("com.example.lynxshell.debug") && !production.contains("LynxDebugBridge")) {
+            check(
+                !production.contains("com.example.lynxshell.debug") &&
+                    !production.contains("com.aloka.lynx.debug") &&
+                    !production.contains("LynxDebugBridge"),
+            ) {
                 "${file.name} 仍引用 Debug Tool，拒绝生成生产源码"
             }
             file.writeText(production)
@@ -61,7 +65,7 @@ plugins {
 
 android {
     namespace = "com.example.lynxshell"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
@@ -89,6 +93,9 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     // 主源码按 variant 显式接线，避免 Release 同时编译原文件和生产副本。
     sourceSets.getByName("main").java.setSrcDirs(emptyList<String>())
     sourceSets.getByName("main").kotlin.setSrcDirs(emptyList<String>())
@@ -103,8 +110,6 @@ android {
 kotlin.sourceSets.getByName("main").kotlin.setSrcDirs(emptyList<String>())
 
 dependencies {
-    implementation(project(":lynx-map"))
-
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 

@@ -2,14 +2,16 @@
 
 ## 目标
 
-三端采用“可复用 Module + Sample App”结构，分别交付 AAR / Pod / HAR：
+三端采用“可复用 Module + Sample App”结构，统一按 `com.aloka.lynx` `v1.2.0` 交付 AAR（含 Gradle BOM）/ 模块化 Pod + SwiftPM / HAR：
 
 ```text
-业务 App
-  -> LynxShell 公开 Interface
+业务 App（5~10 行 LynxHost.prepare / activate）
+  -> com.aloka.lynx.LynxHost（双端统一门面 + SPI 自动插件发现）
   -> Runtime / Container / Router / Transition / NativeModules
-  -> Lynx 4.1 + Service + XElement
+  -> Lynx 4.3 + Service + XElement（HarmonyOS 为 Lynx 4.2）
 ```
+
+> 新工程一键起项目与 5~10 行嵌入已有工程示例请优先阅读 **[Aloka Lynx 快速上手指南](docs/ALOKA_LYNX_QUICKSTART.md)**。
 
 Module 内保留当前全部手写 `NativeModules.LynxShellModule`、高级导航、页面级原生转场、
 资源 Provider 和 XElement。Sample 只演示初始化、绑定宿主导航器、打开 Bundle 以及
@@ -47,11 +49,15 @@ Android fullscreen 保持系统底部导航栏可见；iOS 宿主接管返回手
 
 ```text
 android/
-├── lynx-shell/       Android Library，产物为 AAR
+├── lynx-bom/         Gradle java-platform BOM（com.aloka.lynx:lynx-bom:1.2.0）
+├── lynx-shell/       Android Library，产物为 AAR（含 com.aloka.lynx.LynxHost 门面与 SPI）
 │   ├── build.gradle.kts
 │   ├── consumer-rules.pro
 │   └── src/main/
-└── app/              可运行 Sample，只保留 Launcher 与业务宿主接线
+├── lynx-map/         可选地图扩展 AAR（通过 ServiceLoader 自动注册 LynxMapPlugin，不强绑 Shell）
+├── lynx-capacitor/   独立原生能力 AAR（通过 ServiceLoader 自动注册 LynxCapacitorPlugin）
+├── lynx-debug-tool/  仅 Debug 变体 AAR（含第 5 个 Doctor 体检 Tab）
+└── app/              可运行 Sample，基于 LynxHost 零胶水接入
 ```
 
 同一个 Gradle 工程直接引用：
@@ -59,64 +65,60 @@ android/
 ```kotlin
 dependencies {
     implementation(project(":lynx-shell"))
+    implementation(project(":lynx-capacitor"))
+    implementation(project(":lynx-map")) // 可选
+    debugImplementation(project(":lynx-debug-tool"))
 }
 ```
 
-跨仓库接入采用版本化 Maven 依赖；完整 GitHub 发布、iOS Specs 与 Harmony HAR 操作见
-[三端原生 SDK 发布说明](docs/native-github-release.md)。本地联调可将仓库中的模块发布到本机 Maven：
+跨仓库接入采用版本化 Maven BOM + 按需模块；完整发布流水线（含 `AlokaCustomMaven` 免 PAT 源、iOS Specs/XCFramework 与 Harmony HAR）见
+[三端原生 SDK 发布说明](docs/native-github-release.md)。本地联调可将仓库中的模块发布到本地 Staging Maven：
 
 ```bash
-# 在包含该 Module 的 Android 工程根目录执行；使用该工程自己的 Wrapper。
-./gradlew :lynx-shell:publishToMavenLocal
+gradle --no-daemon -p android publishNativeAndroidToStaging
 ```
 
-当前源码包的 `android/` 目录没有单独提交 Wrapper，可直接从 Android Studio 执行同名
-Task；复制到业务工程后应使用业务工程自己的 Wrapper。发布坐标：
+正式发布坐标（`com.aloka.lynx` `v1.2.0`）：
 
 ```kotlin
-repositories {
-    mavenLocal()
-    google()
-    mavenCentral()
-}
-
 dependencies {
-    implementation("io.github.fulisadawang.lynx:lynx-shell-android:1.1.0")
+    implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))
+    implementation("com.aloka.lynx:lynx-shell-android")
+    implementation("com.aloka.lynx:lynx-capacitor-android")
+    // 可选：仅需地图的渠道引入，Google Play 渠道可完全不引
+    implementation("com.aloka.lynx:lynx-map-android")
+    debugImplementation("com.aloka.lynx:lynx-debug-tool-android")
 }
 ```
 
 远程 Bundle 不配置 Host 白名单；Android/iOS/HarmonyOS 统一按 HTTPS、响应码、重定向协议和 20 MB 体积上限校验。
 
-### Application 初始化
+### Application 初始化（推荐 `com.aloka.lynx.LynxHost` 两阶段合规门面）
 
 ```kotlin
+import android.app.Application
+import com.aloka.lynx.LynxHost
+import com.aloka.lynx.LynxPrivacyConsent
+
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // 三端统一入口；Android 的实际承载是 Activity-first。
-        // 内部初始化有幂等保护，必须早于首个 LynxView。
-        // Router 内置 OTA 时直接传 LynxOtaConfig；不需要额外引入 OTA JAR。
-        LynxRouter.install(this, LynxOtaConfig(...))
+        // 阶段 0（隐私弹窗同意前）：纯内存记录配置，严格 0 I/O / 0 网络 / 0 ANDROID_ID / 0 AMap / 0 全局 CookieHandler
+        LynxHost.prepare(this) {
+            autoDiscoverPlugins = true
+            lazyRuntimeInit = true
+            installGlobalCookieHandler = false
+            // ota(...) / amap(...) / appHome { ... } / okHttpClientFactory { ... }
+        }
 
-        // Lynx 页面要求“返回整个 App 主页面”时，由业务决定实际 Tab/Activity。
-        LynxShell.installAppHomeHandler(
-            AppHomeHandler { activity, optionsJson ->
-                activity.startActivity(
-                    Intent(activity, MainTabActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-                true
-            }
-        )
-    }
-
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        LynxShell.onTrimMemory(level)
+        // 阶段 1（隐私同意后调用；自动发现并安装 LynxMapPlugin / LynxCapacitorPlugin 及生命周期与 Fresco 16MB 治理）
+        LynxHost.activate(LynxPrivacyConsent(core = true, ota = true, map = true, capabilities = true))
     }
 }
 ```
+
+若宿主需要底层细粒度接入，原有 `LynxRouter.install` / `LynxShell.installAppHomeHandler` / `LynxShell.onTrimMemory` 入口继续作为兼容层保留（`com.aloka.lynx` 包内提供对应 `typealias`）。`LynxShellActivity` 在 Library Manifest 中默认 `android:exported="false"`，外部 DeepLink 应经宿主自有路由校验后转调 `LynxHost.open(...)` 或 `LynxRouter.open(...)`。
 
 如果一个 Lynx session 中间会插入业务原生 Activity，再按业务 Router 注入
 `SessionExitHandler`；纯连续 Lynx Activity 栈不需要。
@@ -252,53 +254,39 @@ LynxRouter.queryMemoryUsage { snapshot ->
 
 ## iOS
 
-### 目录与显式 Pod 引用
+### 目录与模块化 Pod / SwiftPM 引用
 
 ```text
+Package.swift                  根目录 SwiftPM 清单（AlokaLynx，iOS 14+）
 ios/
-├── LynxShellKit/          Shell Runtime、Router、Container、Bridge、转场
-├── LynxShellKit.podspec   Lynx 4.1、Service、全量 XElement、LynxMapKit 依赖
-├── LynxMapKit/            地图 Element、AMap Provider、Search、Location
-├── LynxMapKit/LynxMapKit.podspec
-└── LynxShellSample/       可运行 App，仅保留 App/Scene/Launcher/Bundles
+├── LynxShellKit/              Shell Runtime、LynxHost 门面、Router、Container、Bridge、转场
+├── LynxShellKit.podspec       v1.2.0：Core（默认）/ WebGL（ANGLE）/ Map Subspec 拆分
+├── LynxCapacitorKit.podspec   v1.2.0：Core（默认）+ 权限隔离 Subspecs + All
+├── LynxMapKit/                地图 Element、AMap Provider、Search、Location（v1.2.0）
+├── LynxShellDebugKit.podspec  v1.2.0：仅 Debug 使用（含 Doctor Tab）
+└── LynxShellSample/           可运行 App，基于 LynxHost 极简接入
 ```
 
-当前 Sample 显式声明 Shell 和地图两个本地 Pod；Shell 仍然是 Router/OTA 的业务入口，地图实现由
-`LynxMapKit` 独立拥有：
-
-```ruby
-target 'LynxShell' do
-  pod 'LynxShellKit', :path => '.'
-  pod 'LynxMapKit', :path => 'LynxMapKit'
-end
-```
-
-其他工程使用相对或绝对路径显式引用：
+`LynxShellKit` 默认仅引入 **`Core`**（无 20MB ANGLE、无高德，支持 Apple Silicon 模拟器秒编）；需要 WebGL2 或地图时按需勾选 `subspecs`：
 
 ```ruby
 target 'MyApp' do
   use_frameworks! :linkage => :static
-  pod 'LynxShellKit', :path => '../lynx-navigation-to-ota/ios'
-  pod 'LynxMapKit', :path => '../lynx-navigation-to-ota/ios/LynxMapKit'
+  pod 'LynxShellKit', '1.2.0', :subspecs => ['Core', 'Map']      # 按需加 'WebGL'
+  pod 'LynxCapacitorKit', '1.2.0', :subspecs => ['Core', 'Media'] # 按实际权限勾选，或 'All'
+  pod 'LynxShellDebugKit', '1.2.0', :configurations => ['Debug']
 end
 ```
 
-然后执行：
+本地源码联调同样可使用 `:path => '../lynx-navigation-to-ota/ios'` 并搭配相同 `:subspecs`；如需预编译二进制分发，运行 `python3 scripts/build_ios_xcframeworks.py` 生成 `*.xcframework.zip` 与 SwiftPM `checksum` 清单。
 
-```bash
-pod install
-```
-
-`LynxShellKit.podspec` 自己携带 Lynx、PrimJS、LynxService、SDWebImage、XElement 和
-`LynxMapKit` 依赖；`LynxMapKit.podspec` 自己携带 AMap3DMap、AMapSearch、AMapLocation。
-业务 App 不再逐项复制这些 Pod 声明。由于 XElement AutoRegistry 位于
-Objective-C 静态 Framework，最终 App Target 仍需：
+`LynxShellKit/WebGL` 包含 `Frameworks/libEGL.xcframework`、`libGLESv2.xcframework` 与 `Frameworks/ANGLE/**` `preserve_paths`；`LynxMapKit` 放宽兼容 `AMap3DMap >= 10.1.0, < 12.0`、`AMapLocation >= 2.10.0, < 3.0`、`AMapSearch >= 9.3.1, < 10.0` 与 `SDWebImage ~> 5.15`。由于 XElement AutoRegistry 位于 Objective-C 静态 Framework，最终 App Target 仍需：
 
 ```text
 OTHER_LDFLAGS = $(inherited) -ObjC
 ```
 
-### App 与导航器初始化
+### App 与导航器初始化（推荐 `LynxHost` 两阶段门面）
 
 ```swift
 import LynxShellKit
@@ -308,12 +296,18 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // 可选：如果在 Scene 中调用 LynxRouter.install，这里可以省略 bootstrap。
-        LynxShell.bootstrap()
+        // 阶段 0（隐私同意前）：纯内存配置，0 LynxEnv / 0 AMap Key / 0 OTA 联网
+        LynxHost.prepare { config in
+            config.navigationControllerProvider = { activeNavigationController }
+        }
+        // 阶段 1（隐私同意后激活，自动发现并装配 LynxCapacitorKit、默认 SystemUIAdapter 与 Debug 工具）
+        LynxHost.activate(consent: .all)
         return true
     }
 }
 ```
+
+OC 工程可通过 `@objc(AlokaLynxHost)` 调用相同门面；若需底层细粒度接线，原有 `LynxShell.bootstrap()` 与 `LynxRouter.install(to:otaConfiguration:)` 继续兼容保留。
 
 在业务 Scene/Coordinator 创建真实导航器后绑定：
 

@@ -11,6 +11,18 @@ public struct LynxShellResult {
 
     public var isSuccess: Bool { code == 0 }
 
+    public init(
+        code: Int,
+        message: String,
+        affectedCount: Int = 0,
+        data: [String: Any] = [:]
+    ) {
+        self.code = code
+        self.message = message
+        self.affectedCount = affectedCount
+        self.data = data
+    }
+
     init(_ result: LynxNavigationResult) {
         code = result.code
         message = result.message

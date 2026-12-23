@@ -29,13 +29,16 @@ object Cookies : CookieHandler() {
     private const val FILE_NAME = "angular_lynx_cookies"
 
     /**
-     * Initializes disk-backed cookie storage under `context.filesDir` and
-     * registers [Cookies] as the default [CookieHandler] when none is installed.
+     * Initializes disk-backed cookie storage under `context.filesDir`.
+     *
+     * By default (`installGlobalCookieHandler = false`), does NOT call [CookieHandler.setDefault]
+     * so the host application's global `HttpURLConnection` stack is never hijacked.
      */
-    fun init(context: Context) {
+    @JvmOverloads
+    fun init(context: Context, installGlobalCookieHandler: Boolean = false) {
         val app = context.applicationContext ?: context
         store = CookieStore { File(app.filesDir, FILE_NAME) }
-        if (CookieHandler.getDefault() == null) {
+        if (installGlobalCookieHandler && CookieHandler.getDefault() == null) {
             CookieHandler.setDefault(this)
         }
     }

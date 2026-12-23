@@ -10,7 +10,6 @@ import LynxMapKit
 import LynxShellDebugKit
 #endif
 import UIKit
-import LynxCapacitorKit
 
 /**
  * iOS Demo 专用的全局导航承载。
@@ -25,14 +24,11 @@ final class DemoNavigationController: UINavigationController {
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { topViewController?.supportedInterfaceOrientations ?? .allButUpsideDown }
 }
 
-/** Scene 只负责建立系统导航栈，并把深链交给统一 Router。 */
+/** Scene 只负责建立系统导航栈，并把深链与隐私授权升级交给统一 `LynxHost`。 */
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
-    private var hasEnteredForeground = false
 #if canImport(LynxMapKit)
     private var didPresentAMapPrivacyPrompt = false
-
-    private static let amapPrivacyAgreedKey = "lynx.amap.privacyAgreed"
 #endif
 
     func scene(
@@ -44,52 +40,23 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let initialURL = connectionOptions.urlContexts.first?.url ??
             connectionOptions.userActivities.first?.webpageURL
         if let initialURL {
-            LynxCapacitorModule.setLaunchUrl(initialURL.absoluteString)
-            LynxAngularCapabilities.handleIncomingURL(initialURL)
+            LynxHost.handleOpenURL(initialURL)
         }
         if let shortcutItem = connectionOptions.shortcutItem {
-            LynxAngularCapabilities.handleShortcut(
-                id: shortcutItem.type,
-                route: shortcutItem.userInfo?["route"] as? String
-            )
+            LynxHost.handleShortcutItem(shortcutItem)
         }
-        // 原生 Launcher 始终作为宿主页锚点；默认冷启动在 Window 就绪后 push OTA 验收首页。
+
         let rootController = LauncherViewController()
         let navigationController = DemoNavigationController(rootViewController: rootController)
         navigationController.navigationBar.prefersLargeTitles = true
+
+        // 绑定业务导航栈到 LynxHost（OTA / 内置 Bundle / 生命周期已在 AppDelegate 零胶水装配）。
+        LynxHost.attach(to: navigationController)
 #if DEBUG
-        // Demo 只负责原生导航栏；返回手势所有权交给 LynxShell 的统一转场协调器，
-        // 避免宿主 delegate 与壳的 edge-pan/system-pop 互相覆盖。
-        LynxRouter.setHostManagedBackGesture(false)
-#endif
-        // 三端统一入口：iOS 端 Native Page Stack 由 UINavigationController 承载。
-        // Demo 不硬编码令牌。业务可从 Info.plist 或进程环境注入配置；配置完整时安装
-        // Router 内置 OTA 引擎；即使未配置 OTA，仍可验收本地/HTTPS Direct Bundle。
-        if let otaConfiguration = Self.makeOtaConfiguration() {
-            do {
-                try LynxRouter.install(
-                    to: navigationController,
-                    otaConfiguration: otaConfiguration
-                )
-            } catch {
-                LynxRouter.install(to: navigationController)
-                NSLog("[LynxShell] OTA 配置无效：%@", error.localizedDescription)
-            }
-        } else {
-            LynxRouter.install(to: navigationController)
-        }
-#if DEBUG
-        // XCUITest 故障车道显式请求时才替换为 Debug fault runtime；生产运行不会进入。
         if !LynxRouter.installDebugFaultRuntimeIfRequested() {
             _ = LynxRouter.installDebugMockOtaRuntimeIfRequested()
         }
 #endif
-        LynxShell.installAppHomeHandler { navigationController, _ in
-            // 壳工程没有真实 UITabBarController，示例回到原生首页。
-            // 业务 App 在 Scene/Coordinator 中覆盖为“选择主 Tab + popToRoot”。
-            navigationController.popToRootViewController(animated: false)
-            return true
-        }
 
         let window = UIWindow(windowScene: windowScene)
         window.rootViewController = navigationController
@@ -124,7 +91,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let continueStartup: () -> Void = { [weak self] in
             guard let self else { return }
             if let url = connectionOptions.urlContexts.first?.url {
-                // 根控制器完成显示后再执行 push，避免冷启动深链出现层级告警。
                 DispatchQueue.main.async { [weak self] in self?.openDeepLink(url) }
             } else if let mode = ProcessInfo.processInfo.environment["LYNX_TEST_NATIVE_READINESS_MODE"] {
 #if DEBUG
@@ -176,16 +142,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
-        LynxCapacitorModule.emitAppUrlOpen(url.absoluteString)
-        LynxAngularCapabilities.handleIncomingURL(url)
+        LynxHost.handleOpenURL(url)
         openDeepLink(url)
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity.webpageURL else { return }
-        LynxCapacitorModule.emitAppUrlOpen(url.absoluteString)
-        LynxAngularCapabilities.handleIncomingURL(url)
+        LynxHost.handleOpenURL(url)
         openDeepLink(url)
     }
 
@@ -194,37 +158,21 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         performActionFor shortcutItem: UIApplicationShortcutItem,
         completionHandler: @escaping (Bool) -> Void
     ) {
-        LynxAngularCapabilities.handleShortcut(
-            id: shortcutItem.type,
-            route: shortcutItem.userInfo?["route"] as? String
-        )
+        LynxHost.handleShortcutItem(shortcutItem)
         completionHandler(true)
     }
 
-    func sceneDidEnterBackground(_ scene: UIScene) {
-        LynxShell.sceneDidEnterBackground()
-    }
-
-    func sceneWillEnterForeground(_ scene: UIScene) {
-        guard hasEnteredForeground else { hasEnteredForeground = true; return }
-        LynxRouter.onApplicationForeground()
-    }
-
     private func openDeepLink(_ url: URL) {
-        do {
-            _ = try LynxRouter.openScheme(url.absoluteString)
-        } catch {
+        let result = LynxHost.open(
+            url: url.absoluteString,
+            from: window?.rootViewController as? UINavigationController
+        )
+        if !result.isSuccess {
             (window?.rootViewController as? UINavigationController)?.topViewController?
-                .presentShellAlert(title: "无法打开 Lynx 页面", message: error.localizedDescription)
+                .presentShellAlert(title: "无法打开 Lynx 页面", message: result.message)
         }
     }
 
-    /**
-     * 地图/定位 SDK 共用的宿主隐私同意入口。
-     *
-     * 真机手动启动不会携带模拟器的启动参数，因此首次启动必须由用户明确选择；
-     * 同意结果只保存布尔状态，Key 仍只从构建注入的 Info.plist 读取。
-     */
 #if canImport(LynxMapKit)
     private func presentAMapPrivacyPromptIfNeeded(completion: @escaping () -> Void) {
         guard !didPresentAMapPrivacyPrompt else {
@@ -241,8 +189,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let launchedWithConsentFlag = ProcessInfo.processInfo.arguments.contains(
             "--lynx-map-consent-granted"
         )
-        if launchedWithConsentFlag || UserDefaults.standard.bool(forKey: Self.amapPrivacyAgreedKey) {
-            LynxMapModuleRuntime.configureAMap(apiKey: apiKey, privacyAgreed: true)
+        if launchedWithConsentFlag || UserDefaults.standard.bool(forKey: AppDelegate.amapPrivacyAgreedKey) {
+            LynxHost.activate(consent: .all)
             completion()
             return
         }
@@ -262,34 +210,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             completion()
         })
         alert.addAction(UIAlertAction(title: "同意并继续", style: .default) { [weak self] _ in
-            UserDefaults.standard.set(true, forKey: Self.amapPrivacyAgreedKey)
-            LynxMapModuleRuntime.configureAMap(apiKey: apiKey, privacyAgreed: true)
+            UserDefaults.standard.set(true, forKey: AppDelegate.amapPrivacyAgreedKey)
+            LynxHost.activate(consent: .all)
             self?.didPresentAMapPrivacyPrompt = true
             completion()
         })
         presenter.present(alert, animated: true)
     }
 #endif
-
-    private func openPlaygroundHome() {
-        do {
-            _ = try LynxRouter.openEmbedded(
-                bundleName: "main.lynx.bundle",
-                params: ["source": "ios-playground-home"],
-                options: [
-                    "title": "Sparkling Go",
-                    "fullscreen": true,
-                    "showNavigationBar": false,
-                ]
-            )
-        } catch {
-            (window?.rootViewController as? UINavigationController)?.topViewController?
-                .presentShellAlert(
-                    title: "无法打开 Playground 首页",
-                    message: error.localizedDescription
-                )
-        }
-    }
 
 #if DEBUG
     /** 测试复用模板真实页面；仅本地测试环境启用，不向正式业务入口加入测试 UI。 */
@@ -312,29 +240,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         } catch { presentLaunchError(error) }
     }
 #endif
-
-    private func openOtaAcceptanceHome() {
-        do {
-            _ = try LynxRouter.openEmbedded(
-                bundleName: "home.lynx.bundle",
-                params: [
-                    "source": "ios-ota-acceptance-home",
-                    "acceptance": true,
-                ],
-                options: [
-                    "title": "OTA 验收首页",
-                    "fullscreen": true,
-                    "showNavigationBar": false,
-                ]
-            )
-        } catch {
-            (window?.rootViewController as? UINavigationController)?.topViewController?
-                .presentShellAlert(
-                    title: "无法打开 OTA 验收首页",
-                    message: error.localizedDescription
-                )
-        }
-    }
 
     private func openNativeTabDemo() {
         guard let navigationController = window?.rootViewController as? UINavigationController else {
@@ -475,10 +380,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     /**
      * Sample 配置入口：优先读取进程环境，随后读取 Info.plist。
-     *
-     * 不提供默认 token，避免把真实凭据提交到仓库；正式 App 应接自己的安全配置层。
      */
-    private static func makeOtaConfiguration() -> LynxOtaConfiguration? {
+    static func makeOtaConfiguration() -> LynxOtaConfiguration? {
         let environment = ProcessInfo.processInfo.environment
         let info = Bundle.main.infoDictionary ?? [:]
         var testStorageDirectory: URL?
@@ -553,5 +456,4 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let normalized = host.lowercased()
         return normalized == "localhost" || normalized == "127.0.0.1" || normalized == "::1"
     }
-
 }

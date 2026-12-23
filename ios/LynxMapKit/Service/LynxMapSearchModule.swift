@@ -208,7 +208,9 @@ public final class LynxMapSearchModule: NSObject, LynxContextModule, AMapSearchD
                     let walking = AMapWalkingRouteSearchRequest()
                     walking.origin = originPoint
                     walking.destination = destinationPoint
-                    walking.showFieldsType = [.cost, .navi, .polyline]
+                    // AMapSearch 9.4.0+ 新增 showFieldsType(Cost=1<<0, Navi=1<<1, Polyline=1<<2 -> 0x07)；
+                    // 9.3.1 默认即返回步行 polyline，通过 responds(to:) 安全兼容 9.3.1~9.x 全版本。
+                    Self.applyCompatibleRouteShowFields(walking, rawMask: 0x07)
                     request = walking
                     submitRoute = { [weak self] request in
                         self?.searchAPI?.aMapWalkingRouteSearch(request as! AMapWalkingRouteSearchRequest)
@@ -217,7 +219,8 @@ public final class LynxMapSearchModule: NSObject, LynxContextModule, AMapSearchD
                     let riding = AMapRidingRouteSearchRequest()
                     riding.origin = originPoint
                     riding.destination = destinationPoint
-                    riding.showFieldsType = [.cost, .navi, .polyline]
+                    // AMapRidingRouteShowFieldsType: Cost=1<<1, Navi=1<<2, Polyline=1<<3 -> 0x0E。
+                    Self.applyCompatibleRouteShowFields(riding, rawMask: 0x0E)
                     request = riding
                     submitRoute = { [weak self] request in
                         self?.searchAPI?.aMapRidingRouteSearch(request as! AMapRidingRouteSearchRequest)
@@ -276,7 +279,9 @@ public final class LynxMapSearchModule: NSObject, LynxContextModule, AMapSearchD
                 request.alternativeRoute = try Self.integer(options, key: "alternativeRoute", defaultValue: 5, range: 1...10)
                 request.date = Self.optionalString(options, key: "date", maxLength: 16)
                 request.time = Self.optionalString(options, key: "time", maxLength: 8)
-                request.showFieldsType = [.cost, .navi, .polyline]
+                // AMapTransitRouteShowFieldsType: Cost=1<<1, Navi=1<<2, Polyline=1<<3 -> 0x0E；
+                // AMapSearch 9.3.1 无 showFieldsType 时自动回退 requireExtension = YES。
+                Self.applyCompatibleRouteShowFields(request, rawMask: 0x0E, fallbackRequireExtension: true)
                 self.submit(request, kind: .route, completion: completion)
                 self.searchAPI?.aMapTransitRouteSearch(request)
             } catch {
@@ -383,6 +388,21 @@ public final class LynxMapSearchModule: NSObject, LynxContextModule, AMapSearchD
     private func finish(_ request: AnyObject, error: Error) {
         guard let pendingRequest = pending.removeValue(forKey: ObjectIdentifier(request)) else { return }
         pendingRequest.completion(Self.result(code: 1206, message: "高德搜索失败：\(error.localizedDescription)"))
+    }
+
+    /** 兼容 AMapSearch 9.3.1（无 showFieldsType）与 9.4.0+ 的路线扩展字段请求。 */
+    private static func applyCompatibleRouteShowFields(
+        _ request: NSObject,
+        rawMask: UInt,
+        fallbackRequireExtension: Bool = false
+    ) {
+        let showFieldsSelector = NSSelectorFromString("setShowFieldsType:")
+        if request.responds(to: showFieldsSelector) {
+            request.setValue(NSNumber(value: rawMask), forKey: "showFieldsType")
+        } else if fallbackRequireExtension,
+                  request.responds(to: NSSelectorFromString("setRequireExtension:")) {
+            request.setValue(NSNumber(value: true), forKey: "requireExtension")
+        }
     }
 
     private static func object(from json: String) throws -> [String: Any] {

@@ -1,91 +1,115 @@
-# 三端原生 SDK 的 GitHub 发布与消费
+# 三端原生 SDK 的发布流水线与消费手册（`com.aloka.lynx` `v1.2.0`）
 
-本轮配置位于 `codex/native-github-release`，以 `05b45a4` 为源码基线。当前自有 SDK 版本为 **1.1.0**，发行 tag 为 **native-v1.1.0**；Lynx 和 Gfx 固定 4.1.0，PrimJS 固定 4.1.1。仓库旧 `v1.0.0` Release 保留，此流程不覆盖它。
+当前自有 SDK 版本为 **`1.2.0`**，Android Maven GroupId 统一为 **`com.aloka.lynx`**，发行 tag 为 **`native-v1.2.0`**；Android / iOS 使用 **Lynx 4.3.0 / PrimJS 4.3.0**，HarmonyOS 使用 **Lynx 4.2.0 / Gfx 4.2.0 / PrimJS 4.2.1**。仓库旧 `v1.0.0` 源码快照保留，此流程不覆盖历史 Release。
 
-这是发布配置与源码审查交付。尚未执行 Gradle、Pod lint、Hvigor、远程安装或发布。下面的命令是操作说明，没有在本轮运行。CI 构建通过也不等于真机、UI、性能或 OTA 业务验收通过。
+> 快速接入（含一键脚手架与嵌入已有工程 5~10 行接入）请优先阅读 **[Aloka Lynx 双模式快速上手指南](ALOKA_LYNX_QUICKSTART.md)**。
+> CI 构建通过不替代真机、媒体权限、视觉、性能与 OTA 业务验收。
 
 ## 版本维护
 
-唯一维护入口是根 `native-release.json` 与版本命令：
+唯一维护入口是根 `native-release.json` 与 `scripts/native_release.py`：
 
 ```bash
-python3 scripts/native_release.py set-version 1.1.1
-python3 scripts/native_release.py check
+python3 scripts/native_release.py set-version 1.2.1
+python3 scripts/native_release.py check --platforms android,ios
+# 如需同时校验 HarmonyOS 模块版本：
+python3 scripts/native_release.py check --platforms all
 ```
 
-`set-version` 只同步自有 SDK 的版本：根 JSON、四个 Podspec、同版自有 Pod 依赖及 Shell/Cap HAR 元数据。Android publication 直接读取根 JSON。它不打 Git tag、不编译、不升级 Lynx/PrimJS/Gfx、不上传。
+`set-version` 只同步自有 SDK 版本：根 `native-release.json`、四个 iOS Podspec（兼容所有 Subspec 变量名与 `Pod/Subspec` 自有依赖）及 Harmony HAR 元数据。Android publication 动态从 `native-release.json` 的 `android.modules` 读取模块集合与坐标，包含 `:lynx-bom`。`set-version` 不打 Git tag、不编译、不升级引擎版本、不上传。
 
-改 UI/原生工具功能按自有 SDK 的 SemVer 管理；引擎版本、Gfx 的 ABI 与两份 `.so` 冻结 SHA 是另一组已审依赖，不能靠修改版本字符串重标。SDK 依赖版本与 App/Bundle 投放范围沿原有职责管理，不新增 Bundle 协议版本门槛。
+## 发布渠道与模块矩阵（`v1.2.0`）
 
-## 发布渠道与模块
-
-| 平台 | 渠道 | 内容 |
+| 平台 | 渠道 | 产物内容 |
 | --- | --- | --- |
-| Android | GitHub Packages Maven | Shell、Cap、Map 的 Debug/Release 变体与 sources；DebugTool 仅 Debug，必须保留 `.module` 元数据 |
-| iOS | 本仓 `native-specs` 分支 + 原生 tag 源码 | 四个自有 Podspec JSON及实际使用的 AMapLocation 2.12.3 依赖描述 |
-| Harmony | GitHub Release HAR | Shell/Cap 1.1.0、Gfx 4.1.0、固定版本下载工具及配置片段 |
+| Android | GitHub Packages Maven + 可选 `AlokaCustomMaven`（Maven Central / Nexus / 任意免 PAT 源） | `com.aloka.lynx:lynx-bom`（`java-platform` POM + `.module`）、`lynx-shell-android`、`lynx-capacitor-android`、`lynx-map-android`（Debug/Release AAR + sources）、`lynx-debug-tool-android`（仅 Debug，含 `Doctor` Tab） |
+| iOS | 本仓 `native-specs` 分支 + 原生 tag 源码 + 可选预编译 XCFramework / SwiftPM | `LynxShellKit`（`Core`/`WebGL`/`Map`，`WebGL` 含 `libEGL`/`libGLESv2` 与 `Frameworks/ANGLE/**` `preserve_paths`）、`LynxCapacitorKit`（`Core` + 权限隔离 Subspecs + `All`）、`LynxMapKit`、`LynxShellDebugKit`、根 `Package.swift` 与 `scripts/build_ios_xcframeworks.py` |
+| HarmonyOS | GitHub Release HAR（`platforms=all` 且自托管 Runner 就绪时） | `lynx-shell-kit`、`lynx-capacitor-kit`、`lynx-gfx-4.2.0` 及 `native_harmony_release.py` |
 
-OTA、监控核心和媒体后端仍随所属模块，Demo App 不作为公共 SDK 发布。JS 侧 `@cclx/lynx-native-bridge` 继续独立交付。
+前端配套包统一发布在 `@aloka/*` workspace（`@aloka/lynx-bridge`、`@aloka/lynx-web-standards`、`@aloka/lynx-capabilities`、`@aloka/lynx-canvas`、`@aloka/lynx-map`、`@aloka/lynx-ui`、`create-aloka-lynx`、`@aloka/lynx-doctor`），全部声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`。
 
-## 首次 CI 环境
+## CI 环境与 `--platforms` 策略
 
-工作流是 `.github/workflows/native-release.yml`，只接受 `workflow_dispatch`，不会因 push/PR 自动编译或发布。
+工作流为 `.github/workflows/native-release.yml`，仅接受 `workflow_dispatch`，新增 **`platforms`** 参数：
 
-- Android：GitHub `ubuntu-24.04`，配置固定 Gradle 8.11.1、Temurin JDK 21、SDK 36。原生 Java/Kotlin 目标保持 17，未升级 AGP/Kotlin。
-- iOS：GitHub `macos-15-intel`，固定 CocoaPods 1.16.2；现有地图依赖需要该 x86_64 Simulator 路径。三个核心 Pod 以 Release、DebugKit 以 Debug 执行本地 `pod lib lint`，不运行单元测试；导出远程 Specs 时另核真实 Git 根路径、公开头、PrivacyInfo 和同版依赖。
-- Harmony：需要仓库专用的 `[self-hosted, harmony-native]` Runner，预装 DevEco/Harmony SDK 6.1.1(API 24)与匹配的 Node/JDK/OHPM/Hvigor。当前已核对仓库 Runner 数量为 0；本轮没有安装或注册 Runner。
+- **`android,ios`（默认）**：仅构建/校验并发布 Android 与 iOS。**不再因未配置 `HARMONY_RUNNER_READY` 而阻塞发布**；Release Notes 与 `native-release.json` 中的 `publishedPlatforms` 会诚实记录 `["android", "ios"]`。
+- **`all`**：三端全量构建/发布，要求仓库已配置 `[self-hosted, harmony-native]` Runner 且 `vars.HARMONY_RUNNER_READY == "true"`。
 
-Harmony Runner 的进程环境应提供：
+各平台 Runner 配置：
 
-```text
-DEVECO_SDK_HOME       实际 SDK 目录
-NATIVE_OHPM_BIN       ohpm 可执行文件的绝对路径
-NATIVE_HVIGOR_BIN     hvigorw 可执行文件的绝对路径
+- **Android**：GitHub `ubuntu-24.04`，固定 Gradle `8.11.1`、Temurin JDK `21`、Android SDK `36`（AGP `8.9.1`、Kotlin `1.9.24`、JVM target `17`）。
+  - 执行 `gradle --no-daemon -p android publishNativeAndroidToStaging` 产出全部 5 个模块（含 `:lynx-bom`）。
+  - 使用 `scripts/native_release.py android-consumer` 生成独立外部消费工程（消费 `implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))` 并编译 `import com.aloka.lynx.LynxHost`），验证 `:app:assembleDebug` 与 `:app:assembleRelease`。
+  - `package_android` 严格校验 BOM 的 POM + `.module`（无 `.aar`）及 4 个 AAR 模块的 Debug/Release 变体、sources 与 `check_debug_tool_release.py` 隔离门禁（同步检测 `com/example/lynxshell/debug/` 与 `com/aloka/lynx/debug/`）。
+- **iOS**：GitHub `macos-15-intel`，固定 CocoaPods `1.16.2`。对全部 4 个 Podspec（含所有 Subspec）执行 `pod lib lint`，校验 `scripts/build_ios_xcframeworks.py --dry-run`，并由 `export_ios` 递归检查所有 Subspec 的 `source_files`、`public_header_files`、`vendored_frameworks`、`preserve_paths`（放行 `ios/Frameworks/` 白名单）、`resource_bundles` 与同版自有依赖。
+- **HarmonyOS**（仅 `platforms=all`）：仓库专用 `[self-hosted, harmony-native]` Runner，预装 Harmony SDK `6.1.1(API 24)` 及环境变量 `DEVECO_SDK_HOME`、`NATIVE_OHPM_BIN`、`NATIVE_HVIGOR_BIN`。
+
+## 自定义标准 Maven 源发布（`AlokaCustomMaven`）
+
+除 GitHub Packages 外，`android/native-publishing.gradle.kts` 内置 **`AlokaCustomMaven`** 仓库，便于一键发布到 Maven Central、Nexus、阿里云效 Packages 或任意免个人 PAT 的内部/公共 Maven 源：
+
+```bash
+export ALOKA_MAVEN_URL="https://maven.your-company.example/releases"
+export ALOKA_MAVEN_USERNAME="ci-publisher"
+export ALOKA_MAVEN_PASSWORD="***"
+
+# 直接从源码发布全部模块（含 BOM）：
+gradle --no-daemon -p android :publishNativeAndroidToAlokaCustomMaven
+
+# 或复核并直接上传已验收的 Staging Maven 字节（不重新编译）：
+export NATIVE_MAVEN_INPUT="$(pwd)/dist/native/android/maven"
+gradle --no-daemon -p android :publishNativeAndroidToAlokaCustomMaven
 ```
 
-Runner PATH 使用 DevEco 该版本要求的 Node/JDK；先在维护环境确认工具链，再在仓库 Actions Variables 将 `HARMONY_RUNNER_READY` 设为 `true`。变量为空时 verify 明确跳过 Harmony，publish 在任何上传前失败。不能把部分平台成功标为三端通过。
+在 GitHub Actions 中配置仓库变量 `vars.ALOKA_MAVEN_URL` 以及密钥 `secrets.ALOKA_MAVEN_USERNAME` / `secrets.ALOKA_MAVEN_PASSWORD` 后，`maven` job 会自动将同一份已验收字节同步推送至 `AlokaCustomMaven`。
 
-公开仓库的自托管 Runner 只服务此仓，使用隔离的维护机器；流程不监听 PR/Fork，只允许可信 main 的精确 SHA进入 Harmony。它不能部署在持有正式 App 签名或生产数据的工作目录中。所有外部 Action 固定完整 commit SHA；源码编译 job 不持有仓库/包写权限。
+## iOS 预编译 XCFramework 与 SwiftPM 清单
 
-## 手动验证与发布
+需要向消费方提供预编译二进制 XCFramework（用于 SwiftPM `binaryTarget` 或二进制 Pod 提速编译）时，运行：
 
-1. 先合入已审 SDK 源码与这份配置，使工作流存在于 `main`。
-2. 在 Actions 中选择 **Native SDK verification and release**，先运行 `mode=verify`。分支验证可构建 Android/iOS，Harmony 仅接受 main 且 Runner 已启用。
-3. 核对三平台结果。Android 还编译只依赖 Staging Maven 的独立消费工程，检查 Debug/Release 的真实远程依赖形态。没有生成产物时不得继续。
-4. 更新版本时先运行 `set-version`，提交全部同步元数据到 main。不要预先将同版本 tag 指向另一提交。
-5. 从当前 main 手动运行 `mode=publish`。`release_tag` 可以留空；填写时必须等于根配置的 `native-v<version>`。三端构建通过后，流程创建同一 SHA的 tag/Draft Release，再发布 Maven 与 Specs，全部成功后公开 Release。
+```bash
+# 1. 任何平台均可预览构建矩阵与校验仓库输入：
+python3 scripts/build_ios_xcframeworks.py --dry-run
 
-发布过程绑定唯一 sourceSHA、同一 run/批准的 build attempt、精确资产名单和 SHA256。Android 远程上传读取已验收 ZIP的原 AAR/POM/GMM/sources，不再次编译出另一份字节。公开前重新下载 Draft 资产比较内容。
+# 2. 在安装了 Xcode 的 macOS 环境一键构建全部 XCFramework 归档与 checksum 清单：
+python3 scripts/build_ios_xcframeworks.py \
+  --output dist/native/ios/xcframeworks \
+  --base-url "https://github.com/fulisadawang/lynx-navigation-to-ota/releases/download/native-v1.2.0"
 
-CI 发布使用 GitHub 提供的 `GITHUB_TOKEN`，不要求把长期 token 放进源码。Maven job 只授予 packages 写权限；Release/Specs job 单独授予 contents 写权限。个人电脑消费 Maven 仍需 GitHub Packages 的读取认证。
-
-## Android 消费
-
-在业务工程的仓库配置中添加 GitHub Maven，并通过本机安全配置或 CI 环境提供读取凭据：
-
-```kotlin
-maven {
-    url = uri("https://maven.pkg.github.com/fulisadawang/lynx-navigation-to-ota")
-    credentials {
-        username = providers.environmentVariable("GITHUB_USERNAME").get()
-        password = providers.environmentVariable("GITHUB_PACKAGES_READ_TOKEN").get()
-    }
-}
+# 3. 校验已产出的 xcframework-manifest.json 与全部 *.xcframework.zip SHA-256：
+python3 scripts/build_ios_xcframeworks.py \
+  --verify-manifest dist/native/ios/xcframeworks/xcframework-manifest.json
 ```
+
+产物位于 `dist/native/ios/xcframeworks/`：
+- `LynxShellKit-1.2.0.xcframework.zip`、`LynxCapacitorKit-1.2.0.xcframework.zip`、`LynxMapKit-1.2.0.xcframework.zip`、`LynxShellDebugKit-1.2.0.xcframework.zip`
+- 可选 WebGL ANGLE：`libEGL-1.2.0.xcframework.zip`、`libGLESv2-1.2.0.xcframework.zip`
+- `xcframework-manifest.json`（含 SHA-256 `checksum` 与可直接粘贴到 `Package.swift` 的 `.binaryTarget(...)` 片段）
+
+## 手动验证与发布流程
+
+1. 先合入已审 SDK 源码与发布配置到 `main`。
+2. 在 GitHub Actions 选择 **Native SDK verification and release**，先执行 `mode=verify`、`platforms=android,ios`（或 `all`）。
+3. 核对产物构建、Android 独立消费工程（BOM + `LynxHost`）的 Debug/Release 编译、iOS Podspec 与 Subspec lint 结果。
+4. 升级版本时先执行 `python3 scripts/native_release.py set-version <semver>` 并合入 `main`。
+5. 从当前 `main` 手动触发 `mode=publish`、`platforms=android,ios`（或 `all`）。流程绑定唯一 `sourceSHA` 与同一次构建 `runId/attempt`，依次创建 Draft Release、同字节上传 Maven（GitHub Packages + 可选 `AlokaCustomMaven`）、更新 `native-specs` 分支、复核 Draft 远端字节后公开 Release。
+
+## 消费示例速查
+
+### Android（BOM + 按需模块）
 
 ```kotlin
 dependencies {
-    implementation("io.github.fulisadawang.lynx:lynx-shell-android:1.1.0")
-    implementation("io.github.fulisadawang.lynx:lynx-capacitor-android:1.1.0")
-    debugImplementation("io.github.fulisadawang.lynx:lynx-debug-tool-android:1.1.0")
+    implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))
+    implementation("com.aloka.lynx:lynx-shell-android")
+    implementation("com.aloka.lynx:lynx-capacitor-android")
+    // 可选：需要地图的渠道按需引入；Google Play 渠道可不引入
+    implementation("com.aloka.lynx:lynx-map-android")
+    debugImplementation("com.aloka.lynx:lynx-debug-tool-android")
 }
 ```
 
-Shell 默认依赖 Map；无需再次复制 Map 源码。保留 Gradle Module Metadata，不能禁用 `.module` 或只下载一个 AAR：它负责选择 Shell 的 Debug/Release，DebugTool 强制消费有诊断 SPI 的 Debug Shell。独立只引入 Cap 时，宿主仍需提供同版 Lynx Runtime。
-
-## iOS 消费
-
-首次发布成功后，在开发机器注册本仓独立 Specs 分支：
+### iOS（模块化 CocoaPods Subspecs 或 SwiftPM）
 
 ```bash
 pod repo add lynx-native-specs https://github.com/fulisadawang/lynx-navigation-to-ota.git native-specs
@@ -100,60 +124,32 @@ platform :ios, '14.0'
 use_modular_headers!
 use_frameworks! :linkage => :static
 
-pod 'LynxShellKit', '1.1.0'
-pod 'LynxCapacitorKit', '1.1.0'
-pod 'LynxShellDebugKit', '1.1.0', :configurations => ['Debug']
+target 'YourApp' do
+  pod 'LynxShellKit', '1.2.0', :subspecs => ['Core']             # 按需追加 'WebGL', 'Map'
+  pod 'LynxCapacitorKit', '1.2.0', :subspecs => ['Core', 'Media'] # 按需勾选权限 Subspec 或 'All'
+  pod 'LynxShellDebugKit', '1.2.0', :configurations => ['Debug']
+end
 ```
 
-Specs 分支只存描述文件，Podspec 的源码仍从本仓 `native-v1.1.0` 获取。消费者不需要 `LYNX_NATIVE_REMOTE_SPEC` 或版本 JSON；该 ENV仅供 CI将本地开发 Podspec 导出为独立远程 JSON。本地 Demo 的 `:path` 方式继续保持，旧 Podfile.lock 需在获授权安装后更新。
-
-AMapLocation 描述仍指向原官方 2.12.3 HTTP包；没有重新打包或修改第三方 framework。正式 App 的地图授权、隐私文案和业务配置仍由宿主负责。
-
-## Harmony 消费
-
-GitHub Releases 负责 HAR 分发，不提供 OHPM registry。先从同一 native tag 下载工具，再固定版本安装：
+### HarmonyOS（`platforms=all` 发行时）
 
 ```bash
-gh release download native-v1.1.0 \
+gh release download native-v1.2.0 \
   --repo fulisadawang/lynx-navigation-to-ota \
   --pattern native_harmony_release.py
 
 python3 native_harmony_release.py install \
-  --version 1.1.0 \
+  --version 1.2.0 \
   --destination vendor/native \
   --config-root .
 ```
 
-工具使用已有 gh 认证，下载该 tag 的描述、校验和及三份 HAR，校验元数据、版本、完整 SHA与 gfx 双 ABI冻结字节，然后只打印 `dependencies`/`overrides`片段。它不自动改业务配置、不执行 OHPM、不覆盖已有不同文件。按片段配置根工程的 gfx override及业务模块的 Shell/Cap依赖后，再执行正常 OHPM安装。
+根工程 `oh-package.json5` 配置 `"overrides": { "@lynx/gfx": "file:./vendor/native/lynx-gfx-4.2.0.har" }`，`entry/oh-package.json5` 按相对路径配置 `@lynx/lynx-shell-kit` 与 `@lynx/lynx-capacitor-kit`。
 
-`--config-root` 只决定输出片段的路径基准。根工程与Entry模块通常有各自的 `oh-package.json5`，不能将同一相对路径原样粘贴两处。从工程根执行上面的安装命令后，文件位于 `vendor/native/`；若业务模块为 `entry/`，分别配置：
+## 失败与重复发布保障
 
-```json5
-// 根工程 oh-package.json5
-"overrides": { "@lynx/gfx": "file:./vendor/native/lynx-gfx-4.1.0.har" }
-```
-
-```json5
-// entry/oh-package.json5
-"dependencies": {
-  "@lynx/lynx-shell-kit": "file:../vendor/native/lynx-shell-kit-1.1.0.har",
-  "@lynx/lynx-capacitor-kit": "file:../vendor/native/lynx-capacitor-kit-1.1.0.har"
-}
-```
-
-Gfx版本来自所选发行描述，工具可独立使用，不要求拥有当前源码目录或相邻 Module。消费者仍按原合同配置 Module注册、Ability/UIContext/Window、生命周期与系统回调。
-
-## 失败与重复发布
-
-- 验证模式不会上传；任一平台失败，发布阶段不执行。
-- 同名 tag 指向另一 SHA、已公开 Release 或已有不同内容资产时停止，禁止覆盖/retag。
-- Draft 同字节资产和已完整上传的同字节 Maven 模块可以复用；Maven 已部分写入或发生不同字节冲突时明确停止，保留 Draft，要求维护者核对或升级版本。
-- 多注册表没有共同事务，流程不宣称原子回滚；不会自动删除已上传版本。Specs 已有同内容可复用，不同内容拒绝覆盖。
-- `native-specs` 是隔离分支，只接受 `Specs/**`，使用显式普通 fast-forward 推送，不写 main。现有内容包含其它文件时停止，不清空用户分支。
-- 新SDK Release正文由版本清单生成Android坐标、iOS Pod和Harmony安装命令，附件逐项列名，并将接入文档固定到本次sourceSHA。旧源码Release保留自己的历史范围，不将新SDK功能写回旧tag。
-
-## 当前证据
-
-Android 配置、iOS包装、Lynx发布链与CI安全分别进行独立只读审查，确认的问题按实际diff修正。源码复核不证明 Gradle任务图、CocoaPods/Xcode、Hvigor打包、GitHub Packages上传或其它项目已安装成功；这些由首次获授权的 CI验证。未新增单元测试、未执行原生编译、测试或包发布。Git配置交付以对应PR记录为准，推送配置不等于运行CI或发布SDK。
-
-官方依据：[GitHub Gradle Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry)、[CocoaPods CLI](https://guides.cocoapods.org/terminal/commands.html)、[Android多变体发布](https://developer.android.com/build/publish-library/configure-pub-variants)、[GitHub Runner列表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。
+- `verify` 模式永不上传；任一已启用平台失败，后续发布阶段不执行。
+- 同名 tag 指向另一 SHA、已公开 Release 或已有不同字节资产时立即停止，禁止覆盖或 retag。
+- Draft 同字节资产、已完整上传的同字节 Maven 模块与同内容 Specs 可幂等复用；部分写入或字节冲突立即停止。
+- `native-specs` 隔离分支只允许 `Specs/**` 路径，采用显式 fast-forward 推送，不修改 `main`。
+- Release 正文与 `native-release.json` 诚实记录 `publishedPlatforms`，绝不把仅含 `android,ios` 的发行伪标为三端全量通过。

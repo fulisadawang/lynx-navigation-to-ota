@@ -48,6 +48,10 @@ data class LynxOtaConfig(
     val allowLocalHTTPForTest: Boolean = false,
     /** 独立原生构建号；未指定时读取 PackageInfo，不借用上报用 buildNumber。 */
     val versionCode: String? = null,
+    /** 是否允许在未显式提供 [deviceId] 时回退读取系统 `Settings.Secure.ANDROID_ID`（默认 `false` 严守隐私合规）。 */
+    val allowSystemDeviceId: Boolean = false,
+    /** 是否允许在未显式提供 [deviceModel] 时回退读取 `Build.MODEL`（默认 `false` 严守隐私合规）。 */
+    val allowSystemDeviceModel: Boolean = false,
 ) {
     companion object {
         /** 页面后台刷新默认 30 分钟；传 0 可用于测试时每次页面打开都检查。 */
@@ -94,12 +98,19 @@ data class LynxOtaConfig(
         val resolvedSDK = OtaUserContext.normalizeLynxSdkVersion(lynxSdkVersion ?: actualSDK)
         require(resolvedSDK == actualSDK) { "lynxSdkVersion 必须等于实际 Lynx Runtime 版本" }
         require(platform.equals("android", ignoreCase = true)) { "Android Runtime 必须使用 platform=android" }
-        val resolvedDeviceId = deviceId ?: runCatching {
-            Settings.Secure.getString(
-                appContext.contentResolver,
-                Settings.Secure.ANDROID_ID,
-            )
-        }.getOrNull()
+        val resolvedDeviceId = deviceId?.takeIf { it.isNotBlank() }
+            ?: if (allowSystemDeviceId) {
+                runCatching {
+                    Settings.Secure.getString(
+                        appContext.contentResolver,
+                        Settings.Secure.ANDROID_ID,
+                    )
+                }.getOrNull()
+            } else {
+                null
+            }
+        val resolvedDeviceModel = deviceModel?.takeIf { it.isNotBlank() }
+            ?: if (allowSystemDeviceModel) Build.MODEL else null
 
         return OtaModels.Configuration(
             apiBaseUri,
@@ -111,7 +122,7 @@ data class LynxOtaConfig(
             resolvedBuild,
             userId,
             resolvedDeviceId,
-            deviceModel ?: Build.MODEL,
+            resolvedDeviceModel,
             osVersion ?: Build.VERSION.RELEASE,
             channel,
             region,

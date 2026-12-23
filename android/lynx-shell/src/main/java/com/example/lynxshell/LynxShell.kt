@@ -30,6 +30,7 @@ import com.lynx.tasm.LynxEnv
  * 复制壳源码，也不需要 Sparkling autolink。
  */
 object LynxShell {
+    private val viewHostsLock = Any()
     private val destroyedViews = java.util.Collections.newSetFromMap(
         java.util.WeakHashMap<com.lynx.tasm.LynxView, Boolean>(),
     )
@@ -37,8 +38,13 @@ object LynxShell {
         val media: com.example.lynxshell.runtime.LynxNativeMediaHost?)
     private val viewHosts = java.util.WeakHashMap<com.lynx.tasm.LynxView, ViewHosts>()
     internal fun bindViewHosts(view: com.lynx.tasm.LynxView) {
-        viewHosts[view] = ViewHosts(nativeModuleHost, nativeMediaHost)
+        synchronized(viewHostsLock) {
+            viewHosts[view] = ViewHosts(nativeModuleHost, nativeMediaHost)
+        }
     }
+    internal fun hasNoActiveViews(): Boolean =
+        synchronized(viewHostsLock) { viewHosts.isEmpty() } &&
+            com.example.lynxshell.bridge.ShellMessageHub.pages().isEmpty()
     @Volatile
     private var nativeModuleHost: com.example.lynxshell.runtime.LynxNativeModuleHost? = null
 
@@ -64,7 +70,15 @@ object LynxShell {
     private const val DESTROY_TRIM_COOLDOWN_MS = 10_000L
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private var lastDestroyTrimUptimeMs = Long.MIN_VALUE / 4
+    private val pendingEmptyViewsFrescoCleanup = Runnable {
+        if (hasNoActiveViews()) {
+            LynxRuntimeInitializer.clearImageMemoryCaches()
+        }
+    }
     private val pendingDestroyTrim = Runnable {
+        if (hasNoActiveViews()) {
+            LynxRuntimeInitializer.clearImageMemoryCaches()
+        }
         val now = SystemClock.uptimeMillis()
         if (now - lastDestroyTrimUptimeMs < DESTROY_TRIM_COOLDOWN_MS) return@Runnable
         lastDestroyTrimUptimeMs = now
@@ -73,6 +87,8 @@ object LynxShell {
 
     private fun scheduleDestroyTrimMemory() {
         runCatching {
+            mainHandler.removeCallbacks(pendingEmptyViewsFrescoCleanup)
+            mainHandler.post(pendingEmptyViewsFrescoCleanup)
             mainHandler.removeCallbacks(pendingDestroyTrim)
             mainHandler.postDelayed(pendingDestroyTrim, DESTROY_TRIM_DELAY_MS)
         }
@@ -80,8 +96,10 @@ object LynxShell {
 
     /** 先释放 exact Context 的原生任务，再进入 SDK Module/View 销毁链。 */
     internal fun destroyView(view: com.lynx.tasm.LynxView) {
-        if (!destroyedViews.add(view)) return
-        val hosts = viewHosts.remove(view) ?: ViewHosts(nativeModuleHost, nativeMediaHost)
+        val hosts = synchronized(viewHostsLock) {
+            if (!destroyedViews.add(view)) return
+            viewHosts.remove(view)
+        } ?: ViewHosts(nativeModuleHost, nativeMediaHost)
         val lifecycle = hosts.module as? com.example.lynxshell.runtime.LynxNativeModuleLifecycleHost
         try {
             try {
@@ -166,8 +184,11 @@ object LynxShell {
         return LynxNavigator.open(context, request, options)
     }
 
-    /** 低内存时只清性能缓存，不破坏导航身份和页面结果。 */
+    /** 低内存时只清性能缓存与图片内存池，不破坏导航身份和页面结果。 */
     fun onTrimMemory(level: Int) {
+        if (level >= Application.TRIM_MEMORY_RUNNING_LOW || level >= Application.TRIM_MEMORY_UI_HIDDEN) {
+            LynxRuntimeInitializer.clearImageMemoryCaches()
+        }
         if (level >= Application.TRIM_MEMORY_RUNNING_LOW) {
             LynxTemplateGroupCache.clear()
             PreparedRouteStore.clear()

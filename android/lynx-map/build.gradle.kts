@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.lynxmap"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
@@ -29,6 +29,7 @@ android {
 }
 
 dependencies {
+    compileOnly(project(":lynx-shell"))
     implementation("org.lynxsdk.lynx:lynx:4.3.0")
     implementation("org.lynxsdk.lynx:lynx-jssdk:4.3.0")
     // 与 iOS 11.2.100 能力线对齐；最终设备/模拟器 ABI 仍以高德分发包为准。

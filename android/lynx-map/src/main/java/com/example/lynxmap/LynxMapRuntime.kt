@@ -13,15 +13,19 @@ object LynxMapRuntime {
 
     @JvmStatic
     fun configure(context: Context, apiKey: String, privacyAgreed: Boolean) {
-        if (apiKey.isBlank()) return
+        if (apiKey.isBlank() || !privacyAgreed) {
+            configured = false
+            return
+        }
+        val appContext = context.applicationContext ?: context
         MapsInitializer.setApiKey(apiKey)
-        MapsInitializer.updatePrivacyShow(context, true, privacyAgreed)
-        MapsInitializer.updatePrivacyAgree(context, privacyAgreed)
+        MapsInitializer.updatePrivacyShow(appContext, true, true)
+        MapsInitializer.updatePrivacyAgree(appContext, true)
         AMapLocationClient.setApiKey(apiKey)
-        AMapLocationClient.updatePrivacyShow(context, true, privacyAgreed)
-        AMapLocationClient.updatePrivacyAgree(context, privacyAgreed)
-        runCatching { MapsInitializer.initialize(context.applicationContext) }
-        configured = privacyAgreed
+        AMapLocationClient.updatePrivacyShow(appContext, true, true)
+        AMapLocationClient.updatePrivacyAgree(appContext, true)
+        runCatching { MapsInitializer.initialize(appContext) }
+        configured = true
     }
 
     @JvmStatic

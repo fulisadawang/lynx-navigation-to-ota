@@ -1,0 +1,57 @@
+{
+  "name": "@aloka/lynx-ui",
+  "version": "1.2.0",
+  "description": "Aloka Lynx UI components: pure-SVG vector charts (Area/Line/Bar/Candlestick/Scatter/Pie + primjs-compat) and adaptive Liquid Glass surfaces (GlassSurface/GlassContainer).",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./charts": {
+      "types": "./src/charts/index.ts",
+      "import": "./src/charts/index.ts"
+    },
+    "./glass": {
+      "types": "./src/glass/index.ts",
+      "import": "./src/glass/index.ts"
+    },
+    "./primjs-compat": {
+      "types": "./src/charts/primjs-compat.ts",
+      "import": "./src/charts/primjs-compat.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@tanstack/charts": "^1.6.1",
+    "d3-shape": "^3.2.1"
+  },
+  "devDependencies": {
+    "@lynx-js/react": "0.130.0",
+    "@lynx-js/types": "4.4.2",
+    "@types/d3-shape": "^3.2.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.100.0",
+    "@lynx-js/types": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@lynx-js/react": {
+      "optional": true
+    },
+    "@lynx-js/types": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0"
+}

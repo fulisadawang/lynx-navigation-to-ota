@@ -30,6 +30,10 @@ typedef NSURL *_Nullable (^LynxLocalURLBlock)(NSString *);
 @interface LynxNativeRuntime : NSObject
 
 + (void)bootstrap;
++ (BOOL)isBootstrapped;
++ (BOOL)isWebGLEnabled;
++ (BOOL)isMapEnabled;
++ (NSUInteger)registeredModulesCount;
 
 /** 宿主额外模块在首个 LynxView 创建前安装；每个 View 的独立 Config 都会注册。 */
 + (void)registerNativeModule:(Class)moduleClass

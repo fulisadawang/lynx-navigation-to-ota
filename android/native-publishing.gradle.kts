@@ -7,6 +7,7 @@ import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.api.publish.tasks.GenerateModuleMetadata
 import org.w3c.dom.Element
 import java.io.File
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.security.MessageDigest
@@ -55,11 +56,37 @@ fun stagedHashes(file: File): Map<String, String> {
     return digests.mapValues { it.value.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) } }
 }
 
-fun readStagedPublication(directory: File, group: String, artifact: String, version: String, debugOnly: Boolean): NativeStagedPublication {
+fun verifySidecarHashes(file: File) {
+    val actual = stagedHashes(file)
+    for ((algorithm, digest) in actual) {
+        val sidecar = File(file.parentFile, "${file.name}.$algorithm")
+        if (sidecar.exists()) {
+            require(!Files.isSymbolicLink(sidecar.toPath()) && sidecar.isFile) {
+                "Staging 校验和 sidecar 不合法：${sidecar.name}"
+            }
+            val declared = sidecar.readText().trim().lowercase(Locale.ROOT)
+            require(declared == digest) {
+                "Staging ${sidecar.name} 哈希与文件实际内容不一致"
+            }
+        }
+    }
+}
+
+fun readStagedPublication(
+    directory: File,
+    group: String,
+    artifact: String,
+    version: String,
+    debugOnly: Boolean,
+    isBom: Boolean = false,
+): NativeStagedPublication {
     val versionPath = "${group.replace('.', '/')}/$artifact/$version"
     val prefix = "$artifact-$version"
     val pom = stagedFile(directory, "$versionPath/$prefix.pom")
     val metadata = stagedFile(directory, "$versionPath/$prefix.module")
+    verifySidecarHashes(pom)
+    verifySidecarHashes(metadata)
+
     val xml = DocumentBuilderFactory.newInstance().apply {
         isNamespaceAware = true
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
@@ -70,19 +97,45 @@ fun readStagedPublication(directory: File, group: String, artifact: String, vers
     val pomCoordinates = mutableMapOf<String, String>()
     for (index in 0 until xml.childNodes.length) {
         val child = xml.childNodes.item(index) as? Element ?: continue
-        if (child.localName in setOf("groupId", "artifactId", "version")) {
-            require(pomCoordinates.put(child.localName, child.textContent.trim()) == null) { "Staging POM 坐标字段重复" }
+        if (child.localName in setOf("groupId", "artifactId", "version", "packaging")) {
+            require(pomCoordinates.put(child.localName, child.textContent.trim()) == null) {
+                "Staging POM 字段重复：${child.localName}"
+            }
         }
     }
     require(pomCoordinates["groupId"] == group && pomCoordinates["artifactId"] == artifact && pomCoordinates["version"] == version) {
         "Staging POM 坐标与 native-release.json 不一致：$artifact:$version"
     }
+
     val module = JsonSlurper().parse(metadata) as? Map<*, *> ?: error("Staging .module 必须为对象")
     val component = module["component"] as? Map<*, *> ?: error("Staging .module 缺少 component")
     require(component["group"] == group && component["module"] == artifact && component["version"] == version) {
         "Staging .module 坐标与 native-release.json 不一致：$artifact:$version"
     }
     val variants = module["variants"] as? List<*> ?: error("Staging .module 缺少 variants")
+    require(variants.isNotEmpty()) { "Staging .module variants 不能为空：$artifact:$version" }
+
+    val versionDirectory = pom.parentFile
+    val versionFiles = versionDirectory.listFiles() ?: error("Staging 版本目录无法读取：$artifact:$version")
+
+    if (isBom) {
+        require(pomCoordinates["packaging"] == "pom") {
+            "BOM Staging POM packaging 必须为 pom：$artifact:$version"
+        }
+        for (rawVariant in variants) {
+            val variant = rawVariant as? Map<*, *> ?: error("Staging BOM .module variant 必须为对象")
+            val files = variant["files"] as? List<*>
+            require(files == null || files.isEmpty()) {
+                "BOM Staging .module 不应声明二进制 files：$artifact:$version"
+            }
+        }
+        val declaredNames = setOf(pom.name, metadata.name)
+        versionFiles.filter { it.extension in setOf("aar", "jar", "pom", "module") }.forEach {
+            require(it.name in declaredNames) { "BOM Staging 版本目录包含未声明 artifact：${it.name}" }
+        }
+        return NativeStagedPublication(emptyList(), pom, metadata)
+    }
+
     val artifacts = linkedMapOf<String, NativeStagedArtifact>()
     val hashes = mutableMapOf<String, Map<String, String>>()
     val pattern = Regex("${Regex.escape(prefix)}-(debug|release)(-sources)?\\.(aar|jar)")
@@ -118,9 +171,7 @@ fun readStagedPublication(directory: File, group: String, artifact: String, vers
     val buildTypes = if (debugOnly) listOf("debug") else listOf("debug", "release")
     val expected = buildTypes.flatMap { listOf("$prefix-$it.aar", "$prefix-$it-sources.jar") }.toSet()
     require(artifacts.keys == expected) { "Staging AAR/sources 集合不完整或存在未声明 artifact：$artifact:$version" }
-    val versionDirectory = pom.parentFile
     val declaredNames = expected + setOf(pom.name, metadata.name)
-    val versionFiles = versionDirectory.listFiles() ?: error("Staging 版本目录无法读取：$artifact:$version")
     versionFiles.filter { it.extension in setOf("aar", "jar", "pom", "module") }.forEach {
         require(it.name in declaredNames) { "Staging 版本目录包含其它 artifact：${it.name}" }
     }
@@ -145,16 +196,36 @@ val githubPackagesUrl = "https://maven.pkg.github.com/${repositoryPath.lowercase
 val githubUsername = providers.environmentVariable("GITHUB_USERNAME")
     .orElse(providers.environmentVariable("GITHUB_ACTOR"))
 val githubToken = providers.environmentVariable("GITHUB_TOKEN")
+
+val alokaMavenUrl = providers.environmentVariable("ALOKA_MAVEN_URL")
+val alokaMavenUsername = providers.environmentVariable("ALOKA_MAVEN_USERNAME")
+val alokaMavenPassword = providers.environmentVariable("ALOKA_MAVEN_PASSWORD")
+
 val stagingDirectory = rootProject.layout.projectDirectory.dir("../dist/native/android/maven")
-val modulePaths = listOf(":lynx-shell", ":lynx-capacitor", ":lynx-map", ":lynx-debug-tool")
+val modulePaths = nativeModules.keys.map { key ->
+    val moduleName = requiredText(key, "android.modules key")
+    ":$moduleName"
+}
+require(modulePaths.isNotEmpty()) { "native-release.json 的 android.modules 不能为空" }
+
 val stagedInput = providers.environmentVariable("NATIVE_MAVEN_INPUT").orNull?.let {
     require(it.isNotBlank()) { "NATIVE_MAVEN_INPUT 不能为空" }
     File(it).also { directory -> require(directory.isDirectory) { "NATIVE_MAVEN_INPUT 必须指向完整 Maven 目录" } }
 }
 if (stagedInput != null) {
-    val allowed = modulePaths.map { "$it:publishNativePublicationToGitHubPackagesRepository" }.toSet() + ":publishNativeAndroidToGitHubPackages"
+    val allowed = modulePaths.flatMap { path ->
+        listOf(
+            "$path:publishNativePublicationToGitHubPackagesRepository",
+            "$path:publishNativePublicationToAlokaCustomMavenRepository",
+        )
+    }.toSet() + setOf(
+        ":publishNativeAndroidToGitHubPackages",
+        ":publishNativeAndroidToAlokaCustomMaven",
+    )
     val requested = gradle.startParameter.taskNames.map { if (it.startsWith(":")) it else ":$it" }
-    require(requested.isNotEmpty() && requested.all { it in allowed }) { "NATIVE_MAVEN_INPUT 只允许显式 GitHubPackages 发布任务" }
+    require(requested.isNotEmpty() && requested.all { it in allowed }) {
+        "NATIVE_MAVEN_INPUT 只允许显式远程发布任务（GitHubPackages 或 AlokaCustomMaven）"
+    }
 }
 
 // 只在远程发布任务执行时要求凭据，本地 Staging 与普通构建不读取凭据文件。
@@ -167,6 +238,21 @@ val validateGitHubPublishingCredentials = tasks.register("validateGitHubPublishi
         }
         check(!githubToken.orNull.isNullOrBlank()) {
             "GitHub Packages 发布缺少 GITHUB_TOKEN"
+        }
+    }
+}
+
+val validateAlokaCustomMavenConfiguration = tasks.register("validateAlokaCustomMavenConfiguration") {
+    group = "publishing"
+    description = "确认 AlokaCustomMaven 发布所需 ALOKA_MAVEN_URL 环境变量已提供"
+    doLast {
+        val rawUrl = alokaMavenUrl.orNull?.trim().orEmpty()
+        check(rawUrl.isNotBlank()) {
+            "AlokaCustomMaven 发布缺少 ALOKA_MAVEN_URL（例如 Maven Central / Nexus / 私有 Maven 仓库地址）"
+        }
+        val scheme = runCatching { URI.create(rawUrl).scheme?.lowercase(Locale.ROOT) }.getOrNull()
+        check(scheme in setOf("https", "http", "file")) {
+            "ALOKA_MAVEN_URL 必须为合法 https://、http:// 或 file:// URI：$rawUrl"
         }
     }
 }
@@ -185,25 +271,43 @@ subprojects {
                 version = nativeVersion
                 pom {
                     name.set(nativeArtifact)
-                    description.set("$nativeModuleName Android 原生模块")
+                    description.set(
+                        if (nativeModuleName == "lynx-bom") {
+                            "Aloka Lynx Android SDK Bill of Materials (BOM)"
+                        } else {
+                            "$nativeModuleName Android 原生模块 ($nativeGroup)"
+                        }
+                    )
                     url.set(repositoryUrl)
                     scm {
                         url.set(repositoryUrl)
                         connection.set("scm:git:$repositoryUrl.git")
                     }
                 }
-                // AGP 在项目配置结束后才提供 multipleVariants 对应的组件。
+                // AGP 在项目配置结束后才提供 multipleVariants 对应的组件；java-platform 提供 javaPlatform 组件。
                 afterEvaluate {
+                    val isBom = pluginManager.hasPlugin("java-platform") || nativeModuleName == "lynx-bom"
                     if (stagedInput == null) {
-                        from(components["native"])
+                        from(components[if (isBom) "javaPlatform" else "native"])
                     } else {
-                        val staged = readStagedPublication(stagedInput, nativeGroup, nativeArtifact, nativeVersion, nativeModuleName == "lynx-debug-tool")
-                        // 空组件没有原 AAR 构建依赖；变体信息保留在已验收的 .module 字节中。
+                        val staged = readStagedPublication(
+                            directory = stagedInput,
+                            group = nativeGroup,
+                            artifact = nativeArtifact,
+                            version = nativeVersion,
+                            debugOnly = nativeModuleName == "lynx-debug-tool",
+                            isBom = isBom,
+                        )
+                        // 空组件没有原 AAR 构建依赖；变体与约束信息保留在已验收的 .pom/.module 字节中。
                         val services = objects.newInstance(NativeStagedPublishingServices::class.java)
                         val marker = services.componentFactory.adhoc("nativeStagedInput")
                         components.add(marker)
                         from(marker)
-                        setArtifacts(staged.artifacts.map { mapOf("source" to it.file, "classifier" to it.classifier, "extension" to it.extension) })
+                        if (staged.artifacts.isNotEmpty()) {
+                            setArtifacts(staged.artifacts.map { mapOf("source" to it.file, "classifier" to it.classifier, "extension" to it.extension) })
+                        } else {
+                            setArtifacts(emptyList<Any>())
+                        }
                         tasks.named<GenerateMavenPom>("generatePomFileForNativePublication") {
                             destination = staged.pom
                             actions.clear()
@@ -232,11 +336,31 @@ subprojects {
                         password = githubToken.orNull
                     }
                 }
+                maven {
+                    name = "AlokaCustomMaven"
+                    val customUrl = alokaMavenUrl.orNull?.trim()?.takeIf { it.isNotBlank() }
+                        ?: "https://maven.aloka.invalid/unconfigured"
+                    url = uri(customUrl)
+                    if (customUrl.startsWith("http://", ignoreCase = true)) {
+                        isAllowInsecureProtocol = true
+                    }
+                    val customUser = alokaMavenUsername.orNull?.takeIf { it.isNotBlank() }
+                    val customPass = alokaMavenPassword.orNull?.takeIf { it.isNotBlank() }
+                    if (customUser != null || customPass != null) {
+                        credentials {
+                            username = customUser
+                            password = customPass
+                        }
+                    }
+                }
             }
         }
         tasks.withType<PublishToMavenRepository>().configureEach {
             if (name.endsWith("ToGitHubPackagesRepository")) {
                 dependsOn(validateGitHubPublishingCredentials)
+            }
+            if (name.endsWith("ToAlokaCustomMavenRepository")) {
+                dependsOn(validateAlokaCustomMavenConfiguration)
             }
         }
     }
@@ -244,12 +368,18 @@ subprojects {
 
 tasks.register("publishNativeAndroidToStaging") {
     group = "publishing"
-    description = "将四个 Android 原生模块及变体元数据发布到本地 Staging Maven"
+    description = "将全部 Android 原生模块（含 BOM）及变体元数据发布到本地 Staging Maven"
     dependsOn(modulePaths.map { "$it:publishNativePublicationToStagingRepository" })
 }
 
 tasks.register("publishNativeAndroidToGitHubPackages") {
     group = "publishing"
-    description = "将四个 Android 原生模块及变体元数据发布到 GitHub Packages"
+    description = "将全部 Android 原生模块（含 BOM）及变体元数据发布到 GitHub Packages"
     dependsOn(modulePaths.map { "$it:publishNativePublicationToGitHubPackagesRepository" })
+}
+
+tasks.register("publishNativeAndroidToAlokaCustomMaven") {
+    group = "publishing"
+    description = "将全部 Android 原生模块（含 BOM）及变体元数据发布到自定义标准 Maven 源（ALOKA_MAVEN_URL）"
+    dependsOn(modulePaths.map { "$it:publishNativePublicationToAlokaCustomMavenRepository" })
 }

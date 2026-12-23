@@ -4,55 +4,58 @@ import Lynx
 /**
  * AngularLynx iOS 原生能力模块统一注册与宿主事件转发入口。
  *
- * 宿主 App 在 `LynxShell.bootstrap()` 之前遍历 `moduleClasses` 注册到 `LynxRouter`，
- * 并挂接 `destroy(for:)` 确保 `LynxView` 销毁时释放所有监听器、媒体会话与系统控制器。
+ * 通过 `NSClassFromString` 反射发现当前已编入 Subspec 的模块类，确保 `LynxCapacitorKit/Core`
+ * 单独编译时零敏感权限符号耦合，安装 `All` 时完整返回全部 34 个模块。
  */
 public enum LynxAngularCapabilities {
-    /** 全部 34 个 AngularLynx 原生能力模块类清单（不含已在 LynxShellKit 注册的 Crypto/WebSocket/Shell）。 */
+    /** 全部 34 个 AngularLynx 原生能力模块 Objective-C 运行时类名清单。 */
+    public static let allKnownModuleClassNames: [String] = [
+        // Storage (Core)
+        "LynxAngularSecureStorageModule",
+        "LynxAngularLocalStorageModule",
+        "LynxAngularSessionStorageModule",
+        // Hardware (Bluetooth / NFC / Location / Biometrics / Media)
+        "LynxAngularBluetoothModule",
+        "LynxAngularNfcModule",
+        "LynxAngularWifiModule",
+        "LynxAngularGeolocationModule",
+        "LynxAngularMotionModule",
+        "LynxAngularPedometerModule",
+        "LynxAngularBiometricsModule",
+        "LynxAngularBarcodeScannerModule",
+        // Audio (Media)
+        "LynxAngularAudioPlayerModule",
+        "LynxAngularAudioRecorderModule",
+        // Device & Notifications (Core)
+        "LynxAngularNetworkModule",
+        "LynxAngularHapticsModule",
+        "LynxAngularClipboardModule",
+        "LynxAngularNotificationsModule",
+        "LynxAngularPushModule",
+        // Media, Files & Personal Data (Media / ContactsCalendar)
+        "LynxAngularImagePickerModule",
+        "LynxAngularPhotoLibraryModule",
+        "LynxAngularFilePickerModule",
+        "LynxAngularContactsModule",
+        "LynxAngularContactPickerModule",
+        "LynxAngularCalendarModule",
+        // Sharing, Links & Shortcuts (Core)
+        "LynxAngularShareModule",
+        "LynxAngularShareTargetModule",
+        "LynxAngularLinkingModule",
+        "LynxAngularShortcutsModule",
+        // Accounts, Purchases & Tracking (Accounts / Tracking / Core)
+        "LynxAngularWebAuthModule",
+        "LynxAngularAppleSignInModule",
+        "LynxAngularPurchasesModule",
+        "LynxAngularStoreReviewModule",
+        "LynxAngularTrackingModule",
+        "LynxAngularGoogleSignInModule",
+    ]
+
+    /** 当前进程内已编入 Subspec 的全部 AngularLynx 原生能力模块类清单。 */
     public static var moduleClasses: [AnyClass] {
-        [
-            // Storage
-            LynxAngularSecureStorageModule.self,
-            LynxAngularLocalStorageModule.self,
-            LynxAngularSessionStorageModule.self,
-            // Hardware
-            LynxAngularBluetoothModule.self,
-            LynxAngularNfcModule.self,
-            LynxAngularWifiModule.self,
-            LynxAngularGeolocationModule.self,
-            LynxAngularMotionModule.self,
-            LynxAngularPedometerModule.self,
-            LynxAngularBiometricsModule.self,
-            LynxAngularBarcodeScannerModule.self,
-            // Audio
-            LynxAngularAudioPlayerModule.self,
-            LynxAngularAudioRecorderModule.self,
-            // Device & Notifications
-            LynxAngularNetworkModule.self,
-            LynxAngularHapticsModule.self,
-            LynxAngularClipboardModule.self,
-            LynxAngularNotificationsModule.self,
-            LynxAngularPushModule.self,
-            // Media, Files & Personal Data
-            LynxAngularImagePickerModule.self,
-            LynxAngularPhotoLibraryModule.self,
-            LynxAngularFilePickerModule.self,
-            LynxAngularContactsModule.self,
-            LynxAngularContactPickerModule.self,
-            LynxAngularCalendarModule.self,
-            // Sharing, Links & Shortcuts
-            LynxAngularShareModule.self,
-            LynxAngularShareTargetModule.self,
-            LynxAngularLinkingModule.self,
-            LynxAngularShortcutsModule.self,
-            // Accounts, Purchases & Tracking
-            LynxAngularWebAuthModule.self,
-            LynxAngularAppleSignInModule.self,
-            LynxAngularPurchasesModule.self,
-            LynxAngularStoreReviewModule.self,
-            LynxAngularTrackingModule.self,
-            LynxAngularGoogleSignInModule.self,
-        ]
+        allKnownModuleClassNames.compactMap { NSClassFromString($0) }
     }
 
     /** LynxView 销毁时由 LynxRouter.onViewDestroy 触发，幂等清理该上下文下所有模块资源。 */

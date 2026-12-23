@@ -1,0 +1,67 @@
+{
+  "name": "@aloka/lynx-bridge",
+  "version": "1.2.0",
+  "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media), LynxCapacitorModule (40 domains / 146 methods), and native SDK compatibility checks.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./types": {
+      "types": "./src/types.ts",
+      "import": "./src/types.ts"
+    },
+    "./shell": {
+      "types": "./src/shell.ts",
+      "import": "./src/shell.ts"
+    },
+    "./capacitor": {
+      "types": "./src/capacitor.ts",
+      "import": "./src/capacitor.ts"
+    },
+    "./storage": {
+      "types": "./src/storage.ts",
+      "import": "./src/storage.ts"
+    },
+    "./media": {
+      "types": "./src/media.ts",
+      "import": "./src/media.ts"
+    },
+    "./locale": {
+      "types": "./src/locale.ts",
+      "import": "./src/locale.ts"
+    },
+    "./layout": {
+      "types": "./src/layout.ts",
+      "import": "./src/layout.ts"
+    },
+    "./compatibility": {
+      "types": "./src/compatibility.ts",
+      "import": "./src/compatibility.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "@lynx-js/types": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@lynx-js/types": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@lynx-js/types": "4.4.2",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@aloka/lynx-doctor",
+  "version": "1.2.0",
+  "description": "Zero-dependency static diagnostics CLI for Aloka Lynx Android/iOS/Web host integrations.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "bin": {
+    "lynx-doctor": "./bin/cli.mjs"
+  },
+  "main": "./src/doctor.mjs",
+  "exports": {
+    ".": "./src/doctor.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/doctor.test.mjs"
+  },
+  "license": "Apache-2.0"
+}

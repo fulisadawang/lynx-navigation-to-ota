@@ -36,14 +36,40 @@ PODS:
     - LynxBase/Framework (= 4.3.0)
   - LynxBase/Framework (4.3.0):
     - LynxServiceAPI/Core (= 4.3.0)
-  - LynxCapacitorKit (1.1.0):
+  - LynxCapacitorKit/Accounts (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/All (1.2.0):
+    - LynxCapacitorKit/Accounts
+    - LynxCapacitorKit/Biometrics
+    - LynxCapacitorKit/Bluetooth
+    - LynxCapacitorKit/ContactsCalendar
+    - LynxCapacitorKit/Core
+    - LynxCapacitorKit/Location
+    - LynxCapacitorKit/Media
+    - LynxCapacitorKit/NFC
+    - LynxCapacitorKit/Tracking
+  - LynxCapacitorKit/Biometrics (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/Bluetooth (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/ContactsCalendar (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/Core (1.2.0):
     - Lynx/Framework (= 4.3.0)
-  - LynxMapKit (1.1.0):
-    - AMap3DMap (= 11.2.100)
-    - AMapLocation (= 2.12.3)
-    - AMapSearch (= 9.8.1)
+  - LynxCapacitorKit/Location (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/Media (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/NFC (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxCapacitorKit/Tracking (1.2.0):
+    - LynxCapacitorKit/Core
+  - LynxMapKit (1.2.0):
+    - AMap3DMap (< 12.0, >= 10.1.0)
+    - AMapLocation (< 3.0, >= 2.10.0)
+    - AMapSearch (< 10.0, >= 9.3.1)
     - Lynx/Framework (= 4.3.0)
-    - SDWebImage (= 5.15.5)
+    - SDWebImage (~> 5.15)
   - LynxService/Http (4.3.0):
     - Lynx (= 4.3.0)
     - LynxServiceAPI (= 4.3.0)
@@ -62,19 +88,18 @@ PODS:
   - LynxServiceAPI/Core (4.3.0):
     - LynxServiceAPI/Native (= 4.3.0)
   - LynxServiceAPI/Native (4.3.0)
-  - LynxShellDebugKit (1.1.0):
+  - LynxShellDebugKit (1.2.0):
     - LynxService/Http (= 4.3.0)
-    - LynxShellKit (= 1.1.0)
-  - LynxShellKit (1.1.0):
+    - LynxShellKit/Core (= 1.2.0)
+  - LynxShellKit/Core (1.2.0):
     - Lynx/Framework (= 4.3.0)
     - LynxService/Http (= 4.3.0)
     - LynxService/Image (= 4.3.0)
     - LynxService/Log (= 4.3.0)
-    - LynxShellKit/Map (= 1.1.0)
     - PrimJS/napi (= 4.3.0)
     - PrimJS/quickjs (= 4.3.0)
-    - SDWebImage (= 5.15.5)
-    - SDWebImageWebPCoder (= 0.11.0)
+    - SDWebImage (~> 5.15)
+    - SDWebImageWebPCoder (~> 0.11)
     - XElement/Behavior (= 4.3.0)
     - XElement/BlurView (= 4.3.0)
     - XElement/Input (= 4.3.0)
@@ -86,36 +111,20 @@ PODS:
     - XElement/Video (= 4.3.0)
     - XElement/ViewPager (= 4.3.0)
     - XElement/WebView (= 4.3.0)
-  - LynxShellKit/Map (1.1.0):
-    - Lynx/Framework (= 4.3.0)
-    - LynxMapKit (= 1.1.0)
-    - LynxService/Http (= 4.3.0)
-    - LynxService/Image (= 4.3.0)
-    - LynxService/Log (= 4.3.0)
-    - PrimJS/napi (= 4.3.0)
-    - PrimJS/quickjs (= 4.3.0)
-    - SDWebImage (= 5.15.5)
-    - SDWebImageWebPCoder (= 0.11.0)
-    - XElement/Behavior (= 4.3.0)
-    - XElement/BlurView (= 4.3.0)
-    - XElement/Input (= 4.3.0)
-    - XElement/Markdown (= 4.3.0)
-    - XElement/Overlay (= 4.3.0)
-    - XElement/Refresh (= 4.3.0)
-    - XElement/ScrollCoordinator (= 4.3.0)
-    - XElement/SVG (= 4.3.0)
-    - XElement/Video (= 4.3.0)
-    - XElement/ViewPager (= 4.3.0)
-    - XElement/WebView (= 4.3.0)
-  - LynxShellKitE2ECore (1.0.0):
+  - LynxShellKit/Map (1.2.0):
+    - LynxMapKit (= 1.2.0)
+    - LynxShellKit/Core
+  - LynxShellKit/WebGL (1.2.0):
+    - LynxShellKit/Core
+  - LynxShellKitE2ECore (1.2.0):
     - Lynx/Framework (= 4.3.0)
     - LynxService/Http (= 4.3.0)
     - LynxService/Image (= 4.3.0)
     - LynxService/Log (= 4.3.0)
     - PrimJS/napi (= 4.3.0)
     - PrimJS/quickjs (= 4.3.0)
-    - SDWebImage (= 5.15.5)
-    - SDWebImageWebPCoder (= 0.11.0)
+    - SDWebImage (~> 5.15)
+    - SDWebImageWebPCoder (~> 0.11)
     - XElement/Behavior (= 4.3.0)
     - XElement/BlurView (= 4.3.0)
     - XElement/Input (= 4.3.0)
@@ -199,10 +208,12 @@ PODS:
 
 DEPENDENCIES:
   - AMapLocation (from `LocalPods/AMapLocation.podspec`)
-  - LynxCapacitorKit (from `.`)
+  - LynxCapacitorKit/All (from `.`)
   - LynxMapKit (from `LynxMapKit`)
   - LynxShellDebugKit (from `.`)
-  - LynxShellKit (from `.`)
+  - LynxShellKit/Core (from `.`)
+  - LynxShellKit/Map (from `.`)
+  - LynxShellKit/WebGL (from `.`)
   - LynxShellKitE2ECore (from `.`)
 
 SPEC REPOS:
@@ -247,13 +258,13 @@ SPEC CHECKSUMS:
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
   Lynx: 341e3de6d89cc22089ff2672cdbc8738c87eb26e
   LynxBase: 15ced19c60deefde0acf523949390c73a36ef8f4
-  LynxCapacitorKit: f209e4cec051e9754b3d174476792e6b6f073a57
-  LynxMapKit: 96a472ff1f86ea1e87a15f699b6b6eeebcea28db
+  LynxCapacitorKit: d17d5fe13efd0b9c95e15af02d57f4ab954bb836
+  LynxMapKit: b729dc32aaaf4b4b6c31bf5314fb9790a3d1ffd4
   LynxService: 6dd9d69d7afd85648c55192dc04076d895c8a6fa
   LynxServiceAPI: f24837cf11675d158826136661daa907593906da
-  LynxShellDebugKit: 3a79273c6466fb0b7d24af4ecfade2f909eb9265
-  LynxShellKit: 468bfb73ee651a82b8cf694b3f67635c5791876d
-  LynxShellKitE2ECore: 1b77e9bc6af64b2642cf0249477c837a2ec37062
+  LynxShellDebugKit: a224dd057d6c69fbe68f429a235edf8237593080
+  LynxShellKit: 0cc885c5a59669ce4e7a9a6ea0073c61dcebe88e
+  LynxShellKitE2ECore: c4e0108e11c3e578348d32fd9e26c5b61bd97061
   LynxTextra: 82539791caa56e964cde427f05cff24ed3736d36
   MJRefresh: ff9e531227924c84ce459338414550a05d2aea78
   PrimJS: df2013e68b16e9d558a00b20ff5c0e5551cd6e7f
@@ -263,6 +274,6 @@ SPEC CHECKSUMS:
   ServalSVG: 19bf88f72dae928c28a744c9b91475a3691ded42
   XElement: 5e74bcf3bf148e92df4b12a5554fedbb3f51e28a
 
-PODFILE CHECKSUM: 62a33a7e838f801276db967341100410600b2989
+PODFILE CHECKSUM: ba7a60894915b1579c2c7c55e586621a2a78b903
 
 COCOAPODS: 1.17.0

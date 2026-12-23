@@ -19,3 +19,11 @@
 
 # Web Standards 原生 Module（含 HttpStreamModule、WebSocketModule 等）。
 -keep class com.example.lynxshell.web.** { *; }
+
+# Aloka Lynx v1.2.0 公开门面与 ServiceLoader SPI 插件扩展接口。
+-keep class com.aloka.lynx.** { *; }
+-keep interface com.aloka.lynx.LynxPlugin { *; }
+-keep class * implements com.aloka.lynx.LynxPlugin {
+    public <init>();
+    *;
+}

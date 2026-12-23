@@ -384,7 +384,9 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
 
 @implementation LynxWebGLModule {
   // angular-lynx:webgl
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   NSMutableDictionary<NSNumber *, LynxWebGLContext *> *_contexts;
+#endif
   // /angular-lynx:webgl
   NSMutableDictionary<NSNumber *, LynxCanvas2DContext *> *_contexts2D;
   NSMutableDictionary<NSNumber *, LynxBitmapRendererContext *> *_bitmapRenderers;
@@ -429,7 +431,9 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
 - (instancetype)init {
   if ((self = [super init])) {
     // angular-lynx:webgl
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
     _contexts = [NSMutableDictionary dictionary];
+#endif
     // /angular-lynx:webgl
     _contexts2D = [NSMutableDictionary dictionary];
     _bitmapRenderers = [NSMutableDictionary dictionary];
@@ -460,9 +464,11 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
 }
 
 - (void)destroy {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   for (LynxWebGLContext *context in _contexts.allValues.copy) {
     [context destroy];
   }
+#endif
   for (LynxCanvas2DContext *context in _contexts2D.allValues.copy) {
     if ([LynxCanvasRegistry contextForCanvasId:context.canvasId] == context) {
       [LynxCanvasRegistry setContext:nil forCanvasId:context.canvasId];
@@ -475,7 +481,9 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
     }
     [context attachTarget:nil];
   }
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   [_contexts removeAllObjects];
+#endif
   [_contexts2D removeAllObjects];
   [_bitmapRenderers removeAllObjects];
   [_canvas2DObjects removeAllObjects];
@@ -494,6 +502,7 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
 - (NSDictionary *)create:(NSNumber *)contextId
                 canvasId:(NSString *)canvasId
               attributes:(NSDictionary *)attributes {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   [_contexts[contextId] destroy];
   NSString *error = nil;
   LynxWebGLContext *context =
@@ -506,21 +515,37 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
   _contexts[contextId] = context;
   [LynxCanvasRegistry setContext:context forCanvasId:canvasId];
   return @{@"ok" : @YES};
+#else
+  (void)contextId;
+  (void)canvasId;
+  (void)attributes;
+  return @{@"ok" : @NO, @"error" : @"WebGL2 is disabled (install LynxShellKit/WebGL subspec)"};
+#endif
 }
 
 - (NSArray *)run:(NSNumber *)contextId commands:(NSArray *)commands {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   LynxWebGLContext *context = _contexts[contextId];
   if (!context || ![commands isKindOfClass:NSArray.class]) return @[];
   return [context run:commands];
+#else
+  (void)contextId;
+  (void)commands;
+  return @[];
+#endif
 }
 
 - (NSNumber *)destroy:(NSNumber *)contextId {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   LynxWebGLContext *context = _contexts[contextId];
   if (context) {
     [LynxCanvasRegistry setContext:nil forCanvasId:context.canvasId];
     [context destroy];
     [_contexts removeObjectForKey:contextId];
   }
+#else
+  (void)contextId;
+#endif
   return @YES;
 }
 // /angular-lynx:webgl
@@ -668,6 +693,7 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
 /// `options` holds the MIME type (image/jpeg, or image/png for anything
 /// else, as browsers fall back), the JPEG quality and premultipliedAlpha.
 - (NSDictionary *)encodeImage:(NSNumber *)contextId options:(NSDictionary *)options {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
   LynxWebGLContext *context = _contexts[contextId];
   if (!context) return @{@"error" : @"The canvas has no WebGL context"};
   if (![options isKindOfClass:NSDictionary.class]) options = @{};
@@ -677,6 +703,11 @@ static NSMapTable<LynxContext *, LynxWebGLModule *> *LynxCanvasModules(void) {
       encodeImageOfType:type
                 quality:[quality isKindOfClass:NSNumber.class] ? quality.doubleValue : 0.92
           premultiplied:![options[@"premultipliedAlpha"] isEqual:@NO]];
+#else
+  (void)contextId;
+  (void)options;
+  return @{@"error" : @"WebGL2 is disabled (install LynxShellKit/WebGL subspec)"};
+#endif
 }
 // /angular-lynx:webgl
 

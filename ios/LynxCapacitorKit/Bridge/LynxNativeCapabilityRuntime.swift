@@ -222,9 +222,7 @@ final class LynxNativeCapabilityRuntime: NSObject {
         let clean = { [ownerID] in
             LynxNativeProviderCapabilities.release(ownerID: ownerID)
             LynxNativeMediaCapabilities.release(ownerID: ownerID)
-            LynxNativeBarcodeCapabilities.release(ownerID: ownerID)
-            LynxNativeAudioCapabilities.release(ownerID: ownerID)
-            LynxNativeBiometricsCapabilities.release(ownerID: ownerID)
+            LynxNativeCapabilityDispatcher.releaseOptionalSubspecs(ownerID: ownerID)
             LynxNativeInteractiveCapabilities.release(ownerID: ownerID)
             LynxNativeSystemCapabilities.release(ownerID: ownerID)
             if let context { LynxCapacitorHostRegistry.current()?.releaseHost(for: context) }

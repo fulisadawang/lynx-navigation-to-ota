@@ -107,6 +107,20 @@ public final class LynxDebugTool {
     }
 }
 
+/** 仅供 Debug 下 LynxDebugBridge 反射自动挂载，绝不进入 Release 构建。 */
+@objc(AlokaLynxDebugToolBridge)
+final class LynxDebugToolAutoBridge: NSObject {
+    @objc static func installFromHost() {
+        if Thread.isMainThread {
+            LynxDebugTool.install()
+        } else {
+            DispatchQueue.main.async {
+                LynxDebugTool.install()
+            }
+        }
+    }
+}
+
 private final class LynxDebugPresentationDelegate: NSObject, UIAdaptivePresentationControllerDelegate {
     private let onDismiss: () -> Void
 
@@ -125,7 +139,7 @@ private final class LynxDebugPresentationDelegate: NSObject, UIAdaptivePresentat
 
 private final class LynxDebugPanelViewController: UIViewController {
     private enum Tab: CaseIterable {
-        case console, network, props, methods
+        case console, network, props, methods, doctor
 
         var title: String {
             switch self {
@@ -133,6 +147,7 @@ private final class LynxDebugPanelViewController: UIViewController {
             case .network: return "Network"
             case .props: return "Props"
             case .methods: return "Methods"
+            case .doctor: return "Doctor"
             }
         }
     }
@@ -390,6 +405,7 @@ private final class LynxDebugPanelViewController: UIViewController {
         case .network: renderNetwork()
         case .props: renderProps()
         case .methods: renderMethods()
+        case .doctor: renderDoctor()
         }
     }
 
@@ -479,6 +495,146 @@ private final class LynxDebugPanelViewController: UIViewController {
                 addSection(to: stack, title: "result", values: ["value": method.result ?? "(pending)"])
             }
         }
+    }
+
+    private func renderDoctor() {
+        let rawReport = LynxHost.diagnose()
+        let report = DebugRedactor.sanitizeMap(rawReport)
+        let reportJSON = prettyJSONString(report)
+
+        let actionRow = UIStackView()
+        actionRow.axis = .horizontal
+        actionRow.spacing = 8
+        actionRow.distribution = .fillEqually
+        actionRow.translatesAutoresizingMaskIntoConstraints = false
+
+        let refreshButton = makeActionButton("刷新体检") { [weak self] in
+            self?.refresh()
+        }
+        let copyAllButton = LynxDebugActionButton()
+        copyAllButton.setTitle("复制脱敏报告", for: .normal)
+        copyAllButton.setTitleColor(accent, for: .normal)
+        copyAllButton.titleLabel?.font = .preferredFont(forTextStyle: .caption1)
+        copyAllButton.backgroundColor = accent.withAlphaComponent(0.10)
+        copyAllButton.layer.cornerRadius = 9
+        copyAllButton.layer.cornerCurve = .continuous
+        copyAllButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        copyAllButton.addAction { [weak self, weak copyAllButton] in
+            guard let copyAllButton else { return }
+            self?.copy(reportJSON, source: copyAllButton)
+        }
+        actionRow.addArrangedSubview(refreshButton)
+        actionRow.addArrangedSubview(copyAllButton)
+        contentStack.addArrangedSubview(actionRow)
+        contentStack.setCustomSpacing(10, after: actionRow)
+
+        let sdkVersion = (report["sdkVersion"] as? String) ?? "1.2.0"
+        let namespace = (report["namespace"] as? String) ?? "com.aloka.lynx"
+        let privacyStage = (report["privacyStage"] as? String) ?? "UNKNOWN"
+        let engineReady = (report["engineReady"] as? Bool) ?? false
+        let webglEnabled = (report["webglEnabled"] as? Bool) ?? false
+        let mapEnabled = (report["mapEnabled"] as? Bool) ?? false
+        let mapConfigured = (report["mapConfigured"] as? Bool) ?? false
+        let otaReady = (report["otaReady"] as? Bool) ?? false
+        let plugins = (report["plugins"] as? [String]) ?? []
+        let modulesCount = (report["registeredModulesCount"] as? Int) ?? 0
+        let checks = (report["checks"] as? [[String: Any]]) ?? []
+
+        let hasFail = checks.contains { ($0["status"] as? String) == "fail" }
+        let hasWarn = checks.contains { ($0["status"] as? String) == "warn" }
+        let overallLabel = hasFail ? "✕ 异常待修复" : (hasWarn ? "▲ 待完成激活/授权" : "● 全绿健康就绪")
+        let overallColor: UIColor = hasFail ? .systemRed : (hasWarn ? .systemOrange : .systemGreen)
+
+        addCard(copyText: reportJSON) { stack in
+            addText(
+                to: stack,
+                "\(overallLabel)  ·  AlokaLynx v\(sdkVersion)",
+                font: .systemFont(ofSize: 14, weight: .bold),
+                color: overallColor
+            )
+            addText(
+                to: stack,
+                "Namespace: \(namespace) · Stage: \(privacyStage)",
+                font: .preferredFont(forTextStyle: .caption1),
+                color: .secondaryLabel
+            )
+            let overview: [String: Any] = [
+                "1_sdkVersion": sdkVersion,
+                "2_privacyStage": privacyStage,
+                "3_engineReady": engineReady ? "YES (Lynx 4.3)" : "NO",
+                "4_webglAngle": webglEnabled ? "ENABLED (Metal)" : "CORE_ONLY (Stripped)",
+                "5_amapStatus": !mapEnabled ? "NOT_LINKED" : (mapConfigured ? "CONSENTED & READY" : "AWAITING_CONSENT"),
+                "6_otaRuntime": otaReady ? "READY" : "NOT_INSTALLED",
+                "7_plugins": plugins.isEmpty ? "(none)" : plugins.joined(separator: ", "),
+                "8_modulesCount": modulesCount,
+            ]
+            addSection(to: stack, title: "运行态总览", values: overview)
+        }
+
+        checks.forEach { item in
+            let id = (item["id"] as? String) ?? "check"
+            let title = (item["title"] as? String) ?? id
+            let status = ((item["status"] as? String) ?? "info").lowercased()
+            let detail = (item["detail"] as? String) ?? ""
+            let badge: String
+            let badgeColor: UIColor
+            switch status {
+            case "pass":
+                badge = "● PASS"
+                badgeColor = .systemGreen
+            case "warn":
+                badge = "▲ WARN"
+                badgeColor = .systemOrange
+            case "fail":
+                badge = "✕ FAIL"
+                badgeColor = .systemRed
+            default:
+                badge = "ℹ INFO"
+                badgeColor = accent
+            }
+            addCard(copyText: "[\(badge)] \(title) (\(id))\n\(detail)") { stack in
+                addText(
+                    to: stack,
+                    "\(badge)  \(title)",
+                    font: .systemFont(ofSize: 13, weight: .semibold),
+                    color: badgeColor
+                )
+                addText(
+                    to: stack,
+                    "checkId: \(id)",
+                    font: .preferredFont(forTextStyle: .caption2),
+                    color: .tertiaryLabel
+                )
+                addText(
+                    to: stack,
+                    detail,
+                    font: .preferredFont(forTextStyle: .subheadline),
+                    color: .label
+                )
+            }
+        }
+    }
+
+    private func makeActionButton(_ title: String, action: @escaping () -> Void) -> UIButton {
+        let button = LynxDebugActionButton()
+        button.addAction(action)
+        button.setTitle(title, for: .normal)
+        button.setTitleColor(accent, for: .normal)
+        button.titleLabel?.font = .preferredFont(forTextStyle: .caption1)
+        button.backgroundColor = accent.withAlphaComponent(0.10)
+        button.layer.cornerRadius = 9
+        button.layer.cornerCurve = .continuous
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        return button
+    }
+
+    private func prettyJSONString(_ value: Any) -> String {
+        guard JSONSerialization.isValidJSONObject(value),
+              let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else {
+            return jsonString(value)
+        }
+        return text
     }
 
     private func addEmpty(_ text: String) {
@@ -763,7 +919,9 @@ private final class LynxDebugToastView: UIView {
 }
 
 private enum DebugRedactor {
-    private static let sensitive = try! NSRegularExpression(pattern: "(?i)(token|secret|password|passwd|authorization|cookie|accesskey|session)")
+    private static let sensitive = try! NSRegularExpression(
+        pattern: "(?i)(token|secret|password|passwd|authorization|cookie|access[_-]?key|api[_-]?key|apikey|session)"
+    )
 
     static func url(_ value: String) -> String {
         guard var components = URLComponents(string: value) else {
@@ -772,6 +930,36 @@ private enum DebugRedactor {
         components.query = nil
         components.fragment = nil
         return components.string ?? value
+    }
+
+    static func sanitizeMap(_ dict: [String: Any], depth: Int = 0) -> [String: Any] {
+        guard depth < 5 else { return ["<truncated>": true] }
+        var output: [String: Any] = [:]
+        for (key, val) in dict {
+            let range = NSRange(location: 0, length: key.utf16.count)
+            if sensitive.firstMatch(in: key, options: [], range: range) != nil {
+                output[key] = "<redacted>"
+            } else {
+                output[key] = sanitizeAny(val, depth: depth + 1)
+            }
+        }
+        return output
+    }
+
+    private static func sanitizeAny(_ val: Any, depth: Int) -> Any {
+        if let dict = val as? [String: Any] {
+            return sanitizeMap(dict, depth: depth)
+        }
+        if let list = val as? [Any] {
+            return list.map { sanitizeAny($0, depth: depth) }
+        }
+        if let str = val as? String {
+            return String(str.prefix(2048))
+        }
+        if val is NSNumber || val is NSNull {
+            return val
+        }
+        return String(describing: val)
     }
 }
 #endif

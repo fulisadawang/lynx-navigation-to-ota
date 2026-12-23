@@ -16,13 +16,15 @@ import com.lynx.tasm.LynxViewBuilder
  */
 object WebStandardsRuntime {
     /** Initializes process-level disk-backed cookie storage idempotently. */
-    fun initializeCookies(application: Application) {
-        Cookies.init(application)
+    @JvmOverloads
+    fun initializeCookies(application: Application, installGlobalCookieHandler: Boolean = false) {
+        Cookies.init(application, installGlobalCookieHandler)
     }
 
     /** Initializes process-level cookie storage and registers the global crypto module. */
-    fun initialize(application: Application) {
-        initializeCookies(application)
+    @JvmOverloads
+    fun initialize(application: Application, installGlobalCookieHandler: Boolean = false) {
+        initializeCookies(application, installGlobalCookieHandler)
         LynxEnv.inst().registerModule(CryptoModule.NAME, CryptoModule::class.java)
     }
 

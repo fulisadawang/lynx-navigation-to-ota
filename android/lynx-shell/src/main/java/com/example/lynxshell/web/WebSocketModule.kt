@@ -2,6 +2,7 @@ package com.example.lynxshell.web
 
 import android.os.Handler
 import android.os.Looper
+import com.aloka.lynx.LynxHost
 import com.lynx.jsbridge.LynxContextModule
 import com.lynx.jsbridge.LynxMethod
 import com.lynx.react.bridge.JavaOnlyArray
@@ -37,7 +38,8 @@ class WebSocketModule : LynxContextModule {
     }
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
+        val baseBuilder = LynxHost.okHttpClientFactory()?.create()?.newBuilder() ?: OkHttpClient.Builder()
+        baseBuilder
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .followRedirects(false)
@@ -206,8 +208,8 @@ internal class WebSocketController(
                     JavaOnlyMap().apply {
                         putString("type", "open")
                         putInt("id", id)
-                        putString("protocol", response.header("Sec-WebSocket-Protocol") ?: "")
-                        putString("extensions", response.header("Sec-WebSocket-Extensions") ?: "")
+                        putString("protocol", response.header("Sec-WebSocket-Protocol", null) ?: "")
+                        putString("extensions", response.header("Sec-WebSocket-Extensions", null) ?: "")
                     },
                 )
             }

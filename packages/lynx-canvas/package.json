@@ -1,0 +1,48 @@
+{
+  "name": "@aloka/lynx-canvas",
+  "version": "1.2.0",
+  "description": "Aloka Lynx Canvas runtime: <Canvas>, Canvas 2D, WebGL2, OffscreenCanvas, and Three.js main-thread external bundle config helper.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./three-external-bundle": {
+      "types": "./src/three-external-bundle.ts",
+      "import": "./src/three-external-bundle.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.100.0",
+    "@lynx-js/types": ">=4.0.0",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "@lynx-js/react": {
+      "optional": true
+    },
+    "@lynx-js/types": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@lynx-js/react": "0.130.0",
+    "@lynx-js/types": "4.4.2",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0"
+}

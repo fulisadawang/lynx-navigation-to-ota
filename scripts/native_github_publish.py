@@ -16,7 +16,7 @@ import urllib.request
 import urllib.parse
 import zipfile
 
-from native_release import ROOT, config, digest, write_json
+from native_release import ROOT, config, digest, parse_platforms, write_json
 
 
 def gh(*args):
@@ -35,23 +35,31 @@ def identity():
     return data, sha, data["tagPrefix"] + data["version"]
 
 
-def expected_assets(data):
+def expected_assets(data, platforms=None):
     version = data["version"]
-    return {"android": {f"lynx-android-maven-{version}.zip"},
-            "ios": {f"lynx-ios-specs-{version}.zip"},
-            "harmony": {f"lynx-shell-kit-{version}.har", f"lynx-capacitor-kit-{version}.har",
-                        f"lynx-gfx-{data['harmony']['gfxVersion']}.har"}}
+    selected = parse_platforms(platforms) if platforms is not None else ["android", "ios", "harmony"]
+    mapping = {
+        "android": {f"lynx-android-maven-{version}.zip"},
+        "ios": {f"lynx-ios-specs-{version}.zip"},
+        "harmony": {
+            f"lynx-shell-kit-{version}.har",
+            f"lynx-capacitor-kit-{version}.har",
+            f"lynx-gfx-{data['harmony']['gfxVersion']}.har",
+        },
+    }
+    return {platform: mapping[platform] for platform in selected}
 
 
-def assemble(inputs, output):
+def assemble(inputs, output, platforms="android,ios"):
     data, sha, tag = identity()
+    selected = parse_platforms(platforms)
     if output.exists() and any(output.iterdir()):
         raise ValueError("整合输出目录必须为空")
     output.mkdir(parents=True, exist_ok=True)
     receipts = []
-    for platform, names in expected_assets(data).items():
+    for platform, names in expected_assets(data, selected).items():
         directory = inputs / platform
-        receipt = json.loads((directory / "platform.json").read_text())
+        receipt = json.loads((directory / "platform.json").read_text(encoding="utf-8"))
         if receipt["platform"] != platform or receipt["version"] != data["version"] or receipt["sourceSHA"] != sha:
             raise ValueError(f"{platform} 资产来源或版本不一致")
         if receipt["runId"] != os.environ["GITHUB_RUN_ID"] or receipt["runAttempt"] != os.environ["NATIVE_BUILD_ATTEMPT"]:
@@ -69,21 +77,31 @@ def assemble(inputs, output):
                 raise ValueError(f"{name} 内容与构建回执不一致")
             shutil.copyfile(path, output / name)
         receipts.append(receipt)
-    descriptor = dict(data, sourceSHA=sha, tag=tag, platformReceipts=receipts)
+    descriptor = dict(
+        data,
+        sourceSHA=sha,
+        tag=tag,
+        publishedPlatforms=selected,
+        platformReceipts=receipts,
+    )
     write_json(output / "native-release.json", descriptor)
-    shutil.copyfile(ROOT / "scripts/native_harmony_release.py", output / "native_harmony_release.py")
+    if "harmony" in selected:
+        shutil.copyfile(ROOT / "scripts/native_harmony_release.py", output / "native_harmony_release.py")
     lines = [f"{digest(path)}  {path.name}" for path in sorted(output.iterdir()) if path.is_file()]
-    (output / "SHA256SUMS").write_text("\n".join(lines) + "\n")
+    (output / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def verify_release(output):
     data, sha, tag = identity()
-    descriptor = json.loads((output / "native-release.json").read_text())
+    descriptor = json.loads((output / "native-release.json").read_text(encoding="utf-8"))
     if descriptor["sourceSHA"] != sha or descriptor["tag"] != tag or descriptor["version"] != data["version"]:
         raise ValueError("发布描述与 sourceSHA/版本/tag 不一致")
-    expected = set().union(*expected_assets(data).values()) | {"native-release.json", "native_harmony_release.py"}
+    published_platforms = parse_platforms(descriptor.get("publishedPlatforms") or ["android", "ios", "harmony"])
+    expected = set().union(*expected_assets(data, published_platforms).values()) | {"native-release.json"}
+    if "harmony" in published_platforms:
+        expected.add("native_harmony_release.py")
     actual = {}
-    for line in (output / "SHA256SUMS").read_text().splitlines():
+    for line in (output / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         checksum, name = line.split("  ", 1)
         if name in actual or name not in expected or len(checksum) != 64:
             raise ValueError("SHA256SUMS 含重复或清单外文件")
@@ -94,7 +112,7 @@ def verify_release(output):
         path = output / name
         if path.is_symlink() or digest(path) != checksum:
             raise ValueError(f"发布资产校验失败：{name}")
-    return data, sha, tag
+    return data, sha, tag, published_platforms
 
 
 def release_info(data, tag):
@@ -119,33 +137,57 @@ def assert_remote_tag(tag, sha, allow_missing=False):
         raise ValueError("远端 tag 已指向另一提交，禁止覆盖或重新打 tag")
 
 
-def release_notes(data, sha, tag):
+def release_notes(data, sha, tag, published_platforms):
     version = data["version"]
     repository = data["repository"]
     source = f"https://github.com/{repository}/blob/{sha}"
-    coordinate = lambda module: data["android"]["groupId"] + ":" + data["android"]["modules"][module] + ":" + version
-    assets = "\n".join(f"- `{name}`" for name in sorted(set().union(*expected_assets(data).values())))
-    return f'''# {tag} · 三端原生 SDK
+    group = data["android"]["groupId"]
+    modules = data["android"]["modules"]
+    bom = f"{group}:{modules['lynx-bom']}:{version}"
+    shell = f"{group}:{modules['lynx-shell']}"
+    capacitor = f"{group}:{modules['lynx-capacitor']}"
+    map_artifact = f"{group}:{modules['lynx-map']}"
+    debug_artifact = f"{group}:{modules['lynx-debug-tool']}"
 
-自有 SDK **{version}**，固定源码 `{sha}`。Android 和 iOS 使用 Lynx **{data['lynxVersion']}**、PrimJS **{data['primjsVersion']}**。鸿蒙使用 Lynx/Gfx **{data['harmony']['lynxVersion']}**、PrimJS **{data['harmony']['primjsVersion']}**。
+    platform_labels = {"android": "Android", "ios": "iOS", "harmony": "HarmonyOS"}
+    published_summary = " + ".join(platform_labels[p] for p in published_platforms)
+    assets = "\n".join(f"- `{name}`" for name in sorted(set().union(*expected_assets(data, published_platforms).values())))
 
-如果此页面仍标为 **Draft**，Maven/Specs/附件的分阶段发布尚未全部完成；公开后再使用以下远程安装命令。GitHub自动生成的Source code归档用于源码下载。
+    sections = [f'''# {tag} · Aloka Lynx 原生 SDK ({published_summary})
 
-## Android：从GitHub Packages引入
+- **SDK 版本**：`{version}`（固定源码 `{sha}`）
+- **本次实际发布平台 (`publishedPlatforms`)**：`{", ".join(published_platforms)}`
+- **引擎基线**：Android / iOS 使用 Lynx **{data['lynxVersion']}**、PrimJS **{data['primjsVersion']}**''' + (
+        f"；HarmonyOS 使用 Lynx/Gfx **{data['harmony']['lynxVersion']}**、PrimJS **{data['harmony']['primjsVersion']}**。"
+        if "harmony" in published_platforms
+        else "。（本次未包含 HarmonyOS HAR；如需三端全量发布请配置 Harmony Runner 并选择 `platforms=all`。）"
+    ) + '''
 
-Maven仓库：`https://maven.pkg.github.com/{repository}`。公开Maven包的读取也需要认证，凭据放本机或CI环境，完整配置见下方接入手册。
+如果此页面仍标为 **Draft**，Maven / Specs / 附件的分阶段发布尚未全部完成；公开后再使用以下安装命令。GitHub 自动生成的 Source code 归档仅用于源码下载。''']
+
+    if "android" in published_platforms:
+        sections.append(f'''## Android：BOM + 按需模块化接入（`{group}`）
+
+支持 GitHub Packages（`https://maven.pkg.github.com/{repository}`）或任意标准免 PAT 私有/公有 Maven 仓（通过 `ALOKA_MAVEN_URL` 发布）：
 
 ```kotlin
 dependencies {{
-    implementation("{coordinate('lynx-shell')}")
-    implementation("{coordinate('lynx-capacitor')}")
-    debugImplementation("{coordinate('lynx-debug-tool')}")
+    implementation(platform("{bom}"))
+    implementation("{shell}")
+    implementation("{capacitor}")
+    // 可选：需要 <lynx-map> 时按需引入，不强绑 Google Play 渠道
+    implementation("{map_artifact}")
+    // 仅 Debug 引入（内含 Doctor 体检 Tab，绝不进入 Release）
+    debugImplementation("{debug_artifact}")
 }}
 ```
 
-Shell带入Map。保留Gradle `.module` 元数据以选择Debug/Release；DebugTool只在Debug使用。附件的Maven ZIP包含本次原AAR/POM/GMM/sources，正式接入优先使用Maven坐标。
+入口统一为 `com.aloka.lynx.LynxHost.prepare(...)` + `LynxHost.activate(consent)`。保留 Gradle `.module` 元数据以正确选择 Debug/Release 变体。''')
 
-## iOS：从Specs分支引入Pod
+    if "ios" in published_platforms:
+        sections.append(f'''## iOS：SwiftPM 或模块化 CocoaPods Subspecs
+
+### 方式 1：CocoaPods（按需勾选 Subspec，默认 `Core` 零 ANGLE / 零高德 / 零敏感权限框架）
 
 ```bash
 pod repo add lynx-native-specs https://github.com/{repository}.git {data['ios']['specsBranch']}
@@ -160,54 +202,61 @@ use_modular_headers!
 use_frameworks! :linkage => :static
 
 target 'YourApp' do
-  pod 'LynxShellKit', '{version}'
-  pod 'LynxCapacitorKit', '{version}'
+  pod 'LynxShellKit', '{version}', :subspecs => ['Core']             # 可按需加 'WebGL', 'Map'
+  pod 'LynxCapacitorKit', '{version}', :subspecs => ['Core', 'Media'] # 按实际权限勾选，或 'All'
   pod 'LynxShellDebugKit', '{version}', :configurations => ['Debug']
 end
 ```
 
-本仓Specs分支与附件提供Podspec JSON；源码从相同native tag获取，由消费App正常编译。该附件不是预编译XCFramework。Shell默认依赖Map及其固定第三方依赖。
+### 方式 2：Swift Package Manager (`Package.swift`)
 
-## Harmony：安装同一发行的三个HAR
+本仓根目录提供 `Package.swift`（`AlokaLynx`），并配套 `scripts/build_ios_xcframeworks.py` 生成预编译 `*.xcframework.zip` 与 SwiftPM checksum 清单。''')
 
-在Harmony工程根目录执行：
+    if "harmony" in published_platforms:
+        sections.append(f'''## HarmonyOS：安装同一发行的三个 HAR
+
+在 Harmony 工程根目录执行：
 
 ```bash
 gh release download {tag} --repo {repository} --pattern native_harmony_release.py
 python3 native_harmony_release.py install --version {version} --destination vendor/native --config-root .
 ```
 
-安装器使用已有gh认证，验证发行描述、SHA256与Gfx双ABI，不覆盖不同文件，只打印配置片段。根工程gfx override与Entry的依赖路径应分别以各自oh-package.json5所在目录计算；完整双目录示例见接入手册。GitHub不是OHPM registry，配置file依赖后再正常安装。
+安装器使用已有 `gh` 认证，验证发行描述、SHA256 与 Gfx 双 ABI，不覆盖不同文件，只打印配置片段。''')
 
-## 本次附件
+    extra_assets = ["- `native-release.json`：版本、sourceSHA、`publishedPlatforms` 与构建回执",
+                    "- `SHA256SUMS`：最终上传字节的校验和"]
+    if "harmony" in published_platforms:
+        extra_assets.append("- `native_harmony_release.py`：独立 HAR 安装工具")
+
+    sections.append(f'''## 本次附件
 
 {assets}
-- `native-release.json`：版本、sourceSHA与构建回执
-- `SHA256SUMS`：最终上传字节的校验和
-- `native_harmony_release.py`：独立HAR安装工具
+''' + "\n".join(extra_assets) + f'''
 
-## 装好依赖后
+## 快速接入与文档
 
-正式App还需初始化Router/OTA、注册能力Module、配置Host/窗口和生命周期/系统回调。JS入口由独立的@cclx/lynx-native-bridge提供。
+- **双模式快速上手（全新脚手架 + 嵌入已有原生工程）**：[docs/ALOKA_LYNX_QUICKSTART.md]({source}/docs/ALOKA_LYNX_QUICKSTART.md)
+- **发布与消费手册**：[docs/native-github-release.md]({source}/docs/native-github-release.md)
+- **Shell 宿主接入**：[MODULE_INTEGRATION.md]({source}/MODULE_INTEGRATION.md)
+- **能力模块装配**：[CAPACITOR_DEMO_INTEGRATION.md]({source}/CAPACITOR_DEMO_INTEGRATION.md)
 
-- [本版三端接入与发布手册]({source}/docs/native-github-release.md)
-- [Shell宿主接入]({source}/MODULE_INTEGRATION.md)
-- [Cap注册与能力模块装配]({source}/CAPACITOR_DEMO_INTEGRATION.md)
-
-CI构建、产物与分发校验不替代真机、媒体权限、视觉、性能和OTA业务验收。
-'''
+CI 构建、产物与分发校验不替代真机、媒体权限、视觉、性能和 OTA 业务验收。
+''')
+    return "\n\n".join(sections)
 
 
 def draft(output):
-    data, sha, tag = verify_release(output)
+    data, sha, tag, published_platforms = verify_release(output)
     assert_remote_tag(tag, sha, allow_missing=True)
     existing = release_info(data, tag)
     if existing is None:
         with tempfile.TemporaryDirectory(prefix="native-release-notes-") as folder:
             notes = Path(folder) / "release-notes.md"
-            notes.write_text(release_notes(data, sha, tag))
+            notes.write_text(release_notes(data, sha, tag, published_platforms), encoding="utf-8")
+            platform_label = " + ".join(published_platforms)
             gh("release", "create", tag, "--repo", data["repository"], "--target", sha, "--draft",
-               "--title", f"{tag} · Lynx 三端原生 SDK", "--notes-file", str(notes))
+               "--title", f"{tag} · Aloka Lynx 原生 SDK ({platform_label})", "--notes-file", str(notes))
         existing = release_info(data, tag)
     assert_remote_tag(tag, sha)
     if not existing["draft"]:
@@ -236,7 +285,10 @@ def safe_extract(archive, target):
 
 
 def specs(output):
-    data, sha, tag = verify_release(output)
+    data, sha, tag, published_platforms = verify_release(output)
+    if "ios" not in published_platforms:
+        print("本次发布不含 ios 平台，跳过 native-specs 更新")
+        return
     branch = data["ios"]["specsBranch"]
     if branch != "native-specs":
         raise ValueError("只允许写 native-specs 分支")
@@ -273,7 +325,7 @@ def specs(output):
             if any(not line.startswith("Specs/") for line in changed.splitlines()):
                 raise ValueError("Specs 提交含许可范围外文件")
             command("git", "-c", "user.name=Codex GitHub Actions", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                    "commit", "-m", f"chore(release): Codex提交，发布 iOS 原生 {data['version']} Specs",
+                    "commit", "-m", f"chore(release): 发布 iOS 原生 {data['version']} Specs",
                     "-m", f"同步四个自有模块与地图依赖描述。\n源码：{sha}\n发布tag：{tag}\n不修改main、运行时代码或已有不同版本。", cwd=directory)
             command("git", "-c", "credential.helper=!gh auth git-credential", "push", "origin", f"HEAD:refs/heads/{branch}", cwd=directory)
 
@@ -310,7 +362,13 @@ def maven_digest(opener, url, credential):
 
 
 def maven_status(output, status_file):
-    data, sha, tag = verify_release(output)
+    data, sha, tag, published_platforms = verify_release(output)
+    if "android" not in published_platforms:
+        write_json(status_file, {"sourceSHA": sha, "tag": tag, "publishedPlatforms": published_platforms, "completeModules": []})
+        if "GITHUB_OUTPUT" in os.environ:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                stream.write("tasks=\n")
+        return
     credential = base64.b64encode((os.environ["GITHUB_ACTOR"] + ":" + os.environ["GH_TOKEN"]).encode()).decode()
     opener = urllib.request.build_opener(NoRedirect())
     complete = []
@@ -337,7 +395,7 @@ def maven_status(output, status_file):
                 raise ValueError(f"Maven {artifact} 已部分写入，须人工核对或使用新版本，禁止覆盖")
             if all(observed):
                 complete.append(module)
-    write_json(status_file, {"sourceSHA": sha, "tag": tag, "completeModules": complete})
+    write_json(status_file, {"sourceSHA": sha, "tag": tag, "publishedPlatforms": published_platforms, "completeModules": complete})
     remaining = [name for name in data["android"]["modules"] if name not in complete]
     if remaining:
         input_dir = ROOT / "dist/native/maven-input"
@@ -345,12 +403,13 @@ def maven_status(output, status_file):
             raise ValueError("Maven 发布输入目录必须为空")
         input_dir.mkdir(parents=True, exist_ok=True)
         safe_extract(output / f"lynx-android-maven-{data['version']}.zip", input_dir)
-    with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
-        stream.write("tasks=" + " ".join(f":{name}:publishNativePublicationToGitHubPackagesRepository" for name in remaining) + "\n")
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+            stream.write("tasks=" + " ".join(f":{name}:publishNativePublicationToGitHubPackagesRepository" for name in remaining) + "\n")
 
 
 def finalize(output):
-    data, sha, tag = verify_release(output)
+    data, sha, tag, _ = verify_release(output)
     remote = release_info(data, tag)
     if remote is None or not remote["draft"]:
         raise ValueError("只允许完成当前 Draft Release")
@@ -372,11 +431,12 @@ def main():
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--status-file", type=Path)
+    parser.add_argument("--platforms", default="android,ios", help="发布目标平台：android,ios（默认）或 all")
     args = parser.parse_args()
     if args.command == "assemble":
         if args.inputs is None:
             parser.error("assemble 需要 --inputs")
-        assemble(args.inputs, args.assets)
+        assemble(args.inputs, args.assets, args.platforms)
     elif args.command == "maven-status":
         if args.status_file is None:
             parser.error("maven-status 需要 --status-file")

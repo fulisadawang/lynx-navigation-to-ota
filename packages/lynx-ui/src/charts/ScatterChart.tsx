@@ -1,0 +1,110 @@
+import { useCallback, useMemo } from '@lynx-js/react'
+import type { ChartPoint } from '@tanstack/charts/types'
+
+import { ChartSurface } from './ChartSurface.js'
+import {
+  scatterChartDefinition,
+  type ScatterChartOptions,
+  type ScatterSeries,
+} from './chart-definitions.js'
+import {
+  pickCartesianOptions,
+  type CartesianChartCommonProps,
+  type XYDatum,
+} from './chart-presets.js'
+
+export { scatterChartDefinition, type ScatterChartOptions, type ScatterSeries }
+
+export type ScatterChartProps = ScatterChartOptions &
+  CartesianChartCommonProps<XYDatum>
+
+export function ScatterChart(props: ScatterChartProps) {
+  const {
+    data,
+    series,
+    color,
+    colors,
+    radius,
+    sizes,
+    width,
+    height,
+    label = 'Scatter chart',
+    colorScheme,
+    theme,
+    zoomable,
+    zoomAxes,
+    showZoomControls,
+    minZoom,
+    maxZoom,
+    zoomStep,
+    className,
+    style,
+    onFocusChange,
+    onPointSelect,
+    ...rest
+  } = props
+
+  const cartesian = pickCartesianOptions(rest)
+
+  const definition = useMemo(
+    () =>
+      scatterChartDefinition({
+        ...cartesian,
+        data,
+        series,
+        color,
+        colors,
+        radius,
+        sizes,
+      }),
+    [
+      data,
+      series,
+      color,
+      colors,
+      radius,
+      sizes,
+      cartesian.tickCount,
+      cartesian.showGrid,
+      cartesian.showXGrid,
+      cartesian.xAxisLabel,
+      cartesian.yAxisLabel,
+      cartesian.padding,
+      cartesian.xMin,
+      cartesian.xMax,
+      cartesian.yMin,
+      cartesian.yMax,
+      cartesian.xTickFormat,
+      cartesian.yTickFormat,
+      cartesian.tooltip,
+    ],
+  )
+
+  const handleSelect = useCallback(
+    (point: ChartPoint | null) => {
+      onPointSelect?.(point ? (point.datum as XYDatum) : null, point)
+    },
+    [onPointSelect],
+  )
+
+  return (
+    <ChartSurface
+      definition={definition}
+      width={width}
+      height={height}
+      label={label}
+      colorScheme={colorScheme}
+      theme={theme}
+      zoomable={zoomable}
+      zoomAxes={zoomAxes}
+      showZoomControls={showZoomControls}
+      minZoom={minZoom}
+      maxZoom={maxZoom}
+      zoomStep={zoomStep}
+      className={className}
+      style={style}
+      onFocusChange={onFocusChange}
+      onPointSelect={handleSelect}
+    />
+  )
+}

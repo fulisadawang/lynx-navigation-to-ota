@@ -41,7 +41,7 @@ object LynxRouter {
         return LynxSystemUIHandle(activity, view)
     }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private val otaUserLock = Any()
     private var hasPendingOtaUser = false
     private var pendingOtaUser: String? = null

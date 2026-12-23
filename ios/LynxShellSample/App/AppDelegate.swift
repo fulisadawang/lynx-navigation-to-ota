@@ -3,18 +3,13 @@ import LynxShellKitE2ECore
 #else
 import LynxShellKit
 #endif
-#if canImport(LynxMapKit)
-import LynxMapKit
-#endif
-#if DEBUG && canImport(LynxShellDebugKit)
-import LynxShellDebugKit
-#endif
 import UIKit
-import LynxCapacitorKit
 
-/** Sample 启动时通过显式 Module Interface 准备 Lynx Runtime。 */
+/** Sample 启动时通过 AlokaLynx 零胶水统一门面 `LynxHost` 准备并激活 Runtime。 */
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+    static let amapPrivacyAgreedKey = "lynx.amap.privacyAgreed"
+
 #if DEBUG
     private var diagnosticProvider: LynxMonitorDiagnosticProvider?
     private var diagnosticSnapshotTimer: DispatchSourceTimer?
@@ -25,34 +20,29 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        LynxRouter.registerNativeModule(LynxCapacitorModule.self, onViewDestroy: LynxCapacitorModule.destroy(for:))
-        for moduleClass in LynxAngularCapabilities.moduleClasses {
-            LynxRouter.registerNativeModule(moduleClass, onViewDestroy: LynxAngularCapabilities.destroy(for:))
+        let launchURL = launchOptions?[.url] as? URL
+        let mapConsentGranted = ProcessInfo.processInfo.arguments.contains("--lynx-map-consent-granted")
+            || UserDefaults.standard.bool(forKey: Self.amapPrivacyAgreedKey)
+
+        LynxHost.prepare { config in
+            config.launchURL = launchURL
+            config.ota(SceneDelegate.makeOtaConfiguration())
+            config.hostManagedBackGesture = false
+            config.appHome { navigationController, _ in
+                navigationController.popToRootViewController(animated: false)
+                return true
+            }
         }
-        LynxRouter.installMediaHandler { context, method, optionsJSON, callback in
-            LynxCapacitorModule.handleLegacyMedia(for: context, method: method, optionsJSON: optionsJSON, callback: callback)
-        }
-        LynxCapacitorModule.installHostProvider(LynxCapacitorSampleHost())
-        if let launchURL = launchOptions?[.url] as? URL {
-            LynxCapacitorModule.setLaunchUrl(launchURL.absoluteString)
-            LynxAngularCapabilities.handleIncomingURL(launchURL)
-        } else {
-            LynxCapacitorModule.setLaunchUrl(nil)
-        }
-        LynxShell.bootstrap()
+        LynxHost.activate(
+            consent: LynxPrivacyConsent(
+                core: true,
+                ota: true,
+                map: mapConsentGranted,
+                capabilities: true
+            )
+        )
+
 #if DEBUG
-#if canImport(LynxMapKit)
-        // 模拟器验收通过显式启动参数打开高德授权；生产启动不默认同意隐私协议。
-        if ProcessInfo.processInfo.arguments.contains("--lynx-map-consent-granted"),
-           let apiKey = Bundle.main.object(forInfoDictionaryKey: "LynxMapAPIKey") as? String,
-           !apiKey.isEmpty,
-           !apiKey.contains("$(") {
-            LynxMapModuleRuntime.configureAMap(apiKey: apiKey, privacyAgreed: true)
-        }
-#endif
-#if canImport(LynxShellDebugKit)
-        LynxDebugTool.install()
-#endif
         if ProcessInfo.processInfo.arguments.contains("--lynx-monitor-diagnostic") {
             let provider = LynxMonitorDiagnosticProvider()
             diagnosticProvider = provider
@@ -80,16 +70,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
 
-    /** APNs 的真实成功或失败结果转发给已订阅的能力模块；不伪造 token。 */
+    /** APNs 的真实成功或失败结果通过 LynxHost 统一转发给已发现的能力插件。 */
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        let token = deviceToken.map { String(format: "%02x", $0) }.joined()
-        LynxCapacitorModule.emitPushRegistration(token: token)
-        LynxAngularCapabilities.handlePushToken(token)
+        LynxHost.handleDeviceToken(deviceToken)
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-        LynxCapacitorModule.emitPushRegistrationError(error.localizedDescription)
-        LynxAngularCapabilities.handlePushError(error.localizedDescription)
+        LynxHost.handlePushRegistrationError(error)
     }
 
     func application(
@@ -97,8 +84,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         didReceiveRemoteNotification userInfo: [AnyHashable: Any],
         fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
     ) {
-        LynxCapacitorModule.emitPushNotification(userInfo)
-        LynxAngularCapabilities.handlePushNotification(userInfo)
+        LynxHost.handleRemoteNotification(userInfo)
         completionHandler(.noData)
     }
 
@@ -121,7 +107,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             self.lastDiagnosticSnapshot = summary
             NSLog("[LynxMonitor] snapshot %@", summary)
             if ProcessInfo.processInfo.environment["LYNX_TEST_OTA_SIDECAR_REPORT"] == "1" {
-                // 本地 sidecar 验收显式启用；仅保存监控层已脱敏的有界事件，不保存请求头。
                 do {
                     let destination = FileManager.default.temporaryDirectory.appendingPathComponent("ota-sidecar-monitor.json")
                     try JSONEncoder().encode(events).write(to: destination, options: .atomic)

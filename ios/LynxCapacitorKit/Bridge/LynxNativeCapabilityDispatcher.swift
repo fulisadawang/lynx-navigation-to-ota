@@ -62,9 +62,7 @@ final class LynxNativeCapabilityDispatcher {
 
             if LynxNativeInteractiveCapabilities.dispatch(call, presenter: presenter, completion: completion) { return }
             if LynxNativeMediaCapabilities.dispatch(call, presenter: presenter, eventSender: self.currentEventSender(), completion: completion) { return }
-            if LynxNativeBarcodeCapabilities.dispatch(call, presenter: presenter, completion: completion) { return }
-            if LynxNativeAudioCapabilities.dispatch(call, presenter: presenter, completion: completion) { return }
-            if LynxNativeBiometricsCapabilities.dispatch(call, completion: completion) { return }
+            if Self.dispatchOptionalSubspecs(call, presenter: presenter, eventSender: self.currentEventSender(), completion: completion) { return }
             if LynxNativeSystemCapabilities.dispatch(call, presenter: presenter, host: host, eventSender: self.currentEventSender(), completion: completion) { return }
             if LynxNativeProviderCapabilities.dispatch(call, presenter: presenter, eventSender: self.currentEventSender(), completion: completion) { return }
             if LynxNativeDatabaseCapabilities.dispatch(call, completion: completion) { return }
@@ -106,6 +104,59 @@ final class LynxNativeCapabilityDispatcher {
         defer { lock.unlock() }
         return eventSender
     }
+
+    // MARK: - Optional Subspec Dynamic Dispatch
+
+    private static let optionalAdapterClassNames: [String] = [
+        "AlokaLynxCapMediaSubspecAdapter",
+        "AlokaLynxCapLocationSubspecAdapter",
+        "AlokaLynxCapBiometricsSubspecAdapter",
+        "AlokaLynxCapContactsCalendarSubspecAdapter",
+    ]
+
+    static func installedSubspecAdapters() -> [LynxCapabilitySubspecAdapter.Type] {
+        optionalAdapterClassNames.compactMap {
+            NSClassFromString($0) as? LynxCapabilitySubspecAdapter.Type
+        }
+    }
+
+    static func dispatchOptionalSubspecs(
+        _ call: LynxNativeCapabilityCall,
+        presenter: UIViewController?,
+        eventSender: EventSender?,
+        completion: @escaping Completion
+    ) -> Bool {
+        for adapter in installedSubspecAdapters() {
+            if adapter.dispatch(call, presenter: presenter, eventSender: eventSender, completion: completion) {
+                return true
+            }
+        }
+        return false
+    }
+
+    static func releaseOptionalSubspecs(ownerID: String) {
+        for adapter in installedSubspecAdapters() {
+            adapter.release(ownerID: ownerID)
+        }
+    }
+}
+
+/** 可选权限 Subspec 的模块内基类；Core 仅通过 NSClassFromString 发现子类，零静态符号耦合。 */
+class LynxCapabilitySubspecAdapter: NSObject {
+    override required init() {
+        super.init()
+    }
+
+    class func dispatch(
+        _ call: LynxNativeCapabilityCall,
+        presenter: UIViewController?,
+        eventSender: LynxNativeCapabilityDispatcher.EventSender?,
+        completion: @escaping LynxNativeCapabilityDispatcher.Completion
+    ) -> Bool {
+        false
+    }
+
+    class func release(ownerID: String) {}
 }
 
 /** 只校验当前 adapter 会使用的隐私入口；版本差异必须对应实际 EventKit 请求 API。 */

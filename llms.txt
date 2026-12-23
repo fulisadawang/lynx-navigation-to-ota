@@ -1,0 +1,101 @@
+# Aloka Lynx (com.aloka.lynx v1.2.0)
+
+> Aloka Lynx (`com.aloka.lynx` `v1.2.0`) is a production cross-platform Lynx native host SDK (Lynx 4.3.0 + PrimJS 4.3.0 on Android & iOS; Lynx 4.2.0 + PrimJS 4.2.1 on HarmonyOS) featuring two-stage privacy-compliant `LynxHost.prepare`/`activate`, Android BOM + SPI plugin discovery, App Store `ITMS-90683`-safe modular CocoaPods Subspecs & SwiftPM, 6 `@aloka/lynx-*` frontend packages, 38 `AngularLynx*` native modules, 40-domain/146-method `LynxCapacitorModule`, native `<Canvas>`/`<LynxMap>`/`<LynxMapMarker>`/`<markdown>` elements, OTA Store v3, and built-in AI Agent Skills + MCP Server tooling.
+
+Engine baseline: Android `minSdk = 26`, `compileSdk = 36`, JVM `17`; iOS `14.0+`; frontend `@aloka/lynx-*` `^1.2.0` (`peerNativeSdk: ">=1.2.0 <2.0.0"`).
+
+## Quickstart
+
+- [Aloka Lynx v1.2.0 Dual-Mode Quickstart](docs/ALOKA_LYNX_QUICKSTART.md): Path A (`create-aloka-lynx` scaffold + `@aloka/lynx-doctor`) and Path B (5-10 line Android BOM & iOS Subspec/SwiftPM integration with `LynxHost`).
+- [Repository README](README.md): Platform matrix, architecture overview, Playground dev loop, and documentation index.
+- [Full Machine-Readable API Reference](llms-full.txt): Single-file complete API bible covering Android/iOS `LynxHost`, modular Subspecs, all 6 `@aloka/*` packages, native elements, 38 capabilities, 40 Capacitor domains, CLI tools, and PrimJS pitfalls.
+- [Repository Root AGENTS.md](AGENTS.md): Dual-track instructions for external SDK integrator agents and repository source maintainer agents.
+
+## AI Agent Integration
+
+- [AI Agent Integration Guide](docs/AI_AGENT_INTEGRATION.md): 4 turnkey ways to equip Claude Code, Cursor, Antigravity, and Codex with Aloka Lynx (Skills, MCP Server, AI-Ready scaffold, and `llms.txt`/`llms-full.txt` + 5 prompt templates).
+- [Root AGENTS.md](AGENTS.md): Entry rules, verification commands, submodule rule routing, and repository red lines.
+
+## Skills
+
+- [Host Integration Skill](skills/aloka-lynx-host-integration/SKILL.md): New project scaffolding (`create-aloka-lynx`), Android BOM + `LynxHost.prepare/activate`, iOS modular Subspecs / SwiftPM + `NS*UsageDescription` mapping, and `lynx-doctor --strict`.
+- [Page Authoring Skill](skills/aloka-lynx-page-authoring/SKILL.md): ReactLynx 4.3 + PrimJS pitfalls, native `<markdown>` SSE typewriter streaming, `@aloka/lynx-ui` SVG charts & Liquid Glass, and `@aloka/lynx-canvas` 2D/WebGL2/Three.js.
+- [Native Capabilities Skill](skills/aloka-lynx-native-capabilities/SKILL.md): All 38 `AngularLynx*` modules, `@aloka/lynx-bridge` (`LynxShellModule` + 40-domain Capacitor), and `@aloka/lynx-map` (`<LynxMap>` + `<LynxMapMarker>`).
+- [OTA & Doctor Skill](skills/aloka-lynx-ota-and-doctor/SKILL.md): `@aloka/lynx-doctor --json` self-healing loop, in-app Debug `Doctor` tab, OTA Store v3 lifecycle, and App Store / privacy review compliance.
+- [Distributable Plugin Bundle](plugins/aloka-lynx/README.md): Antigravity & Claude Code plugin package bundling all 4 skills, rules, and `mcp_config.json`.
+- [Skills Installer CLI (@aloka/lynx-skills)](packages/lynx-skills/package.json): Zero-dependency installer (`npx @aloka/lynx-skills install --dir . --with-mcp`) with lossless `.mcp.json` merging.
+
+## MCP Server
+
+- [Aloka Lynx MCP Server (@aloka/lynx-mcp)](packages/lynx-mcp/README.md): Zero-dependency local stdio MCP Server (`npx -y @aloka/lynx-mcp`) exposing 7 tools (`aloka_search_docs`, `aloka_list_capabilities`, `aloka_get_component_spec`, `aloka_generate_host_integration`, `aloka_scaffold_project`, `aloka_run_doctor`, `aloka_check_primjs_code`) and 4 resources.
+- [Project Scaffolder CLI (create-aloka-lynx)](packages/create-aloka-lynx/package.json): Generates Android + iOS + ReactLynx + AI-Ready config (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/aloka-lynx.mdc`, `.mcp.json`, `.agents/skills/aloka-lynx/SKILL.md`).
+- [Static Diagnostics CLI (@aloka/lynx-doctor)](packages/lynx-doctor/package.json): Static cross-platform checker (`--dir`, `--strict`, `--json`, `--check-ai`) emitting `targetFile` and `fixSnippet` for automated agent remediation.
+
+## Android SDK
+
+- [Android BOM (com.aloka.lynx:lynx-bom:1.2.0)](android/lynx-bom/build.gradle.kts): Aligns `lynx-shell-android`, `lynx-capacitor-android`, `lynx-map-android`, `lynx-debug-tool-android`, and Lynx/XElement 4.3.0.
+- [Android LynxHost Facade](android/lynx-shell/src/main/java/com/aloka/lynx/LynxHost.kt): Zero-glue `prepare`, `activate`, `install`, `open`, `openOta`, `diagnose`, SPI plugin discovery, and lifecycle/memory callbacks.
+- [Android LynxHostConfig](android/lynx-shell/src/main/java/com/aloka/lynx/LynxHostConfig.kt): Builder DSL for `ota(...)`, `amap(...)`, `appHome`, `sessionExit`, `okHttpClientFactory`, `lazyRuntimeInit`, and `installGlobalCookieHandler`.
+- [Android LynxPrivacyConsent](android/lynx-shell/src/main/java/com/aloka/lynx/LynxPrivacyConsent.kt): Granular consent flags (`core`, `ota`, `map`, `capabilities`, `deviceId`).
+- [Android Shell Module Rules](android/lynx-shell/AGENTS.md): Submodule boundaries for `android/lynx-shell`.
+- [Android Capacitor Module Rules](android/lynx-capacitor/AGENTS.md): Submodule boundaries for `android/lynx-capacitor`.
+- [Android Host README](android/README.md): Build requirements and local Sample setup.
+
+## iOS SDK
+
+- [LynxShellKit Podspec](ios/LynxShellKit.podspec): Modular subspecs (`Core`, `WebGL`, `Map`) with `Core` as default (zero ANGLE, zero AMap, 11 XElement subspecs, OTA Store v3).
+- [LynxCapacitorKit Podspec](ios/LynxCapacitorKit.podspec): 10 permission-isolated subspecs (`Core`, `Media`, `Location`, `Biometrics`, `Bluetooth`, `NFC`, `ContactsCalendar`, `Accounts`, `Tracking`, `All`) preventing App Store `ITMS-90683` rejections.
+- [LynxMapKit Podspec](ios/LynxMapKit/LynxMapKit.podspec): Standalone AMap 3D/Search/Location podspec.
+- [LynxShellDebugKit Podspec](ios/LynxShellDebugKit.podspec): Debug-only panel with built-in `Doctor` tab.
+- [SwiftPM Manifest (Package.swift)](Package.swift): `AlokaLynx` package exporting `AlokaLynxOTA` and dynamic XCFramework binary targets (`AlokaLynxShellKit`, `AlokaLynxCapacitorKit`, `AlokaLynxMapKit`).
+- [iOS LynxHost Facade](ios/LynxShellKit/Host/LynxHost.swift): Swift & `@objc(AlokaLynxHost)` API (`prepare`, `activate`, `install`, `attach`, `open`, `openObjC`, `handleOpenURL`, `handleDeviceToken`, `diagnose`).
+- [iOS Shell Module Rules](ios/LynxShellKit/AGENTS.md): Submodule boundaries for `ios/LynxShellKit`.
+- [iOS Map Module Rules](ios/LynxMapKit/AGENTS.md): Submodule boundaries for `ios/LynxMapKit`.
+- [iOS Capacitor Module Rules](ios/LynxCapacitorKit/AGENTS.md): Submodule boundaries for `ios/LynxCapacitorKit`.
+- [iOS Host README](ios/README.md): CocoaPods, Xcode, and Sample setup.
+
+## Frontend @aloka/* Packages
+
+- [@aloka/lynx-bridge](packages/lynx-bridge/src/index.ts): `LynxShellModule` navigation/transitions/OTA/storage/media/locale/layout, `LynxCapacitorModule` (40 domains / 146 methods), and `assertNativeSdkCompatibility()`.
+- [@aloka/lynx-web-standards](packages/lynx-web-standards/src/index.ts): PrimJS Web Standards polyfills (`crypto`, `LynxWebSocket`, `LynxTextEncoder`/`LynxTextDecoder`, `LynxReadableStream`, `streamFetch`, `LynxEventSource`, `LynxBlob`, `structuredClone`).
+- [@aloka/lynx-capabilities](packages/lynx-capabilities/src/index.ts): Typed clients for all 38 `AngularLynx*` native modules and `probeRegisteredModules()` / `getLynxCapacitorCapabilitySummary()`.
+- [@aloka/lynx-canvas](packages/lynx-canvas/src/index.ts): `<Canvas>`, Canvas 2D, WebGL2, `OffscreenCanvas`, `LynxVideoElement`, and `createThreeExternalBundleConfig()`.
+- [@aloka/lynx-map](packages/lynx-map/src/index.ts): `<LynxMap>`, `<LynxMapMarker>`, camera/marker UIMethods, AMap search, and location helpers.
+- [@aloka/lynx-ui](packages/lynx-ui/src/index.ts): 6 pure-SVG charts (`AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart` + `primjs-compat`) and Liquid Glass (`GlassCard`/`GlassSurface`, `GlassContainer`, `GlassPillBar`).
+
+## Native Elements (<Canvas>, <LynxMapMarker>, <markdown>)
+
+- [Canvas Element & Runtime](packages/lynx-canvas/src/Canvas.tsx): `<Canvas>` backed by synchronous MTS `AngularLynxWebGL`.
+- [Canvas 2D Contract](docs/lynx-canvas-2d-contract.md): Native 2D drawing surface and layout synchronization contract.
+- [LynxMap Component](packages/lynx-map/src/LynxMap.tsx): Declarative map props, events, and imperative `LynxMapRef` UIMethods.
+- [LynxMapMarker Component](packages/lynx-map/src/LynxMapMarker.tsx): Custom JSX marker bubble (`flatten={false}`, `anchor`, `refreshMarker()` UIMethod).
+- [LynxMap Native Element v2 Spec](docs/lynx-map-ios-native-element-v2.md): Native map element architecture and performance notes.
+- [XElement Integration (incl. native <markdown>)](XELEMENT_INTEGRATION.md): Full 11 XElement subspecs including ServalMarkdown typewriter streaming (`animation-velocity` in chars/s, `pauseAnimation`/`resumeAnimation`).
+
+## 38 Capabilities & 40-Domain Capacitor
+
+- [38 AngularLynx* Native Clients](packages/lynx-capabilities/src/index.ts): Complete typed client catalog across 7 capability categories.
+- [40-Domain / 146-Method Capacitor Client](packages/lynx-bridge/src/capacitor.ts): Canonical `LYNX_CAPACITOR_CATALOG`, `callCapacitor()`, and `capacitor.<Domain>.<method>()`.
+- [Capacitor Host Integration Guide](CAPACITOR_DEMO_INTEGRATION.md): Host registration, permissions, and lifecycle wiring across Android, iOS, and HarmonyOS.
+- [Native Capabilities Parity Matrix](docs/lynx-native-capabilities-parity.md): Detailed cross-platform parity reference.
+
+## OTA Store v3
+
+- [OTA Server API Contract](OTA_SERVER_API_CONTRACT.md): Full/gray user targeting, runtime compatibility gating, and manifest schema.
+- [OTA Store v3 Test Cases](docs/lynx-ota-store-v3-test-cases.md): SHA-256 CAS, atomic state, rollback, lease, and Mark-and-Sweep GC verification cases.
+- [Router Contract v1](ROUTER_CONTRACT_V1.md): Native Page Stack semantics across Android Activity, iOS `UINavigationController`, and HarmonyOS `NavPathStack`.
+- [Bridge Contract](BRIDGE_CONTRACT.md): `LynxShellModule` method signatures and response codes.
+- [Transitions Protocol](TRANSITIONS_README.md): Skyline `routeType`, shared elements, open-container, BottomSheet, heroSheet, and interactive pop gestures.
+
+## Optional
+
+- [Architecture Overview](ARCHITECTURE.md): Three-platform layering and platform ownership boundaries.
+- [Project Map](PROJECT_MAP.md): Source directory and data flow map.
+- [Module Integration Deep Dive](MODULE_INTEGRATION.md): Advanced shell wiring for custom native hosts.
+- [Native GitHub & Custom Maven Release Guide](docs/native-github-release.md): Publishing pipeline, `AlokaCustomMaven`, `native-specs`, and `build_ios_xcframeworks.py`.
+- [Lynx Debug Tool Guide](docs/LYNX_DEBUG_TOOL.md): In-app Debug panel (`Doctor` tab) and Release isolation checks.
+- [Lynx Threading Contract](docs/lynx-threading-contract.md): Main-Thread Script (MTS) vs Background-Thread Script (BTS) rules.
+- [Validation Entry Points](VALIDATION.md): Static gates, unit tests, and verification checklists.
+- [Security Boundaries](SECURITY.md): DeepLink allowlisting, privacy consent, and secret hygiene.
+- [Compatibility Matrix](COMPATIBILITY.md): Engine, OS, and SDK compatibility policy.
+- [HarmonyOS Integration](HARMONY_INTEGRATION.md): HarmonyOS HAR packaging and DevEco setup.

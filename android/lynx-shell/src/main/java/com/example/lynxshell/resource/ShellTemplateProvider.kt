@@ -187,7 +187,7 @@ class ShellTemplateProvider(
     private fun downloadRemote(uri: String, trackForClose: Boolean): ByteArray {
         val request = Request.Builder().url(uri).get().build()
 
-        val call = httpClient.newCall(request)
+        val call = resolveHttpClient().newCall(request)
         if (trackForClose) activeCalls += call
         try {
             if (trackForClose && closed.get()) {
@@ -289,11 +289,20 @@ class ShellTemplateProvider(
         }
         private val refreshingRemoteUrls = ConcurrentHashMap.newKeySet<String>()
 
-        private val httpClient: OkHttpClient = OkHttpClient.Builder()
+        private val defaultHttpClient: OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .followRedirects(true)
             .build()
+
+        private fun resolveHttpClient(): OkHttpClient {
+            val factory = com.aloka.lynx.LynxHost.okHttpClientFactory() ?: return defaultHttpClient
+            return factory.create().newBuilder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .build()
+        }
 
         /**
          * prepareRoute 与真实页面加载复用完全相同的协议、域名、重定向和体积校验。
