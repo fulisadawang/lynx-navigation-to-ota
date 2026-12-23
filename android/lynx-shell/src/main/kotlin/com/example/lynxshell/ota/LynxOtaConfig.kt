@@ -33,6 +33,8 @@ data class LynxOtaConfig(
     val channel: String? = null,
     val region: String? = null,
     val nativeProtocolVersion: String? = null,
+    /** Canvas 2D/WebGL2/OffscreenCanvas capability version. */
+    val canvasCapabilityVersion: String? = CANVAS_CAPABILITY_VERSION,
     val lynxSdkVersion: String? = null,
     val clientToken: String? = null,
     val storageDirectory: File? = null,
@@ -50,6 +52,7 @@ data class LynxOtaConfig(
     companion object {
         /** 页面后台刷新默认 30 分钟；传 0 可用于测试时每次页面打开都检查。 */
         const val DEFAULT_PAGE_REFRESH_INTERVAL_MILLIS: Long = 30L * 60L * 1000L
+        const val CANVAS_CAPABILITY_VERSION: String = "4.3.0"
     }
 
     init {
@@ -120,6 +123,7 @@ data class LynxOtaConfig(
             storeVersion,
             allowLocalHTTPForTest,
             versionCode = resolvedCode,
+            canvasCapabilityVersion = canvasCapabilityVersion,
         )
     }
 }

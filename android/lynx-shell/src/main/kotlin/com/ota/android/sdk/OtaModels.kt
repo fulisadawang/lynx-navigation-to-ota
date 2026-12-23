@@ -661,6 +661,8 @@ class OtaModels private constructor() {
     @JvmField val selection: OtaSelectionMetadata? = null,
     @JvmField val versionCodeRange: OtaVersionCodeRange? = null,
     @JvmField val asyncBundleManifest: OtaSidecarModels.AsyncManifestRef? = null,
+    /** Optional Canvas capability range. Missing keeps legacy OTA behavior. */
+    @JvmField val canvasCapabilityVersionRange: ReleaseVersionRange? = null,
   ) {
     @JvmField val lynxAppId: String = lynxAppId ?: DEFAULT_LYNX_APP_ID
     @JvmField val platforms: List<Platform> = immutableList(if (platforms.isNullOrEmpty()) singletonList(platform) else platforms)
@@ -709,6 +711,9 @@ class OtaModels private constructor() {
           map["selection"]?.let { OtaSelectionMetadata.fromJsonMap(OtaJson.asObject(it, "selection")) },
           map["versionCodeRange"]?.let { OtaVersionCodeRange.fromJsonMap(OtaJson.asObject(it, "versionCodeRange")) },
           map["asyncBundleManifest"]?.let { OtaSidecarModels.AsyncManifestRef.fromJsonMap(OtaJson.asObject(it, "asyncBundleManifest")) },
+          map["canvasCapabilityVersionRange"]?.let {
+            ReleaseVersionRange.fromJsonMap(OtaJson.asObject(it, "canvasCapabilityVersionRange"))
+          },
         )
       }
     }
@@ -843,6 +848,8 @@ class OtaModels private constructor() {
     /** 仅 TEST + loopback 调试地址允许 HTTP；生产配置仍强制 HTTPS。 */
     @JvmField val allowLocalHTTPForTest: Boolean
     @JvmField val versionCode: String?
+    /** Canvas 2D/WebGL2/OffscreenCanvas capability version reported by the host. */
+    @JvmField val canvasCapabilityVersion: String?
 
     @JvmOverloads constructor(
       apiBaseUri: URI,
@@ -862,6 +869,7 @@ class OtaModels private constructor() {
       lynxSdkVersion: String?,
       storageDirectory: File,
       versionCode: String? = null,
+      canvasCapabilityVersion: String? = null,
     ) : this(
       apiBaseUri,
       hostApp,
@@ -884,6 +892,7 @@ class OtaModels private constructor() {
       StoreVersion.V2,
       false,
       versionCode,
+      canvasCapabilityVersion,
     )
 
     @JvmOverloads constructor(
@@ -908,6 +917,7 @@ class OtaModels private constructor() {
       storeVersion: StoreVersion = StoreVersion.V2,
       allowLocalHTTPForTest: Boolean = false,
       versionCode: String? = null,
+      canvasCapabilityVersion: String? = null,
     ) {
       this.apiBaseUri = apiBaseUri
       this.hostApp = hostApp
@@ -930,6 +940,7 @@ class OtaModels private constructor() {
       this.storeVersion = storeVersion
       this.allowLocalHTTPForTest = allowLocalHTTPForTest
       this.versionCode = versionCode
+      this.canvasCapabilityVersion = canvasCapabilityVersion
       require(
         apiBaseUri.host?.isNotBlank() == true &&
           (apiBaseUri.scheme.equals("https", ignoreCase = true) ||

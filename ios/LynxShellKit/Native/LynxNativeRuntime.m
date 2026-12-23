@@ -1,5 +1,8 @@
 #import "LynxNativeRuntime.h"
 
+#import "../Canvas/LynxCanvas.h"
+#import "../Canvas/LynxVideo.h"
+
 #import <Lynx/LynxConfig.h>
 #import <Lynx/LynxEnv.h>
 #import <Lynx/LynxTemplateData.h>
@@ -81,6 +84,33 @@ static NSMutableDictionary<NSString *, id> *LynxViewDestroyHandlers(void) {
   if (handler) { LynxViewDestroyHandlers()[NSStringFromClass(moduleClass)] = [handler copy]; }
 }
 
+static dispatch_block_t sPendingDestroyTrimBlock = nil;
+static NSTimeInterval sLastDestroyTrimUptime = -1000.0;
+static const NSTimeInterval kDestroyTrimDelaySeconds = 1.0;
+static const NSTimeInterval kDestroyTrimCooldownSeconds = 10.0;
+
+// Schedules a debounced (1s) moderate memory trim with a >=10s cooldown after view teardown.
+static void LynxScheduleDestroyTrimMemory(void) {
+  if (sPendingDestroyTrimBlock != nil) {
+    dispatch_block_cancel(sPendingDestroyTrimBlock);
+    sPendingDestroyTrimBlock = nil;
+  }
+  dispatch_block_t block = dispatch_block_create(0, ^{
+    sPendingDestroyTrimBlock = nil;
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    if (now - sLastDestroyTrimUptime < kDestroyTrimCooldownSeconds) {
+      return;
+    }
+    sLastDestroyTrimUptime = now;
+    [[LynxEnv sharedInstance] trimMemory:LynxMemoryPressureLevelModerate];
+  });
+  sPendingDestroyTrimBlock = block;
+  dispatch_after(
+      dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kDestroyTrimDelaySeconds * NSEC_PER_SEC)),
+      dispatch_get_main_queue(),
+      block);
+}
+
 + (void)destroyView:(LynxView *)view {
   NSAssert(NSThread.isMainThread, @"LynxView 必须在主线程销毁");
   static char destroyedKey;
@@ -88,11 +118,18 @@ static NSMutableDictionary<NSString *, id> *LynxViewDestroyHandlers(void) {
   objc_setAssociatedObject(view, &destroyedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
   LynxContext *context = [view getLynxContext];
   context.hasLynxViewDestroyed = YES;
+  // Lynx 4.3 does not guarantee that ordinary NativeModule.destroy is forwarded.
+  // Clear canvas contexts and WebSockets before the view's engine is torn down so pending
+  // frames or sockets cannot retain a dead LynxView or UIKit target.
+  [LynxWebGLModule destroyForContext:context];
+  [LynxWebSocketModule destroyForContext:context];
+  [LynxHttpStreamModule destroyForContext:context];
   for (id value in LynxViewDestroyHandlers().allValues.copy) {
     void (^handler)(LynxContext *) = value;
     handler(context);
   }
   [view clearForDestroy];
+  LynxScheduleDestroyTrimMemory();
 }
 
 static NSString *LynxHostString(NSDictionary *info, NSString *key) {
@@ -116,13 +153,22 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
     [[SDImageCodersManager sharedManager] addCoder:webPCoder];
 
     // XElement/Behavior 使用 LYNX_LAZY_REGISTER_* 宏完成全量懒注册。
-    // Podfile 已显式包含 Behavior、Video 及现有组件 subspec，宿主无需重复注册 UI 类。
+    // 先安装壳内防泄漏 WebView Loader，再注册全局配置与增强 XElement UI。
+    [LynxShellWebViewLoaderProvider registerLoader];
 
     // 与 Lynx 4.1 Explorer 一致：先拿到 LynxEnv，再准备全局 Config。
     LynxEnv *env = [LynxEnv sharedInstance];
     LynxConfig *globalConfig =
         [[LynxConfig alloc] initWithProvider:[[ShellTemplateProvider alloc] init]];
     [globalConfig registerModule:LynxShellModule.class];
+    [globalConfig registerModule:LynxWebGLModule.class];
+    [globalConfig registerModule:LynxCryptoModule.class];
+    [globalConfig registerModule:LynxWebSocketModule.class];
+    [globalConfig registerModule:LynxHttpStreamModule.class];
+    [globalConfig registerModule:LynxAngularShellModule.class];
+    [globalConfig registerUI:LynxCanvas.class withName:@"canvas"];
+    [globalConfig registerUI:LynxVideo.class withName:@"video"];
+    [LynxShellWebViewLoaderProvider registerEnhancedUIIntoConfig:globalConfig];
     for (Class moduleClass in LynxHostNativeModules()) {
       [globalConfig registerModule:moduleClass];
     }
@@ -170,6 +216,14 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
                       globalProps:(NSDictionary<NSString *, id> *)globalProps {
   LynxConfig *config = [[LynxConfig alloc] initWithProvider:provider];
   [config registerModule:LynxShellModule.class];
+  [config registerModule:LynxWebGLModule.class];
+  [config registerModule:LynxCryptoModule.class];
+  [config registerModule:LynxWebSocketModule.class];
+  [config registerModule:LynxHttpStreamModule.class];
+  [config registerModule:LynxAngularShellModule.class];
+  [config registerUI:LynxCanvas.class withName:@"canvas"];
+  [config registerUI:LynxVideo.class withName:@"video"];
+  [LynxShellWebViewLoaderProvider registerEnhancedUIIntoConfig:config];
   for (Class moduleClass in LynxHostNativeModules()) {
     [config registerModule:moduleClass];
   }
@@ -181,11 +235,23 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
 
   LynxView *lynxView = [[LynxView alloc] initWithBuilderBlock:^(LynxViewBuilder *builder) {
     builder.config = config;
+    // Canvas WebGL 与 Three.js 构造阶段需要同步调用主线程 Module。
+    builder.enableMTSModule = YES;
     if (resourceFetcher) {
       builder.templateResourceFetcher = resourceFetcher;
       builder.genericResourceFetcher = resourceFetcher;
       builder.mediaResourceFetcher = resourceFetcher;
+      builder.fetcher = resourceFetcher;
       builder.enableGenericResourceFetcher = LynxBooleanOptionTrue;
+      [builder addLynxResourceProvider:LYNX_PROVIDER_TYPE_DYNAMIC_COMPONENT
+                               provider:resourceFetcher];
+      // LazyBundleLoader can be created from the process-level ProviderRegistry,
+      // so register both template and dynamic component paths through Lynx's
+      // public API instead of relying on the per-view builder snapshot.
+      [[LynxEnv sharedInstance] addResoureProvider:LYNX_PROVIDER_TYPE_DYNAMIC_COMPONENT
+                                           provider:resourceFetcher];
+      [[LynxEnv sharedInstance] addResoureProvider:LYNX_PROVIDER_TYPE_TEMPLATE
+                                           provider:resourceFetcher];
     }
     builder.screenSize = screenSize;
     builder.fontScale = 1.0;
@@ -267,6 +333,29 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
 }
 
 - (void)cancel { self.cancelled = YES; }
+
+- (void)loadDynamicComponent:(NSString *)url withLoadedBlock:(onComponentLoaded)block {
+  if (self.cancelled) return;
+  [self.provider loadTemplateWithUrl:url onComplete:^(NSData *data, NSError *error) {
+    block(data, error);
+  }];
+}
+
+- (void)request:(LynxResourceRequest *)request
+    onComplete:(LynxResourceLoadBlock)callback {
+  if (self.cancelled) return;
+  [self.provider loadTemplateWithUrl:request.url onComplete:^(NSData *data, NSError *error) {
+    if (data) {
+      callback([[LynxResourceResponse alloc] initWithData:data]);
+    } else {
+      callback([[LynxResourceResponse alloc]
+          initWithError:error ?: [self unavailableError]
+                  code:LynxResourceResponseCodeFailed]);
+    }
+  }];
+}
+
+- (void)cancel:(LynxResourceRequest *)request { [self cancel]; }
 
 - (NSError *)unavailableError {
   return [NSError errorWithDomain:@"LynxLocalResource" code:404

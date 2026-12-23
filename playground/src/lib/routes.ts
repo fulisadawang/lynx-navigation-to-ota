@@ -37,6 +37,7 @@ const ENTRY_NAMES = [
   'map-poi-demo',
   'map-performance',
   'map-location',
+  'map-custom-marker',
   'nav-chain',
   'transition-gallery',
   'transition-detail',
@@ -47,9 +48,27 @@ const ENTRY_NAMES = [
   'media-choose',
   'media-upload',
   'media-download',
+  'canvas-element',
+  'canvas-2d',
+  'canvas-e2e',
+  'canvas-solar-system',
+  'web-native-capabilities',
+  'svg-charts',
+  'ai-markdown-stream',
 ] as const
 
-const DIRECT_ENTRIES = new Set<string>(['i18n-demo', 'video-demo'])
+const DIRECT_ENTRIES = new Set<string>([
+  'i18n-demo',
+  'video-demo',
+  'canvas-element',
+  'canvas-2d',
+  'canvas-e2e',
+  'canvas-solar-system',
+  'web-native-capabilities',
+  'svg-charts',
+  'map-custom-marker',
+  'ai-markdown-stream',
+])
 
 export function bundleNameForEntry(entry: string): `${string}.lynx.bundle` {
   return `${entry}.lynx.bundle`

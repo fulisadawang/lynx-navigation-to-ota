@@ -3,6 +3,9 @@ package com.example.lynxshell
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.example.lynxshell.model.LynxPageRequest
 import com.example.lynxshell.routing.AppHomeHandler
 import com.example.lynxshell.routing.LynxNavigationOptions
@@ -15,6 +18,9 @@ import com.example.lynxshell.ota.ActivityBundleRuntime
 import com.example.lynxshell.container.LynxTemplateGroupCache
 import com.example.lynxshell.transition.LynxSnapshotStore
 import com.example.lynxshell.transition.PreparedRouteStore
+import com.example.lynxshell.web.HttpStreamModule
+import com.example.lynxshell.web.WebSocketModule
+import com.lynx.tasm.LynxEnv
 
 /**
  * Android Lynx 壳对业务 App 暴露的唯一高层入口。
@@ -54,6 +60,24 @@ object LynxShell {
 
     internal fun nativeMediaHost(): com.example.lynxshell.runtime.LynxNativeMediaHost? = nativeMediaHost
 
+    private const val DESTROY_TRIM_DELAY_MS = 1_000L
+    private const val DESTROY_TRIM_COOLDOWN_MS = 10_000L
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private var lastDestroyTrimUptimeMs = Long.MIN_VALUE / 4
+    private val pendingDestroyTrim = Runnable {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastDestroyTrimUptimeMs < DESTROY_TRIM_COOLDOWN_MS) return@Runnable
+        lastDestroyTrimUptimeMs = now
+        runCatching { LynxEnv.inst().trimMemory(1) }
+    }
+
+    private fun scheduleDestroyTrimMemory() {
+        runCatching {
+            mainHandler.removeCallbacks(pendingDestroyTrim)
+            mainHandler.postDelayed(pendingDestroyTrim, DESTROY_TRIM_DELAY_MS)
+        }
+    }
+
     /** 先释放 exact Context 的原生任务，再进入 SDK Module/View 销毁链。 */
     internal fun destroyView(view: com.lynx.tasm.LynxView) {
         if (!destroyedViews.add(view)) return
@@ -63,9 +87,20 @@ object LynxShell {
             try {
                 lifecycle?.onViewDestroy(view.lynxContext)
             } finally {
-                if (hosts.media !== lifecycle) hosts.media?.onViewDestroy(view.lynxContext)
+                try {
+                    if (hosts.media !== lifecycle) hosts.media?.onViewDestroy(view.lynxContext)
+                } finally {
+                    try {
+                        WebSocketModule.destroyForContext(view.lynxContext)
+                    } finally {
+                        HttpStreamModule.destroyForContext(view.lynxContext)
+                    }
+                }
             }
-        } finally { LynxTemplateGroupCache.destroy(view) }
+        } finally {
+            LynxTemplateGroupCache.destroy(view)
+            scheduleDestroyTrimMemory()
+        }
     }
 
     /**
@@ -137,6 +172,11 @@ object LynxShell {
             LynxTemplateGroupCache.clear()
             PreparedRouteStore.clear()
             LynxSnapshotStore.clear()
+            runCatching {
+                LynxEnv.inst().trimMemory(
+                    if (level >= Application.TRIM_MEMORY_COMPLETE || level == Application.TRIM_MEMORY_RUNNING_CRITICAL) 2 else 1,
+                )
+            }
         }
     }
 

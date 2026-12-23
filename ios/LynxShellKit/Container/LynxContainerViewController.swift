@@ -792,6 +792,7 @@ final class LynxContainerViewController: UIViewController, ShellSystemUIOwner {
         preparedBundleData = nil
         templateProvider = provider
         let localFetcher = preparedResources?.makeFetcher(provider: provider)
+            ?? provider.makeResourceFetcher()
         resourceFetcher = localFetcher
 
         let size = resolvedSize()

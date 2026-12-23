@@ -31,6 +31,7 @@ object LynxMapRuntime {
     @JvmStatic
     fun install(builder: LynxViewBuilder) {
         builder.addBehavior(LynxMapBehavior())
+        builder.addBehavior(LynxMapMarkerBehavior())
         builder.registerModule("LynxMapLocationModule", LynxMapLocationModule::class.java)
         builder.registerModule("LynxMapSearchModule", LynxMapSearchModule::class.java)
     }

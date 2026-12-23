@@ -49,6 +49,7 @@ data class OtaStoredSelection(
   val policyRevision: String,
   val versionCodeRange: OtaVersionCodeRange?,
   val lynxSdkRange: OtaModels.ReleaseVersionRange?,
+  val canvasCapabilityVersionRange: OtaModels.ReleaseVersionRange?,
   val minAppVersion: String?,
   val maxAppVersion: String?,
   val nativeProtocolVersionRange: OtaModels.ReleaseVersionRange?,
@@ -60,7 +61,8 @@ data class OtaStoredSelection(
       OtaSelectionValidation.matchesCode(context.versionCode, versionCodeRange) &&
       OtaSelectionValidation.matchesVersion(context.lynxSdkVersion, lynxSdkRange, strict = true) &&
       OtaSelectionValidation.matchesVersion(context.appVersion, OtaModels.ReleaseVersionRange(minAppVersion, maxAppVersion)) &&
-      OtaSelectionValidation.matchesVersion(context.nativeProtocolVersion, nativeProtocolVersionRange)
+      OtaSelectionValidation.matchesVersion(context.nativeProtocolVersion, nativeProtocolVersionRange) &&
+      OtaSelectionValidation.matchesVersion(context.canvasCapabilityVersion, canvasCapabilityVersionRange)
   }.getOrDefault(false)
 
   fun toJsonMap(): Map<String, Any?> = mapOf(
@@ -69,6 +71,7 @@ data class OtaStoredSelection(
     "versionCodeRange" to versionCodeRange?.toJsonMap(), "lynxSdkRange" to OtaSelectionJson.rangeMap(lynxSdkRange),
     "minAppVersion" to minAppVersion, "maxAppVersion" to maxAppVersion,
     "nativeProtocolVersionRange" to OtaSelectionJson.rangeMap(nativeProtocolVersionRange),
+    "canvasCapabilityVersionRange" to OtaSelectionJson.rangeMap(canvasCapabilityVersionRange),
   )
 
   companion object {
@@ -88,7 +91,7 @@ data class OtaStoredSelection(
       OtaSelectionValidation.validateSDKRange(latest.lynxSdkRange)
       return OtaStoredSelection(metadata.kind, if (metadata.kind == OtaSelectionKind.GRAY) context.audienceKey else null,
         metadata.ruleId, sequence, metadata.policyRevision, latest.versionCodeRange, latest.lynxSdkRange,
-        latest.minAppVersion, latest.maxAppVersion, latest.nativeProtocolVersionRange)
+        latest.canvasCapabilityVersionRange, latest.minAppVersion, latest.maxAppVersion, latest.nativeProtocolVersionRange)
     }
 
     fun fromJsonMap(map: Map<String, Any?>): OtaStoredSelection = OtaStoredSelection(
@@ -96,7 +99,8 @@ data class OtaStoredSelection(
       OtaSelectionJson.optionalString(map, "audienceKey"), OtaSelectionJson.optionalString(map, "ruleId"),
       OtaSelectionJson.string(map, "releaseSequence"), OtaSelectionJson.string(map, "policyRevision"),
       map["versionCodeRange"]?.let { OtaVersionCodeRange.fromJsonMap(OtaJson.asObject(it, "versionCodeRange")) },
-      OtaSelectionJson.range(map["lynxSdkRange"]), OtaSelectionJson.optionalString(map, "minAppVersion"),
+      OtaSelectionJson.range(map["lynxSdkRange"]), OtaSelectionJson.range(map["canvasCapabilityVersionRange"]),
+      OtaSelectionJson.optionalString(map, "minAppVersion"),
       OtaSelectionJson.optionalString(map, "maxAppVersion"), OtaSelectionJson.range(map["nativeProtocolVersionRange"]),
     )
   }
@@ -149,6 +153,7 @@ data class OtaUserContext internal constructor(
   val userId: String?, val identityEpoch: Long, val audienceKey: String, val clientContextKey: String,
   val env: OtaModels.Environment, val hostApp: OtaModels.HostApp, val platform: OtaModels.Platform,
   val versionCode: String?, val lynxSdkVersion: String?, val appVersion: String?, val nativeProtocolVersion: String?,
+  val canvasCapabilityVersion: String?,
   internal val ownerId: UUID,
 ) {
   val selectionEnabled: Boolean get() = versionCode != null
@@ -285,9 +290,9 @@ internal class OtaUserContextBox(private val configuration: OtaModels.Configurat
     val salt = installationSalt()
     return lock.withLock {
       val audience = OtaSelectionValidation.digest(listOf(salt, configuration.environment.wireValue, configuration.hostApp.wireValue, userId?.let { "user:$it" } ?: "anonymous"))
-      val key = OtaSelectionValidation.digest(listOf(audience, configuration.platform.wireValue, code ?: "legacy", sdk.orEmpty(), configuration.appVersion.orEmpty(), configuration.nativeProtocolVersion.orEmpty()))
+      val key = OtaSelectionValidation.digest(listOf(audience, configuration.platform.wireValue, code ?: "legacy", sdk.orEmpty(), configuration.appVersion.orEmpty(), configuration.nativeProtocolVersion.orEmpty(), configuration.canvasCapabilityVersion.orEmpty()))
       OtaUserContext(userId, epoch, audience, key, configuration.environment, configuration.hostApp, configuration.platform,
-        code, sdk, configuration.appVersion, configuration.nativeProtocolVersion, owner)
+        code, sdk, configuration.appVersion, configuration.nativeProtocolVersion, configuration.canvasCapabilityVersion, owner)
     }
   }
   fun operation(): OtaUserContext = (OtaOperationContext.identity ?: capture()).also(::validate)

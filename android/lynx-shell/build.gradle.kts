@@ -142,10 +142,13 @@ dependencies {
     implementation("org.lynxsdk.lynx:xelement-blur-view:4.3.0")
     implementation("org.lynxsdk.lynx:xelement-webview:4.3.0")
     implementation("org.lynxsdk.lynx:xelement-video:4.3.0")
+    // Media3 UI/Common matching xelement-video:4.3.0 for VideoUI frame capture.
+    implementation("androidx.media3:media3-ui:1.0.2")
+    implementation("androidx.media3:media3-common:1.0.2")
 
-    implementation("org.lynxsdk.lynx:lynxtextra:0.1.1")
+    implementation("org.lynxsdk.lynx:lynxtextra:0.2.1")
     implementation("org.lynxsdk.lynx:servalsvg:0.0.2")
-    implementation("org.lynxsdk.lynx:serval_markdown:0.1.1")
+    implementation("org.lynxsdk.lynx:serval_markdown:0.2.9")
     implementation("io.github.scwang90:refresh-layout-kernel:3.0.0-alpha")
 
     implementation("com.facebook.fresco:fresco:2.3.0")

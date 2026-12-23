@@ -101,11 +101,30 @@ typedef NS_OPTIONS(NSUInteger, LynxMapProviderCapabilities) {
 @property(nonatomic, readonly, copy, nullable) NSDictionary<NSString *, id> *icon;
 /// 可序列化的原生 Marker View 样式：text、尺寸、颜色和圆角。
 @property(nonatomic, readonly, copy, nullable) NSDictionary<NSString *, id> *viewConfiguration;
+/// 声明式 `<lynx-map-marker>` 离屏渲染得到的透明位图快照；仅限原生渲染，绝不序列化回 JS。
+@property(nonatomic, readonly, strong, nullable) UIImage *customSnapshotImage;
+/// 声明式 `<lynx-map-marker>` 的锚点，范围 [0, 1]，默认 {0.5, 1.0}。
+@property(nonatomic, readonly) CGPoint customAnchor;
+@property(nonatomic, readonly) BOOL hasCustomAnchor;
+@property(nonatomic, readonly) BOOL clickEnabled;
 @property(nonatomic, readonly) BOOL visible;
 @property(nonatomic, readonly) BOOL selected;
 @property(nonatomic, readonly) BOOL draggable;
 @property(nonatomic, readonly) double opacity;
+@property(nonatomic, readonly) CGFloat alpha;
 @property(nonatomic, readonly) NSInteger zIndex;
+
+- (instancetype)initWithIdentifier:(NSString *)identifier
+                        coordinate:(LynxMapCoordinate *)coordinate
+               customSnapshotImage:(nullable UIImage *)customSnapshotImage
+                      customAnchor:(CGPoint)customAnchor
+                   hasCustomAnchor:(BOOL)hasCustomAnchor
+                           visible:(BOOL)visible
+                          selected:(BOOL)selected
+                         draggable:(BOOL)draggable
+                      clickEnabled:(BOOL)clickEnabled
+                             alpha:(CGFloat)alpha
+                            zIndex:(NSInteger)zIndex;
 
 + (nullable instancetype)markerWithObject:(id)object
                                      index:(NSUInteger)index

@@ -6,6 +6,9 @@
 #import <Lynx/LynxTemplateResourceFetcher.h>
 #import <Lynx/LynxGenericResourceFetcher.h>
 #import <Lynx/LynxMediaResourceFetcher.h>
+#import <Lynx/LynxDynamicComponentFetcher.h>
+#import <Lynx/LynxResourceProvider.h>
+#import <Lynx/LynxProviderRegistry.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,7 +16,7 @@ typedef void (^LynxLocalResolveBlock)(NSString *, LynxGenericResourceCompletionB
 typedef NSURL *_Nullable (^LynxLocalURLBlock)(NSString *);
 
 /** 每个 View 独立捕获代码快照，Lynx 的资源 request 本身不提供页面身份。 */
-@interface LynxLocalResourceFetcher : NSObject <LynxTemplateResourceFetcher, LynxGenericResourceFetcher, LynxMediaResourceFetcher>
+@interface LynxLocalResourceFetcher : NSObject <LynxTemplateResourceFetcher, LynxGenericResourceFetcher, LynxMediaResourceFetcher, LynxDynamicComponentFetcher, LynxResourceProvider>
 - (instancetype)initWithProvider:(id<LynxTemplateProvider>)provider
                          resolver:(LynxLocalResolveBlock)resolver
                          localURL:(LynxLocalURLBlock)localURL

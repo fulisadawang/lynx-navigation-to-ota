@@ -32,5 +32,7 @@ export default defineConfig({
     }),
     // 4.1 Runtime 才能消费本次 Bundle；engineVersion 会同时写入 targetSdkVersion。
     pluginReactLynx({ engineVersion: '4.1.0' }),
+
+
   ],
 })

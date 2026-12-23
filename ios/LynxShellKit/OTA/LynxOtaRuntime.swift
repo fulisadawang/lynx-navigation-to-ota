@@ -23,6 +23,8 @@ public struct LynxOtaConfiguration {
     public let channel: String?
     public let region: String?
     public let nativeProtocolVersion: String?
+    /// Canvas 2D/WebGL2/OffscreenCanvas capability version advertised to OTA.
+    public let canvasCapabilityVersion: String?
     public let lynxSDKVersion: String?
     public let clientToken: String
     public let storageDirectory: URL?
@@ -46,6 +48,7 @@ public struct LynxOtaConfiguration {
         channel: String? = nil,
         region: String? = nil,
         nativeProtocolVersion: String? = nil,
+        canvasCapabilityVersion: String? = "4.3.0",
         lynxSDKVersion: String? = nil,
         clientToken: String,
         storageDirectory: URL? = nil,
@@ -69,6 +72,7 @@ public struct LynxOtaConfiguration {
         self.channel = channel
         self.region = region
         self.nativeProtocolVersion = nativeProtocolVersion
+        self.canvasCapabilityVersion = canvasCapabilityVersion
         self.lynxSDKVersion = lynxSDKVersion
         self.clientToken = clientToken
         self.storageDirectory = storageDirectory
@@ -145,6 +149,7 @@ public struct LynxOtaConfiguration {
             channel: channel,
             region: region,
             nativeProtocolVersion: nativeProtocolVersion,
+            canvasCapabilityVersion: canvasCapabilityVersion,
             lynxSdkVersion: resolvedSDKVersion,
             otaClientToken: clientToken,
             storageDirectory: directory,

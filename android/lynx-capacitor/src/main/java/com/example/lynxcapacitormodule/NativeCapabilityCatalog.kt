@@ -38,7 +38,7 @@ object NativeCapabilityCatalog {
 
     val specs: List<NativeCapabilitySpec> = listOf(
         spec("Device", "getInfo,getId,getBatteryInfo,getLanguageCode,getLanguageTag", "getInfo,getId,getBatteryInfo,getLanguageCode,getLanguageTag"),
-        spec("Biometrics", "isAvailable,getBiometryType,authenticate", "", "unsupported"),
+        spec("Biometrics", "isAvailable,getBiometryType,authenticate", "isAvailable,getBiometryType,authenticate", "partial"),
         spec("App", "getInfo,getState,getLaunchUrl", "getInfo,getState,getLaunchUrl"),
         spec("AppLauncher", "canOpenUrl,openUrl", "canOpenUrl,openUrl"),
         spec("Contacts", "checkPermissions,requestPermissions,save,find,remove", "checkPermissions,requestPermissions,save,find,remove"),

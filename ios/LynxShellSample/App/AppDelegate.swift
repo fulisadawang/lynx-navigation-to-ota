@@ -26,11 +26,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         LynxRouter.registerNativeModule(LynxCapacitorModule.self, onViewDestroy: LynxCapacitorModule.destroy(for:))
+        for moduleClass in LynxAngularCapabilities.moduleClasses {
+            LynxRouter.registerNativeModule(moduleClass, onViewDestroy: LynxAngularCapabilities.destroy(for:))
+        }
         LynxRouter.installMediaHandler { context, method, optionsJSON, callback in
             LynxCapacitorModule.handleLegacyMedia(for: context, method: method, optionsJSON: optionsJSON, callback: callback)
         }
         LynxCapacitorModule.installHostProvider(LynxCapacitorSampleHost())
-        LynxCapacitorModule.setLaunchUrl((launchOptions?[.url] as? URL)?.absoluteString)
+        if let launchURL = launchOptions?[.url] as? URL {
+            LynxCapacitorModule.setLaunchUrl(launchURL.absoluteString)
+            LynxAngularCapabilities.handleIncomingURL(launchURL)
+        } else {
+            LynxCapacitorModule.setLaunchUrl(nil)
+        }
         LynxShell.bootstrap()
 #if DEBUG
 #if canImport(LynxMapKit)
@@ -74,11 +82,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     /** APNs 的真实成功或失败结果转发给已订阅的能力模块；不伪造 token。 */
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        LynxCapacitorModule.emitPushRegistration(token: deviceToken.map { String(format: "%02x", $0) }.joined())
+        let token = deviceToken.map { String(format: "%02x", $0) }.joined()
+        LynxCapacitorModule.emitPushRegistration(token: token)
+        LynxAngularCapabilities.handlePushToken(token)
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         LynxCapacitorModule.emitPushRegistrationError(error.localizedDescription)
+        LynxAngularCapabilities.handlePushError(error.localizedDescription)
     }
 
     func application(
@@ -87,6 +98,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
     ) {
         LynxCapacitorModule.emitPushNotification(userInfo)
+        LynxAngularCapabilities.handlePushNotification(userInfo)
         completionHandler(.noData)
     }
 

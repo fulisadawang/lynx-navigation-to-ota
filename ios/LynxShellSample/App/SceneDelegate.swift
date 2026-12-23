@@ -45,6 +45,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             connectionOptions.userActivities.first?.webpageURL
         if let initialURL {
             LynxCapacitorModule.setLaunchUrl(initialURL.absoluteString)
+            LynxAngularCapabilities.handleIncomingURL(initialURL)
+        }
+        if let shortcutItem = connectionOptions.shortcutItem {
+            LynxAngularCapabilities.handleShortcut(
+                id: shortcutItem.type,
+                route: shortcutItem.userInfo?["route"] as? String
+            )
         }
         // 原生 Launcher 始终作为宿主页锚点；默认冷启动在 Window 就绪后 push OTA 验收首页。
         let rootController = LauncherViewController()
@@ -144,10 +151,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 DispatchQueue.main.async { [weak self] in self?.openEmbeddedDemo() }
 #endif
             } else if self.presentDebugToolIfRequested(from: rootController) {
-            } else if !ProcessInfo.processInfo.arguments.contains("--show-native-launcher") {
-                // 与 Android MainActivity 一致：冷启动默认进入 OTA 验收首页；
-                // Playground main 页面仍通过 Launcher 的独立按钮打开。
-                DispatchQueue.main.async { [weak self] in self?.openOtaAcceptanceHome() }
             }
         }
 #if canImport(LynxMapKit)
@@ -174,6 +177,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
         LynxCapacitorModule.emitAppUrlOpen(url.absoluteString)
+        LynxAngularCapabilities.handleIncomingURL(url)
         openDeepLink(url)
     }
 
@@ -181,7 +185,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity.webpageURL else { return }
         LynxCapacitorModule.emitAppUrlOpen(url.absoluteString)
+        LynxAngularCapabilities.handleIncomingURL(url)
         openDeepLink(url)
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        LynxAngularCapabilities.handleShortcut(
+            id: shortcutItem.type,
+            route: shortcutItem.userInfo?["route"] as? String
+        )
+        completionHandler(true)
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {

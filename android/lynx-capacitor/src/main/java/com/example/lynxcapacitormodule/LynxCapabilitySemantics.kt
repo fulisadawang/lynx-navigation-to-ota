@@ -25,7 +25,7 @@ object LynxCapabilitySemantics {
     fun reasonCode(id: String, state: String): String {
         if (state == "native" || state == "implemented") return "NONE"
         return when (id) {
-            "Biometrics" -> "PLATFORM_UNSUPPORTED"
+            "Biometrics" -> if (state == "unsupported") "PLATFORM_UNSUPPORTED" else "DEVICE_FEATURE_REQUIRED"
             "Browser" -> "EXTERNAL_OWNER"
             "Keyboard" -> "PLATFORM_UNSUPPORTED"
             "PushNotifications", "BackgroundRunner" -> "HOST_PROVIDER_REQUIRED"

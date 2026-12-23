@@ -1,6 +1,7 @@
 #import "LynxMapUI.h"
 
 #import "LynxMapElementContract.h"
+#import "LynxMapMarkerUI.h"
 
 #import <Lynx/LynxComponentRegistry.h>
 #import <Lynx/LynxEvent.h>
@@ -24,6 +25,8 @@ typedef void (^LynxMapContainerLayoutObserver)(void);
 /// BottomSheet 等 Lynx sibling overlay 占据地图底部时，阻止 MapView 获得初始触摸。
 /// 该值是地图容器高度的归一化比例，范围为 [0, 1]；默认 1 表示不阻挡有效区域。
 @property(nonatomic, assign) CGFloat touchBlockTopRatio;
+/// 0x0 裁剪离屏容器，专门承载 `<lynx-map-marker>` 子视图，保证正常排版/图片加载且零鬼影残影。
+@property(nonatomic, strong, readonly) UIView *markerStagingView;
 
 - (BOOL)attachProviderMapView:(id<LynxMapProviderMapView>)providerMapView;
 - (void)detachProviderMapView;
@@ -70,6 +73,7 @@ typedef void (^LynxMapContainerLayoutObserver)(void);
 @end
 
 @implementation LynxMapElementContainerView {
+  UIView *_markerStagingView;
   UIView *_providerView;
   UIView *_overlayView;
   CGSize _lastNotifiedSize;
@@ -84,8 +88,21 @@ typedef void (^LynxMapContainerLayoutObserver)(void);
     self.opaque = NO;
     _touchBlockTopRatio = 1.0;
     _lastNotifiedSize = CGSizeZero;
+
+    // 0x0 且 clipsToBounds=YES 的离屏 staging view 承载 `<lynx-map-marker>` 子树，
+    // 保留 window 挂载与 ReactLynx 布局/图片加载，但绝不在地图左上角产生鬼影残影。
+    _markerStagingView = [[UIView alloc] initWithFrame:CGRectZero];
+    _markerStagingView.backgroundColor = UIColor.clearColor;
+    _markerStagingView.clipsToBounds = YES;
+    _markerStagingView.userInteractionEnabled = NO;
+    _markerStagingView.opaque = NO;
+    [self addSubview:_markerStagingView];
   }
   return self;
+}
+
+- (UIView *)markerStagingView {
+  return _markerStagingView;
 }
 
 - (BOOL)attachProviderMapView:(id<LynxMapProviderMapView>)providerMapView {
@@ -110,6 +127,10 @@ typedef void (^LynxMapContainerLayoutObserver)(void);
     [self addSubview:overlayView];
     _overlayView = overlayView;
   }
+  if (_markerStagingView != nil) {
+    _markerStagingView.frame = CGRectZero;
+    [self sendSubviewToBack:_markerStagingView];
+  }
 
   _lastNotifiedSize = CGSizeZero;
   [self setNeedsLayout];
@@ -131,8 +152,12 @@ typedef void (^LynxMapContainerLayoutObserver)(void);
 
 - (void)layoutSubviews {
   [super layoutSubviews];
+  _markerStagingView.frame = CGRectZero;
   _providerView.frame = self.bounds;
   _overlayView.frame = self.bounds;
+  if (_markerStagingView != nil) {
+    [self sendSubviewToBack:_markerStagingView];
+  }
   if (_overlayView != nil) {
     [self bringSubviewToFront:_overlayView];
   }
@@ -414,9 +439,11 @@ invalid:
   return NO;
 }
 
-@interface LynxMapUI ()
+@interface LynxMapUI () <LynxMapMarkerUIDelegate>
 
 - (void)mapContainerDidLayout;
+- (NSArray<LynxMapMarker *> *)mergedMarkers;
+- (nullable LynxMapMarkerUI *)childMarkerUIWithIdentifier:(NSString *)identifier;
 - (void)updateTouchBlockTopRatio:(CGFloat)value;
 - (void)emitEvent:(NSString *)name params:(nullable NSDictionary *)params;
 - (void)emitError:(NSError *)error;
@@ -464,6 +491,7 @@ invalid:
   LynxMapCamera *_camera;
   LynxMapViewOptions *_viewOptions;
   NSArray<LynxMapMarker *> *_markers;
+  NSMutableArray<LynxMapMarkerUI *> *_childMarkerUIs;
   NSArray<LynxMapPolyline *> *_polylines;
   NSArray<LynxMapMassPoint *> *_massPoints;
   LynxMapLayerState *_layerState;
@@ -502,6 +530,7 @@ invalid:
              showsBuildings:YES
              touchPOIEnabled:NO];
     _markers = @[];
+    _childMarkerUIs = [NSMutableArray array];
     _polylines = @[];
     _massPoints = @[];
     _layerState = [[LynxMapLayerState alloc] initWithVisible:YES opacity:1.0 zIndex:0];
@@ -549,6 +578,92 @@ invalid:
   [super willMoveToWindow:window];
   _windowAttached = window != nil;
   [self updateProviderPausedState];
+}
+
+- (UIView *)childrenContainerView {
+  return _mapContainer.markerStagingView ?: self.view;
+}
+
+- (void)insertChild:(LynxUI *)child atIndex:(NSInteger)index {
+  [super insertChild:child atIndex:index];
+  if ([child isKindOfClass:[LynxMapMarkerUI class]]) {
+    LynxMapMarkerUI *markerUI = (LynxMapMarkerUI *)child;
+    UIView *stagingView = _mapContainer.markerStagingView;
+    if (stagingView != nil && markerUI.view.superview != stagingView) {
+      [markerUI.view removeFromSuperview];
+      [stagingView addSubview:markerUI.view];
+    }
+    markerUI.markerDelegate = self;
+    if (![_childMarkerUIs containsObject:markerUI]) {
+      [_childMarkerUIs addObject:markerUI];
+    }
+    [markerUI scheduleSnapshotCaptureWithDelayedRetry:YES];
+    [self scheduleRender];
+  }
+}
+
+- (void)removeChild:(LynxUI *)child atIndex:(NSInteger)index {
+  if ([child isKindOfClass:[LynxMapMarkerUI class]]) {
+    LynxMapMarkerUI *markerUI = (LynxMapMarkerUI *)child;
+    markerUI.markerDelegate = nil;
+    [markerUI cancelPendingSnapshots];
+    [_childMarkerUIs removeObject:markerUI];
+    [self scheduleRender];
+  }
+  [super removeChild:child atIndex:index];
+}
+
+- (void)mapMarkerUIDidUpdate:(LynxMapMarkerUI *)markerUI {
+  (void)markerUI;
+  if (_destroyed) {
+    return;
+  }
+  [self scheduleRender];
+}
+
+- (NSArray<LynxMapMarker *> *)mergedMarkers {
+  if (_childMarkerUIs.count == 0) {
+    return _markers ?: @[];
+  }
+  NSUInteger estimatedCapacity = MIN(_markers.count + _childMarkerUIs.count, LynxMapMaximumMarkerCount);
+  NSMutableArray<LynxMapMarker *> *merged = [NSMutableArray arrayWithCapacity:estimatedCapacity];
+  NSMutableDictionary<NSString *, NSNumber *> *indexByID =
+      [NSMutableDictionary dictionaryWithCapacity:estimatedCapacity];
+
+  for (LynxMapMarker *marker in _markers) {
+    if (merged.count >= LynxMapMaximumMarkerCount) {
+      break;
+    }
+    indexByID[marker.identifier] = @(merged.count);
+    [merged addObject:marker];
+  }
+
+  for (LynxMapMarkerUI *markerUI in _childMarkerUIs) {
+    LynxMapMarker *childMarker = [markerUI buildMarkerModel];
+    if (childMarker == nil) {
+      continue;
+    }
+    NSNumber *existingIndex = indexByID[childMarker.identifier];
+    if (existingIndex != nil) {
+      merged[existingIndex.unsignedIntegerValue] = childMarker;
+    } else if (merged.count < LynxMapMaximumMarkerCount) {
+      indexByID[childMarker.identifier] = @(merged.count);
+      [merged addObject:childMarker];
+    }
+  }
+  return merged.copy;
+}
+
+- (nullable LynxMapMarkerUI *)childMarkerUIWithIdentifier:(NSString *)identifier {
+  if (identifier.length == 0) {
+    return nil;
+  }
+  for (LynxMapMarkerUI *markerUI in _childMarkerUIs) {
+    if ([markerUI.markerIdentifier isEqualToString:identifier]) {
+      return markerUI;
+    }
+  }
+  return nil;
 }
 
 LYNX_PROP_SETTER("center", setCenter, id) {
@@ -1584,11 +1699,12 @@ LYNX_UI_METHOD(getPerformanceSnapshot) {
   if (_destroyed || generation != _generation || _providerMapView == nil || !_providerReady) {
     return;
   }
+  NSArray<LynxMapMarker *> *effectiveMarkers = [self mergedMarkers];
   NSError *error = nil;
   CFTimeInterval startedAt = CACurrentMediaTime();
   if (![_adapter updateMapView:_providerMapView
                         camera:_camera
-                      markers:_markers
+                      markers:effectiveMarkers
                     polylines:_polylines
                    massPoints:_massPoints
                    layerState:_layerState
@@ -1599,7 +1715,7 @@ LYNX_UI_METHOD(getPerformanceSnapshot) {
   }
   _lastApplyDurationMs = (CACurrentMediaTime() - startedAt) * 1000.0;
   _applyCount += 1;
-  _lastMarkerCount = _markers.count;
+  _lastMarkerCount = effectiveMarkers.count;
   _lastPolylineCount = _polylines.count;
   _lastMassPointCount = _massPoints.count;
 }
@@ -1679,6 +1795,13 @@ LYNX_UI_METHOD(getPerformanceSnapshot) {
   if (![self isCurrentMapView:mapView generation:generation] || !_providerReady ||
       identifier.length == 0 || coordinate == nil) {
     return;
+  }
+  LynxMapMarkerUI *matchedChild = [self childMarkerUIWithIdentifier:identifier];
+  if (matchedChild != nil) {
+    if (!matchedChild.clickEnabled) {
+      return;
+    }
+    [matchedChild emitClickMarkerWithCoordinate:coordinate];
   }
   [self emitEvent:@"markertap"
             params:@{
@@ -1939,6 +2062,11 @@ LYNX_UI_METHOD(getPerformanceSnapshot) {
   _adapter = nil;
   _camera = nil;
   _markers = @[];
+  for (LynxMapMarkerUI *markerUI in _childMarkerUIs) {
+    markerUI.markerDelegate = nil;
+    [markerUI cancelPendingSnapshots];
+  }
+  [_childMarkerUIs removeAllObjects];
   _polylines = @[];
   _massPoints = @[];
   _layerState = nil;

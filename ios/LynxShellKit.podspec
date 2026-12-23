@@ -29,10 +29,18 @@ Pod::Spec.new do |spec|
     "#{native_source_prefix}OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift",
   ]
   spec.public_header_files = "#{native_source_prefix}LynxShellKit/Native/LynxNativeRuntime.h"
-  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices'
+  # WebGL2 uses the prebuilt ANGLE Metal backend shipped with the module.
+  # CocoaPods embeds the dynamic XCFrameworks, while ANGLE headers are needed
+  # only when compiling the bridge.
+  spec.vendored_frameworks = [
+    "#{native_source_prefix}Frameworks/libEGL.xcframework",
+    "#{native_source_prefix}Frameworks/libGLESv2.xcframework",
+  ]
+  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices', 'CoreText', 'ImageIO', 'QuartzCore', 'Metal', 'Security', 'Network', 'AVFoundation', 'VideoToolbox', 'WebKit', 'AuthenticationServices'
   spec.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO',
+    'HEADER_SEARCH_PATHS' => "$(inherited) $(PODS_TARGET_SRCROOT)/#{native_source_prefix}Frameworks/ANGLE/include",
   }
 
   spec.dependency 'Lynx/Framework', '4.3.0'

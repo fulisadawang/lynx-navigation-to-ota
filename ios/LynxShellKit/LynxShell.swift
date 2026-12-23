@@ -36,6 +36,8 @@ public enum LynxShell {
     private static var installedOtaRuntime: LynxBundleRuntime?
     private static let backGestureModeLock = NSLock()
     private static var hostManagedBackGesture = false
+    private static let memoryObserverLock = NSLock()
+    private static var memoryWarningObserver: NSObjectProtocol?
 
     /** 必须在创建第一个 LynxView 前调用；内部使用 dispatch_once，重复调用安全。 */
     public static func bootstrap() {
@@ -43,6 +45,17 @@ public enum LynxShell {
         ShellLocaleStore.startObserving { state in
             _ = ShellMessageHub.updateLocale(state)
         }
+        memoryObserverLock.lock()
+        if memoryWarningObserver == nil {
+            memoryWarningObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification,
+                object: nil,
+                queue: .main
+            ) { _ in
+                LynxEnv.sharedInstance().trimMemory(.critical)
+            }
+        }
+        memoryObserverLock.unlock()
     }
 
     /** 绑定业务 App 实际承载 Lynx 页面的 UINavigationController。 */
@@ -125,11 +138,12 @@ public enum LynxShell {
         ShellNavigator.shared.restoreNavigationStackIfPossible()
     }
 
-    /** Scene 进入后台时取消交互转场并同步导航快照。 */
+    /** Scene 进入后台时取消交互转场、同步导航快照并触发中度内存回收。 */
     public static func sceneDidEnterBackground() {
         ShellNavigator.shared.cancelActiveTransitionForBackground()
         DispatchQueue.main.async {
             ShellNavigator.shared.navigationStackDidChange()
+            LynxEnv.sharedInstance().trimMemory(.moderate)
         }
     }
 }
@@ -569,6 +583,7 @@ public final class LynxTabViewController: UIViewController, ShellSystemUIOwner {
             )
             templateProvider = provider
             let localFetcher = preparedResources?.makeFetcher(provider: provider)
+                ?? provider.makeResourceFetcher()
             resourceFetcher = localFetcher
             var props = ShellGlobalPropsFactory.make(
                 for: contentView,

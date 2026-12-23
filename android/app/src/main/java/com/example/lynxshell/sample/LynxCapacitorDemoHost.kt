@@ -8,6 +8,7 @@ import com.example.lynxcapacitormodule.LynxCapacitorModule
 import com.example.lynxcapacitormodule.LynxCapacitorRuntime
 import com.example.lynxcapacitormodule.LynxCapacitorHost
 import com.example.lynxcapacitormodule.LynxCapacitorHostProvider
+import com.example.lynxcapacitormodule.angularlynx.AngularLynxCapabilityRegistrar
 import com.example.lynxshell.LynxShell
 import com.example.lynxshell.LynxRouter
 import com.example.lynxshell.runtime.LynxNativeMediaHost
@@ -37,6 +38,7 @@ object LynxCapacitorDemoHost : LynxNativeModuleHost, LynxNativeMediaHost, LynxCa
         LynxCapacitorRuntime.install(application)
         LynxCapacitorRuntime.setHostProvider(this)
         LynxEnv.inst().registerModule(LynxCapacitorModule.MODULE_NAME, LynxCapacitorModule::class.java)
+        AngularLynxCapabilityRegistrar.registerAll()
         LynxShell.installNativeModuleHost(this)
         LynxShell.installNativeMediaHost(this)
     }
@@ -46,6 +48,7 @@ object LynxCapacitorDemoHost : LynxNativeModuleHost, LynxNativeMediaHost, LynxCa
     }
 
     override fun onViewDestroy(callerContext: Context) {
+        AngularLynxCapabilityRegistrar.destroyForContext(callerContext)
         LynxCapacitorRuntime.destroyForContext(callerContext)
         release(callerContext)
     }
@@ -121,7 +124,8 @@ object LynxCapacitorDemoHost : LynxNativeModuleHost, LynxNativeMediaHost, LynxCa
     }
 
     override fun onNewIntent(activity: Activity, intent: Intent) {
-        // 只转发通知动作，不覆盖 Shell Intent 中的页面身份和恢复参数。
+        // 只转发通知动作与 AngularLynx OAuth/深链/分享队列，不覆盖 Shell Intent 中的页面身份和恢复参数。
         LynxCapacitorRuntime.onNotificationAction(activity, intent)
+        AngularLynxCapabilityRegistrar.onNewIntent(activity, intent)
     }
 }

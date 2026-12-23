@@ -21,11 +21,18 @@ Pod::Spec.new do |spec|
     'OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift',
   ]
   spec.public_header_files = 'LynxShellKit/Native/LynxNativeRuntime.h'
-  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices'
+  # Keep the E2E Core-only host's Canvas registration and WebGL2 path identical
+  # to the production LynxShellKit target.
+  spec.vendored_frameworks = [
+    'Frameworks/libEGL.xcframework',
+    'Frameworks/libGLESv2.xcframework',
+  ]
+  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices', 'CoreText', 'ImageIO', 'QuartzCore', 'Metal', 'Security', 'Network', 'AVFoundation', 'VideoToolbox', 'WebKit', 'AuthenticationServices'
   spec.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO',
     'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) LYNX_SHELL_E2E_CORE_ONLY=1',
+    'HEADER_SEARCH_PATHS' => "$(inherited) $(PODS_TARGET_SRCROOT)/Frameworks/ANGLE/include",
   }
 
   spec.dependency 'Lynx/Framework', '4.3.0'

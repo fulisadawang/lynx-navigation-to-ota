@@ -15,11 +15,19 @@ Pod::Spec.new do |spec|
   spec.static_framework = true
   spec.requires_arc = true
   spec.resource_bundles = { 'LynxCapacitorKitPrivacy' => ["#{native_source_prefix}LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy"] }
-  spec.source_files = ["#{native_source_prefix}LynxCapacitorKit/Bridge/**/*.swift", "#{native_source_prefix}LynxCapacitorKit/Capabilities/**/*.swift"]
+  spec.source_files = [
+    "#{native_source_prefix}LynxCapacitorKit/Bridge/**/*.swift",
+    "#{native_source_prefix}LynxCapacitorKit/Capabilities/**/*.swift",
+    "#{native_source_prefix}LynxCapacitorKit/AngularLynx/**/*.swift"
+  ]
   spec.dependency 'Lynx/Framework', '4.3.0'
   spec.frameworks = 'UIKit', 'AVFoundation', 'AVKit', 'AudioToolbox', 'BackgroundTasks',
-                    'Contacts', 'CoreHaptics', 'CoreLocation', 'CoreMotion', 'EventKit',
-                    'LocalAuthentication', 'Network', 'Photos', 'PhotosUI', 'QuickLook',
-                    'SafariServices', 'UniformTypeIdentifiers', 'UserNotifications', 'WebKit'
+                    'Contacts', 'ContactsUI', 'CoreHaptics', 'CoreLocation', 'CoreMotion',
+                    'EventKit', 'EventKitUI', 'LocalAuthentication', 'Network', 'Photos',
+                    'PhotosUI', 'QuickLook', 'SafariServices', 'UniformTypeIdentifiers',
+                    'UserNotifications', 'WebKit', 'Security', 'CoreBluetooth',
+                    'AuthenticationServices', 'StoreKit', 'AppTrackingTransparency',
+                    'AdSupport', 'MediaPlayer'
+  spec.weak_frameworks = 'CoreNFC', 'NetworkExtension'
   spec.libraries = 'sqlite3'
 end

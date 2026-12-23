@@ -74,6 +74,42 @@ function bundleSourceLabel(source: string | undefined): string {
 
 const CATEGORIES: Category[] = [
   {
+    name: 'Web 标准与原生能力',
+    icon: '\u{1F9E9}',
+    color: '#0ea5e9',
+    items: [
+      {
+        title: 'Web 标准 & 30+ 原生能力验收',
+        description: 'crypto、WebSocket、Cookie、流式网络、安全存储、GC 与 38 原生模块自检',
+        bundle: 'web-native-capabilities.lynx.bundle',
+        icon: '\u{1F6E1}',
+      },
+      {
+        title: 'SVG 图表 & Glass / XElement 增强',
+        description: '@tanstack/charts 矢量图表、Liquid Glass 毛玻璃、Autofill 输入与 Apple 登录按钮',
+        bundle: 'svg-charts.lynx.bundle',
+        icon: '\u{1F4CA}',
+      },
+      {
+        title: 'AI 流式助手（原生 <markdown> + SSE 打字机）',
+        description: 'Lynx 4.3 原生 <markdown> 打字机动画、LynxEventSource 真 SSE 与 ReadableStream UTF-8 分片流式输出',
+        bundle: 'ai-markdown-stream.lynx.bundle',
+        icon: '\u2728',
+      },
+    ],
+  },
+  {
+    name: 'Canvas 绘制',
+    icon: '\u{1F3A8}',
+    color: '#7c3aed',
+    items: [
+      { title: 'Solar System', description: 'three.js 3D 太阳系黄铜浑天仪、日期拨盘与星历铭牌', bundle: 'canvas-solar-system.lynx.bundle', icon: '\u{1FA90}' },
+      { title: 'Canvas Element', description: 'three.js WebGL2 光照阴影 TorusKnot，拖拽旋转', bundle: 'canvas-element.lynx.bundle', icon: '\u{1F300}' },
+      { title: 'Canvas 2D', description: '2D 渐变柱状图、签名板 PNG、2D 纹理立方体', bundle: 'canvas-2d.lynx.bundle', icon: '\u{1F5BC}' },
+      { title: 'Canvas E2E', description: 'WebGL2、2D Filter、ImageBitmap 与时钟验收', bundle: 'canvas-e2e.lynx.bundle', icon: '\u2705' },
+    ],
+  },
+  {
     name: '路由与导航',
     icon: '\u{1F9ED}',
     color: '#25f4ee',
@@ -150,6 +186,7 @@ const CATEGORIES: Category[] = [
       { title: 'POI 与地理编码', description: '关键词 POI、逆地理编码、地理编码和结果 Marker', bundle: 'map-poi-demo.lynx.bundle', icon: '\u{1F50D}' },
       { title: 'Marker 性能与大场景', description: '20/50/100/200 marker 创建、替换、局部更新和 burst', bundle: 'map-performance.lynx.bundle', icon: '\u{1F4C8}' },
       { title: '高德定位 SDK', description: '单次定位、连续定位、权限状态和地图定位点回填', bundle: 'map-location.lynx.bundle', icon: '\u{1F4CD}' },
+      { title: '高德地图 <LynxMapMarker>（JSX 自定义气泡大头针）', description: '声明式 ReactLynx JSX 气泡大头针、双端离屏无鬼影快照、点击选中与 refreshMarker 动态刷新', bundle: 'map-custom-marker.lynx.bundle', icon: '\u{1F4CC}' },
     ],
   },
 ]
@@ -296,17 +333,28 @@ function HomePage(props: { showPage: boolean; insets: SafeAreaInsets }) {
     // Pass the current resolved theme so sub-pages inherit the user's choice
     const dark = resolved === 'dark'
     const isNavigationStackDemo = bundle === 'nav-chain.lynx.bundle'
+    const isCanvasDemo = bundle.startsWith('canvas-')
+    const isImmersiveCanvas = bundle === 'canvas-solar-system.lynx.bundle'
+    const isNativeCapDemo = bundle === 'web-native-capabilities.lynx.bundle'
+    const isSvgChartsDemo = bundle === 'svg-charts.lynx.bundle'
+    const isMapCustomMarkerDemo = bundle === 'map-custom-marker.lynx.bundle'
+    const isAiMarkdownStreamDemo = bundle === 'ai-markdown-stream.lynx.bundle'
     navigate({
       path: bundle,
       options: {
         routeKey: isNavigationStackDemo ? 'nav-chain-A' : bundle,
         params: {
           title,
-          container_bg_color: dark ? '#000000' : '#f0f2f5',
+          container_bg_color: isImmersiveCanvas ? '#08090f' : (isCanvasDemo ? '#fafafa' : (dark ? '#000000' : '#f0f2f5')),
           nav_bar_color: dark ? '#000000' : '#ffffff',
           title_color: dark ? '#FFFFFF' : '#000000',
-          loading_bg_color: dark ? '#000000' : '#f0f2f5',
-          force_theme_style: resolved,
+          loading_bg_color: isImmersiveCanvas ? '#08090f' : (isCanvasDemo ? '#fafafa' : (dark ? '#000000' : '#f0f2f5')),
+          force_theme_style: isImmersiveCanvas ? 'dark' : resolved,
+          ...(isImmersiveCanvas
+            ? { fullscreen: '1', showToolbar: '0', showNavigationBar: '0' }
+            : (isCanvasDemo || isNativeCapDemo || isSvgChartsDemo || isMapCustomMarkerDemo || isAiMarkdownStreamDemo)
+              ? { fullscreen: '0', showToolbar: '1', showNavigationBar: '1' }
+              : {}),
           ...(isNavigationStackDemo ? { page_id: 'A', depth: '1' } : {}),
         },
       },

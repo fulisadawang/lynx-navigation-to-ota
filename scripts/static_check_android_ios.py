@@ -285,9 +285,9 @@ def versions() -> None:
     )
 
     android_xelement_companions = [
-        "org.lynxsdk.lynx:lynxtextra:0.1.1",
+        "org.lynxsdk.lynx:lynxtextra:0.2.1",
         "org.lynxsdk.lynx:servalsvg:0.0.2",
-        "org.lynxsdk.lynx:serval_markdown:0.1.1",
+        "org.lynxsdk.lynx:serval_markdown:0.2.9",
         "io.github.scwang90:refresh-layout-kernel:3.0.0-alpha",
     ]
     missing_companions = [item for item in android_xelement_companions if item not in gradle]

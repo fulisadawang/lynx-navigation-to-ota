@@ -42,6 +42,10 @@ export default defineConfig({
       setup(api) {
         api.onAfterBuild(() => {
           const source = path.resolve(process.cwd(), 'dist')
+          const externalBundleSource = path.resolve(
+            process.cwd(),
+            'dist-external-bundle',
+          )
           const iosDestination = path.resolve(
             process.cwd(),
             '../ios/LynxShellSample/Resources/Bundles',
@@ -52,6 +56,8 @@ export default defineConfig({
           )
           copyDirectory(source, iosDestination)
           copyDirectory(source, androidBundleDestination)
+          copyDirectory(externalBundleSource, iosDestination)
+          copyDirectory(externalBundleSource, androidBundleDestination)
 
           console.log(`Lynx Bundle 已同步到 ${iosDestination}`)
           console.log(`Lynx Bundle 已同步到 ${androidBundleDestination}`)

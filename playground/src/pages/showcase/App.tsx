@@ -22,6 +22,62 @@ interface Category {
 
 const CATEGORIES: Category[] = [
   {
+    name: 'Web & Native',
+    icon: '\u{1F9E9}',
+    color: '#0ea5e9',
+    items: [
+      {
+        title: 'Web 标准 & 30+ 原生能力验收',
+        description: 'Web crypto, WebSocket, Cookie, Streaming Fetch/SSE, SecureStorage & 38 native modules',
+        bundle: 'web-native-capabilities.lynx.bundle',
+        icon: '\u{1F6E1}',
+      },
+      {
+        title: 'SVG 图表 & Glass / XElement 增强',
+        description: '@tanstack/charts SVG vector charts, Liquid Glass blur-view, autofill inputs & Apple Sign-In',
+        bundle: 'svg-charts.lynx.bundle',
+        icon: '\u{1F4CA}',
+      },
+      {
+        title: 'AI 流式助手（原生 <markdown> + SSE 打字机）',
+        description: 'Native Lynx 4.3 <markdown> typewriter, LynxEventSource SSE & ReadableStream UTF-8 streaming',
+        bundle: 'ai-markdown-stream.lynx.bundle',
+        icon: '\u2728',
+      },
+    ],
+  },
+  {
+    name: 'Canvas',
+    icon: '\u{1F3A8}',
+    color: '#7c3aed',
+    items: [
+      {
+        title: 'Solar System',
+        description: '3D brass orrery, date dial, and planet textures',
+        bundle: 'canvas-solar-system.lynx.bundle',
+        icon: '\u{1FA90}',
+      },
+      {
+        title: 'Canvas Element',
+        description: 'Three.js WebGL2 lit TorusKnot with soft shadows',
+        bundle: 'canvas-element.lynx.bundle',
+        icon: '\u{1F300}',
+      },
+      {
+        title: 'Canvas 2D',
+        description: 'Gradient bar chart, signature PNG, and 2D texture cube',
+        bundle: 'canvas-2d.lynx.bundle',
+        icon: '\u{1F5BC}',
+      },
+      {
+        title: 'Canvas E2E',
+        description: 'WebGL2, 2D filter, ImageBitmap, and clock checks',
+        bundle: 'canvas-e2e.lynx.bundle',
+        icon: '\u2705',
+      },
+    ],
+  },
+  {
     name: 'Scheme',
     icon: '\u{1F517}',
     color: '#25f4ee',
@@ -116,6 +172,19 @@ const CATEGORIES: Category[] = [
       },
     ],
   },
+  {
+    name: 'Map',
+    icon: '\u{1F5FA}',
+    color: '#087cf9',
+    items: [
+      {
+        title: '高德地图 <LynxMapMarker>（JSX 自定义气泡大头针）',
+        description: 'Declarative ReactLynx JSX custom map marker, offscreen snapshot & refreshMarker UIMethod',
+        bundle: 'map-custom-marker.lynx.bundle',
+        icon: '\u{1F4CC}',
+      },
+    ],
+  },
 ]
 
 function ShowcaseContent() {
@@ -134,17 +203,46 @@ function ShowcaseContent() {
 
   const handleItemTap = (bundle: string, title: string) => {
     'background only'
+    const isCanvasDemo = bundle.startsWith('canvas-')
+    const isImmersiveCanvas = bundle === 'canvas-solar-system.lynx.bundle'
+    const isNativeCapDemo = bundle === 'web-native-capabilities.lynx.bundle'
+    const isSvgChartsDemo = bundle === 'svg-charts.lynx.bundle'
+    const isMapCustomMarkerDemo = bundle === 'map-custom-marker.lynx.bundle'
+    const isAiMarkdownStreamDemo = bundle === 'ai-markdown-stream.lynx.bundle'
+    const isStandardLightDemo =
+      isNativeCapDemo || isSvgChartsDemo || isMapCustomMarkerDemo || isAiMarkdownStreamDemo
     navigate({
       path: bundle,
       options: {
-        params: {
-          title,
-          container_bg_color: '#000000',
-          nav_bar_color: '#000000',
-          title_color: '#FFFFFF',
-          loading_bg_color: '#000000',
-          force_theme_style: 'dark',
-        },
+        params: isImmersiveCanvas
+          ? {
+              title,
+              fullscreen: '1',
+              showToolbar: '0',
+              showNavigationBar: '0',
+              container_bg_color: '#08090f',
+              loading_bg_color: '#08090f',
+              force_theme_style: 'dark',
+            }
+          : (isCanvasDemo || isStandardLightDemo)
+            ? {
+                title,
+                fullscreen: '0',
+                showToolbar: '1',
+                showNavigationBar: '1',
+                container_bg_color: isStandardLightDemo ? '#f4f6f9' : '#fafafa',
+                nav_bar_color: '#ffffff',
+                title_color: '#000000',
+                loading_bg_color: isStandardLightDemo ? '#f4f6f9' : '#fafafa',
+              }
+            : {
+                title,
+                container_bg_color: '#000000',
+                nav_bar_color: '#000000',
+                title_color: '#FFFFFF',
+                loading_bg_color: '#000000',
+                force_theme_style: 'dark',
+              },
       },
     }, () => {})
   }

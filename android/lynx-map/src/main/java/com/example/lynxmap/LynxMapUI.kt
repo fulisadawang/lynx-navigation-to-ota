@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
+import android.view.ViewGroup
 import com.amap.api.maps.AMap
 import com.amap.api.maps.BaseMapView
 import com.amap.api.maps.CameraUpdateFactory
@@ -36,7 +37,9 @@ import com.lynx.react.bridge.ReadableMap
 import com.lynx.tasm.behavior.LynxContext
 import com.lynx.tasm.behavior.LynxProp
 import com.lynx.tasm.behavior.LynxUIMethod
+import com.lynx.tasm.behavior.ui.LynxBaseUI
 import com.lynx.tasm.behavior.ui.LynxUI
+import com.lynx.tasm.behavior.ui.UIGroup
 import com.lynx.tasm.event.LynxCustomEvent
 import java.net.HttpURLConnection
 import java.net.URL
@@ -48,11 +51,20 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import android.widget.FrameLayout
 
-/** Android 原生 MapView 的 Lynx Element。 */
-class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
+/** Android 原生 MapView 的 Lynx Element，支持作为容器承载 `<lynx-map-marker>` 声明式子节点。 */
+class LynxMapUI(context: LynxContext) : UIGroup<FrameLayout>(context) {
+    private data class DeclarativeMarkerEntry(
+        var markerId: String,
+        val amapMarker: Marker,
+        var appliedSnapshotVersion: Long,
+    )
+
     private var map: AMap? = null
     private var mapView: TextureMapView? = null
+    private var markerStagingLayout: MarkerStagingLayout? = null
     private val markers = LinkedHashMap<String, Marker>()
+    private val childMarkers = LinkedHashSet<LynxMapMarkerUI>()
+    private val declarativeMarkers = LinkedHashMap<LynxMapMarkerUI, DeclarativeMarkerEntry>()
     private val polylines = LinkedHashMap<String, Polyline>()
     private var massPointOverlay: MultiPointOverlay? = null
     private var center = LatLng(DEFAULT_LATITUDE, DEFAULT_LONGITUDE)
@@ -80,12 +92,29 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
     private val pendingIconTasks = Collections.synchronizedMap(HashMap<String, java.util.concurrent.Future<*>>())
 
     override fun createView(context: Context): FrameLayout {
+        val root = FrameLayout(context)
+        val staging = MarkerStagingLayout(context)
+        markerStagingLayout = staging
+        root.addView(
+            staging,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
         val view = LynxTextureMapView(
             context = context,
             isTouchEnabled = { mapTouchEnabled },
             blockedTopRatio = { touchBlockTopRatio },
         )
         mapView = view
+        root.addView(
+            view,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
         view.onCreate(null)
         map = view.map.apply {
             uiSettings.isZoomControlsEnabled = false
@@ -93,6 +122,7 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
                 providerReady = LynxMapRuntime.isConfigured()
                 if (providerReady) {
                     renderMarkers(markerInput)
+                    syncAllChildMarkers(triggerSnapshotIfMissing = true)
                     renderPolylines(polylineInput)
                     renderMassPoints(massPointInput)
                     emit("ready", mapOf("provider" to "amap-android"))
@@ -119,6 +149,22 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
                 )
             }
             setOnMarkerClickListener { marker ->
+                val childMarker = findChildMarkerByAmapMarker(marker)
+                if (childMarker != null) {
+                    if (!childMarker.isClickEnabled) return@setOnMarkerClickListener true
+                    val lat = marker.position.latitude
+                    val lng = marker.position.longitude
+                    val id = childMarker.resolvedMarkerId
+                    childMarker.dispatchClickMarker(lat, lng)
+                    emit(
+                        "markertap",
+                        mapOf(
+                            "id" to id,
+                            "coordinate" to coordinateMap(lat, lng),
+                        ),
+                    )
+                    return@setOnMarkerClickListener true
+                }
                 val id = marker.getObject()?.toString() ?: marker.id
                 updateMarkerSelection(id, true)
                 emit(
@@ -159,7 +205,90 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
         if (!LynxMapRuntime.isConfigured()) {
             mainHandler.post { emit("error", mapOf("code" to "MAP_PROVIDER_MISSING_API_KEY", "message" to "Android 地图 provider 缺少 Key。")) }
         }
-        return view
+        return root
+    }
+
+    override fun getChildViewGroup(): ViewGroup = markerStagingLayout ?: super.getChildViewGroup()
+
+    override fun onInsertChild(child: LynxBaseUI?, index: Int) {
+        super.onInsertChild(child, index)
+        if (child is LynxMapMarkerUI) {
+            childMarkers.add(child)
+            child.attachToMap(this)
+            syncChildMarker(child)
+        }
+    }
+
+    override fun insertView(child: LynxUI<*>?) {
+        if (child == null) return
+        if (child is LynxMapMarkerUI) {
+            attachMarkerViewToStaging(child)
+            childMarkers.add(child)
+            child.attachToMap(this)
+            syncChildMarker(child)
+            return
+        }
+        val childView = child.getView() ?: return
+        val staging = markerStagingLayout
+        if (staging != null) {
+            if (childView.parent !== staging) {
+                (childView.parent as? ViewGroup)?.removeView(childView)
+                staging.addView(childView)
+            }
+        } else {
+            super.insertView(child)
+        }
+    }
+
+    override fun insertChildWhenRebuildView(child: LynxBaseUI?) {
+        if (child is LynxMapMarkerUI) {
+            attachMarkerViewToStaging(child)
+            childMarkers.add(child)
+            child.attachToMap(this)
+            syncChildMarker(child)
+            return
+        }
+        if (child is LynxUI<*>) {
+            insertView(child)
+        }
+    }
+
+    override fun onRemoveChild(child: LynxBaseUI?): Boolean {
+        val removed = super.onRemoveChild(child)
+        if (child is LynxMapMarkerUI) {
+            childMarkers.remove(child)
+            child.detachFromMap(this)
+            removeDeclarativeMarker(child)
+        }
+        return removed
+    }
+
+    override fun removeView(child: LynxBaseUI?) {
+        if (child is LynxUI<*>) {
+            val childView = child.getView()
+            if (childView != null) {
+                (childView.parent as? ViewGroup)?.removeView(childView)
+            }
+        } else {
+            invalidate()
+        }
+    }
+
+    override fun removeAll() {
+        val existingChildren = ArrayList(mChildren)
+        val existingMarkers = ArrayList(childMarkers)
+        existingMarkers.forEach { markerUI ->
+            markerUI.detachFromMap(this)
+            removeDeclarativeMarker(markerUI)
+        }
+        childMarkers.clear()
+        existingChildren.forEach { child ->
+            child.setDrawParent(null)
+            child.setParent(null)
+        }
+        mDrawHead = null
+        mChildren.clear()
+        markerStagingLayout?.removeAllViews()
     }
 
     override fun onAttach() {
@@ -178,6 +307,10 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
     }
 
     override fun destroy() {
+        ArrayList(childMarkers).forEach { it.detachFromMap(this) }
+        childMarkers.clear()
+        declarativeMarkers.values.forEach { it.amapMarker.remove() }
+        declarativeMarkers.clear()
         markers.values.forEach { it.remove() }
         polylines.values.forEach { it.remove() }
         markers.clear()
@@ -190,9 +323,30 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
         pendingIconTasks.clear()
         iconExecutor.shutdownNow()
         iconCache.clear()
+        markerStagingLayout?.removeAllViews()
+        markerStagingLayout = null
         mapView?.onDestroy()
         mapView = null
         super.destroy()
+    }
+
+    internal fun onChildMarkerPropsChanged(markerUI: LynxMapMarkerUI) {
+        if (!childMarkers.contains(markerUI)) {
+            childMarkers.add(markerUI)
+        }
+        syncChildMarker(markerUI)
+    }
+
+    internal fun onChildMarkerSnapshotUpdated(markerUI: LynxMapMarkerUI) {
+        if (!childMarkers.contains(markerUI)) {
+            childMarkers.add(markerUI)
+        }
+        syncChildMarker(markerUI)
+    }
+
+    internal fun onChildMarkerDestroyed(markerUI: LynxMapMarkerUI) {
+        childMarkers.remove(markerUI)
+        removeDeclarativeMarker(markerUI)
     }
 
     @LynxProp(name = "center")
@@ -422,7 +576,7 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
         var count = 0
         for (index in 0 until ids.size()) {
             val id = ids.getString(index)
-            val marker = markers[id]
+            val marker = findAmapMarker(id)
             if (marker == null) {
                 callbackFailure(callback, LynxMapResult.invalid("showMarkers 包含不存在的 marker：$id"))
                 return
@@ -446,7 +600,7 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
                 putInt("schemaVersion", 1)
                 putInt("applyCount", applyCount)
                 putDouble("lastApplyDurationMs", lastApplyDurationMs)
-                putInt("markerCount", markers.size)
+                putInt("markerCount", totalMarkerCount())
                 putInt("polylineCount", polylines.size)
                 putInt("massPointCount", massPointOverlay?.items?.size ?: 0)
                 putBoolean("pendingRender", false)
@@ -572,7 +726,8 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
         markers.clear()
         val currentMap = map ?: return
         if (value == null) return
-        for (index in 0 until minOf(value.size(), 200)) {
+        val remainingBudget = (MAX_MARKERS - declarativeMarkers.size).coerceAtLeast(0)
+        for (index in 0 until minOf(value.size(), remainingBudget)) {
             val item = value.getMap(index) ?: continue
             val coordinate = item.map("coordinate") ?: continue
             val lat = coordinate.number("latitude") ?: continue
@@ -681,8 +836,94 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
         )
     }
 
+    private fun attachMarkerViewToStaging(markerUI: LynxMapMarkerUI) {
+        val staging = markerStagingLayout ?: return
+        val markerView = markerUI.getView() ?: return
+        if (markerView.parent !== staging) {
+            (markerView.parent as? ViewGroup)?.removeView(markerView)
+            val params = markerView.layoutParams ?: FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            staging.addView(markerView, params)
+        }
+    }
+
+    private fun syncAllChildMarkers(triggerSnapshotIfMissing: Boolean = false) {
+        for (markerUI in childMarkers) {
+            if (triggerSnapshotIfMissing && markerUI.latestBitmap == null) {
+                markerUI.scheduleSnapshot(withDelayedRecapture = true)
+            }
+            syncChildMarker(markerUI)
+        }
+    }
+
+    private fun syncChildMarker(markerUI: LynxMapMarkerUI) {
+        val currentMap = map ?: return
+        val coord = markerUI.coordinate
+        if (coord == null) {
+            removeDeclarativeMarker(markerUI)
+            return
+        }
+        val markerId = markerUI.resolvedMarkerId
+        val bitmap = markerUI.latestBitmap
+        val snapshotVersion = markerUI.snapshotVersion
+        val effectiveAlpha = (markerUI.markerAlpha * layerOpacity).coerceIn(0f, 1f)
+        val effectiveZIndex = markerUI.markerZIndex + layerZIndex
+        val existing = declarativeMarkers[markerUI]
+        if (existing == null) {
+            if (bitmap == null) return
+            if (totalMarkerCount() >= MAX_MARKERS) return
+            val options = MarkerOptions()
+                .position(coord)
+                .icon(BitmapDescriptorFactory.fromBitmap(bitmap))
+                .anchor(markerUI.anchorX, markerUI.anchorY)
+                .zIndex(effectiveZIndex)
+                .alpha(effectiveAlpha)
+                .draggable(markerUI.isDraggable)
+                .visible(layerVisible)
+                .infoWindowEnable(false)
+            val amapMarker = currentMap.addMarker(options) ?: return
+            amapMarker.setObject(markerId)
+            amapMarker.isClickable = markerUI.isClickEnabled
+            declarativeMarkers[markerUI] = DeclarativeMarkerEntry(
+                markerId = markerId,
+                amapMarker = amapMarker,
+                appliedSnapshotVersion = snapshotVersion,
+            )
+        } else {
+            val amapMarker = existing.amapMarker
+            existing.markerId = markerId
+            amapMarker.setObject(markerId)
+            amapMarker.position = coord
+            amapMarker.setAnchor(markerUI.anchorX, markerUI.anchorY)
+            amapMarker.zIndex = effectiveZIndex
+            amapMarker.alpha = effectiveAlpha
+            amapMarker.isDraggable = markerUI.isDraggable
+            amapMarker.isClickable = markerUI.isClickEnabled
+            amapMarker.isVisible = layerVisible
+            if (bitmap != null && existing.appliedSnapshotVersion != snapshotVersion) {
+                amapMarker.setIcon(BitmapDescriptorFactory.fromBitmap(bitmap))
+                existing.appliedSnapshotVersion = snapshotVersion
+            }
+        }
+    }
+
+    private fun removeDeclarativeMarker(markerUI: LynxMapMarkerUI) {
+        declarativeMarkers.remove(markerUI)?.amapMarker?.remove()
+    }
+
+    private fun findAmapMarker(id: String): Marker? =
+        declarativeMarkers.values.firstOrNull { it.markerId == id }?.amapMarker ?: markers[id]
+
+    private fun findChildMarkerByAmapMarker(amapMarker: Marker): LynxMapMarkerUI? =
+        declarativeMarkers.entries.firstOrNull { it.value.amapMarker == amapMarker }?.key
+
+    private fun totalMarkerCount(): Int = markers.size + declarativeMarkers.size
+
     private fun applyOverlayVisibility() {
         renderMarkers(markerInput)
+        syncAllChildMarkers()
         renderPolylines(polylineInput)
         renderMassPoints(massPointInput)
     }
@@ -693,7 +934,7 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
             callbackFailure(callback, LynxMapResult.invalid("marker id 无效"))
             return
         }
-        val marker = markers[id]
+        val marker = findAmapMarker(id)
         if (marker == null) {
             callbackFailure(callback, LynxMapResult.invalid("marker 不存在：$id"))
             return
@@ -706,6 +947,15 @@ class LynxMapUI(context: LynxContext) : LynxUI<FrameLayout>(context) {
     }
 
     private fun updateMarkerSelection(id: String, selected: Boolean) {
+        val declarativeEntry = declarativeMarkers.values.firstOrNull { it.markerId == id }
+        if (declarativeEntry != null) {
+            val marker = declarativeEntry.amapMarker
+            emit(
+                if (selected) "markerselected" else "markerdeselected",
+                mapOf("id" to id, "coordinate" to coordinateMap(marker.position.latitude, marker.position.longitude), "selected" to selected),
+            )
+            return
+        }
         val marker = markers[id] ?: return
         val previous = markers.entries.firstOrNull { it.value.isInfoWindowShown && it.key != id }?.key
         if (selected && previous != null) {
@@ -897,4 +1147,21 @@ private class LynxTextureMapView(
         }
         return handled
     }
+}
+
+/**
+ * 声明式 `<lynx-map-marker>` 子节点的离屏承载容器：
+ * 子视图正常 attach 到 Window 并执行 measure/layout，但绝不向屏幕绘制任何鬼影像素，
+ * 且绝不拦截底层地图的触摸手势。
+ */
+private class MarkerStagingLayout(context: Context) : FrameLayout(context) {
+    override fun dispatchDraw(canvas: Canvas) {
+        // 绝不向屏幕绘制任何鬼影像素
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent?): Boolean = false
+
+    override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean = false
+
+    override fun onTouchEvent(event: MotionEvent?): Boolean = false
 }

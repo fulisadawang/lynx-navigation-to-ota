@@ -1625,10 +1625,17 @@ public actor OtaSDK {
         ) {
             return lynxBaselineMessage
         }
-        return mismatchMessage(
+        if let nativeProtocolMessage = mismatchMessage(
             label: "Native 协议版本",
             version: configuration.nativeProtocolVersion,
             range: latest.nativeProtocolVersionRange
+        ) {
+            return nativeProtocolMessage
+        }
+        return mismatchMessage(
+            label: "Canvas Capability 版本",
+            version: configuration.canvasCapabilityVersion,
+            range: latest.canvasCapabilityVersionRange
         )
     }
 

@@ -261,6 +261,51 @@ struct OtaSDKFaultPathTests {
         #expect(await downloader.downloads().isEmpty)
         #expect(await api.events().last?.reasonCode == OtaReasonCode.baselineBlocked.rawValue)
     }
+
+    @Test("Canvas capability version gate skips an incompatible latest bundle list")
+    func canvasCapabilityVersionGateSkipsBeforeDownload() async throws {
+        let directory = try makeSDKFaultTempDirectory()
+        let source = directory.appendingPathComponent("canvas-capability-gate.lynx.bundle")
+        try Data("canvas-capability".utf8).write(to: source)
+        let manifest = makeManifest(
+            releaseId: "r_ios_canvas_capability_gate",
+            checksum: try SHA256ChecksumValidator().sha256(for: source),
+            size: Data("canvas-capability".utf8).count,
+            bundleURL: source
+        )
+        let latest = OtaLatestBundleList(
+            env: .test,
+            app: .capp,
+            lynxAppId: "10000001",
+            releaseId: manifest.releaseId,
+            platform: .ios,
+            status: .active,
+            canvasCapabilityVersionRange: OtaReleaseVersionRange(min: "4.3.0"),
+            changedBundles: manifest.bundles
+        )
+        let api = FakeOtaAPIClient(
+            response: OtaPolicyMatchResponse(matched: true, releaseId: manifest.releaseId),
+            manifest: manifest,
+            latestBundleList: latest
+        )
+        let downloader = RecordingBundleDownloader()
+        let sdk = makeSDK(
+            directory: directory,
+            api: api,
+            downloader: downloader,
+            canvasCapabilityVersion: "4.2.0"
+        )
+        try await sdk.initializeEmbeddedRelease(makeEmbeddedRelease())
+
+        let result = try await sdk.updateToLatestBundleList()
+        guard case let .skipped(_, message) = result else {
+            Issue.record("Expected Canvas capability gate to skip")
+            return
+        }
+        #expect(message.contains("Canvas Capability 版本"))
+        #expect(await downloader.downloads().isEmpty)
+        #expect(await api.events().last?.reasonCode == OtaReasonCode.baselineBlocked.rawValue)
+    }
 }
 
 private enum SDKInjectedDownloadError: Error, Equatable, Sendable {
@@ -338,7 +383,8 @@ private func makeSDK(
     api: FakeOtaAPIClient,
     downloader: any OtaBundleDownloading,
     appVersion: String = "1.0.0",
-    nativeProtocolVersion: String? = nil
+    nativeProtocolVersion: String? = nil,
+    canvasCapabilityVersion: String? = nil
 ) -> OtaSDK {
     OtaSDK(
         configuration: OtaSDKConfiguration(
@@ -350,6 +396,7 @@ private func makeSDK(
             appVersion: appVersion,
             buildNumber: "100",
             nativeProtocolVersion: nativeProtocolVersion,
+            canvasCapabilityVersion: canvasCapabilityVersion,
             storageDirectory: directory.appendingPathComponent("store", isDirectory: true)
         ),
         apiClient: api,

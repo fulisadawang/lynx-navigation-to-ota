@@ -1,6 +1,7 @@
 #import "LynxMapModuleRuntime.h"
 
 #import "NativeElements/LynxMapElementContract.h"
+#import "NativeElements/LynxMapMarkerUI.h"
 #import "NativeElements/LynxMapUI.h"
 #import "NativeElements/Providers/LynxAMapProviderAdapter.h"
 
@@ -61,6 +62,7 @@
 
 + (void)registerUIElementsIntoConfig:(LynxConfig *)config {
   [config registerUI:LynxMapUI.class withName:@"lynx-map"];
+  [config registerUI:LynxMapMarkerUI.class withName:@"lynx-map-marker"];
 }
 
 @end

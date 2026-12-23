@@ -10,9 +10,12 @@ import com.example.lynxshell.bridge.LynxRouterPageInfo
 import com.example.lynxshell.ota.PreparedActivityBundle
 import com.example.lynxshell.monitoring.LynxViewMonitor
 import com.example.lynxshell.resource.ShellTemplateProvider
+import com.example.lynxshell.resource.ShellEmbeddedFetchers
 import com.example.lynxshell.resource.ShellSidecarFetchers
+import com.example.lynxshell.runtime.CanvasRuntime
 import com.example.lynxshell.runtime.LynxLocaleStore
 import com.example.lynxshell.runtime.ShellGlobalPropsFactory
+import com.example.lynxshell.runtime.WebStandardsRuntime
 import com.example.lynxshell.runtime.XElementRuntime
 import com.example.lynxshell.util.JsonObjectCodec
 import com.example.lynxmap.LynxMapRuntime
@@ -47,6 +50,7 @@ object LynxContainerFactory {
             .setThreadStrategyForRendering(ThreadStrategyForRendering.MOST_ON_TASM)
             .setColorScheme(ShellGlobalPropsFactory.resolveColorScheme(activity))
             .setScreenSize(initialLayout.screenWidthPx, initialLayout.screenHeightPx)
+        ShellEmbeddedFetchers.install(builder, templateProvider)
         val groupLease = LynxTemplateGroupCache.configure(builder, activity, request, templateProvider,
             preparedBundle, sidecarResources, initialLayout)
         if (groupLease == null) ShellSidecarFetchers.install(builder, sidecarResources, request.bundleUrl, templateProvider)
@@ -54,6 +58,8 @@ object LynxContainerFactory {
         // 全部页面统一安装 Lynx 4.1 Explorer 范围内的完整 XElement Behavior，包含
         // Video；不让业务页面自行注册，避免不同页面能力不一致。
         XElementRuntime.install(builder)
+        CanvasRuntime.install(builder)
+        WebStandardsRuntime.install(builder)
         LynxMapRuntime.install(builder)
 
         if (request.widthPx != null && request.heightPx != null) {

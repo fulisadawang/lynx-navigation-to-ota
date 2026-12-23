@@ -1,0 +1,133 @@
+.canvas2d-scroll {
+  width: 100%;
+  height: 100%;
+  background-color: #fafafa;
+}
+
+.canvas2d-container {
+  display: flex;
+  flex-direction: column;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.canvas2d-title {
+  margin-bottom: 4px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.canvas2d-subtitle {
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #71717a;
+}
+
+.canvas2d-section-title {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.canvas2d-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #e4e4e7;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.canvas2d-card--chart {
+  margin-bottom: 24px;
+}
+
+.canvas2d-card--signature {
+  margin-bottom: 12px;
+}
+
+.canvas2d-card--scene {
+  margin-bottom: 12px;
+}
+
+.canvas2d-chart {
+  width: 100%;
+  height: 220px;
+}
+
+.canvas2d-signature-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.canvas2d-signature-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.canvas2d-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.canvas2d-action {
+  font-size: 15px;
+  color: #4f46e5;
+}
+
+.canvas2d-action--clear {
+  margin-right: 16px;
+}
+
+.canvas2d-signature {
+  width: 100%;
+  height: 180px;
+}
+
+.canvas2d-saved-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.canvas2d-saved-label {
+  margin-right: 12px;
+  font-size: 13px;
+  color: #71717a;
+}
+
+.canvas2d-saved-image {
+  width: 120px;
+  height: 45px;
+  border-radius: 6px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #e4e4e7;
+}
+
+.canvas2d-hint {
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: #71717a;
+}
+
+.canvas2d-scene {
+  width: 100%;
+  height: 220px;
+}
+
+.canvas2d-status {
+  font-size: 13px;
+  line-height: 18px;
+  color: #71717a;
+}
