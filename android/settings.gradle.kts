@@ -16,6 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "LynxAndroidShell"
 include(":app")
+include(":lynx-bom")
 include(":lynx-shell")
 include(":lynx-map")
 include(":lynx-capacitor")

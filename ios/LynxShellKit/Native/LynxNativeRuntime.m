@@ -58,6 +58,8 @@
 
 @implementation LynxNativeRuntime
 
+static BOOL sLynxNativeRuntimeBootstrapped = NO;
+
 static NSMutableArray<Class> *LynxHostNativeModules(void) {
   static NSMutableArray<Class> *modules;
   static dispatch_once_t onceToken;
@@ -145,6 +147,35 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
   return string;
 }
 
++ (BOOL)isBootstrapped {
+  return sLynxNativeRuntimeBootstrapped;
+}
+
++ (BOOL)isWebGLEnabled {
+#if defined(LYNX_SHELL_ENABLE_WEBGL)
+  return YES;
+#else
+  return NO;
+#endif
+}
+
++ (BOOL)isMapEnabled {
+#if defined(LYNX_SHELL_ENABLE_MAP)
+  return YES;
+#else
+  return NO;
+#endif
+}
+
++ (NSUInteger)registeredModulesCount {
+  // 6 built-in Shell/Web/Canvas2D modules + host/plugin modules + optional Map modules
+  NSUInteger builtInCount = 6;
+#if defined(LYNX_SHELL_ENABLE_MAP)
+  builtInCount += 2;
+#endif
+  return builtInCount + LynxHostNativeModules().count;
+}
+
 + (void)bootstrap {
   static dispatch_once_t onceToken;
   dispatch_once(&onceToken, ^{
@@ -161,6 +192,7 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
     LynxConfig *globalConfig =
         [[LynxConfig alloc] initWithProvider:[[ShellTemplateProvider alloc] init]];
     [globalConfig registerModule:LynxShellModule.class];
+    // LynxWebGLModule 同时承载 Core 的 Canvas 2D / ImageBitmap 与可选 WebGL2（由 LYNX_SHELL_ENABLE_WEBGL 控制）。
     [globalConfig registerModule:LynxWebGLModule.class];
     [globalConfig registerModule:LynxCryptoModule.class];
     [globalConfig registerModule:LynxWebSocketModule.class];
@@ -189,6 +221,7 @@ static NSString *LynxHostString(NSDictionary *info, NSString *key) {
     [LynxMapModuleRuntime bootstrapWithAPIKey:LynxHostString(info, @"LynxMapAPIKey")
                                privacyAgreed:privacyAgreed];
 #endif
+    sLynxNativeRuntimeBootstrapped = YES;
   });
 }
 

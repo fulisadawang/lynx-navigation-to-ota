@@ -9,3 +9,9 @@
 -keep class com.example.lynxmap.LynxMapMarkerUI { *; }
 -keep class com.example.lynxmap.LynxMapMarkerUI$$PropsSetter { *; }
 -keep class com.example.lynxmap.LynxMapMarkerUI$$MethodInvoker { *; }
+
+# Keep ServiceLoader SPI implementation for LynxHost auto-discovery under R8.
+-keep class com.aloka.lynx.map.LynxMapPlugin {
+    public <init>();
+    *;
+}

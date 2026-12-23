@@ -1,0 +1,26 @@
+{
+  "name": "@aloka/lynx-capabilities",
+  "version": "1.2.0",
+  "description": "Typed TypeScript clients for all 38 AngularLynx* native hardware, device, media, storage, sharing, and account modules.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0"
+}

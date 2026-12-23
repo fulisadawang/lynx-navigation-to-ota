@@ -1,5 +1,6 @@
 import Foundation
 import LocalAuthentication
+import UIKit
 
 /**
  * iOS LocalAuthentication 对译：Face ID、Touch ID 和可选的设备密码回退。
@@ -233,6 +234,24 @@ enum LynxNativeBiometricsCapabilities {
         if let value = value as? Bool { return value }
         if let value = value as? NSNumber { return value.boolValue }
         return ["true", "1", "yes", "on"].contains(string(value, default: "").lowercased())
+    }
+}
+
+@objc(AlokaLynxCapBiometricsSubspecAdapter)
+final class LynxCapBiometricsSubspecAdapter: LynxCapabilitySubspecAdapter {
+    override class func dispatch(
+        _ call: LynxNativeCapabilityCall,
+        presenter: UIViewController?,
+        eventSender: LynxNativeCapabilityDispatcher.EventSender?,
+        completion: @escaping LynxNativeCapabilityDispatcher.Completion
+    ) -> Bool {
+        _ = presenter
+        _ = eventSender
+        return LynxNativeBiometricsCapabilities.dispatch(call, completion: completion)
+    }
+
+    override class func release(ownerID: String) {
+        LynxNativeBiometricsCapabilities.release(ownerID: ownerID)
     }
 }
 

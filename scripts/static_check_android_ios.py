@@ -316,10 +316,10 @@ def versions() -> None:
         "Android R8 保留 XElement BehaviorGenerator 反射入口",
     )
     pod_patterns = [
-        r"spec\.dependency 'Lynx/Framework', '4\.3\.0'",
-        r"spec\.dependency 'PrimJS/quickjs', '4\.3\.0'",
-        r"spec\.dependency 'LynxService/Image', '4\.3\.0'",
-        r"spec\.dependency 'XElement/Behavior', '4\.3\.0'",
+        r"\b[A-Za-z_]\w*\.dependency\s+['\"]Lynx/Framework['\"],\s*['\"]4\.3\.0['\"]",
+        r"\b[A-Za-z_]\w*\.dependency\s+['\"]PrimJS/quickjs['\"],\s*['\"]4\.3\.0['\"]",
+        r"\b[A-Za-z_]\w*\.dependency\s+['\"]LynxService/Image['\"],\s*['\"]4\.3\.0['\"]",
+        r"\b[A-Za-z_]\w*\.dependency\s+['\"]XElement/Behavior['\"],\s*['\"]4\.3\.0['\"]",
     ]
     require(
         all(re.search(pattern, podspec) for pattern in pod_patterns),
@@ -328,7 +328,7 @@ def versions() -> None:
     lynx_ota_sources = "OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift" in podspec
     single_ios_module = (
         lynx_ota_sources
-        and "spec.dependency 'OtaIOSSDK'" not in podspec
+        and re.search(r"\b[A-Za-z_]\w*\.dependency\s+['\"]OtaIOSSDK['\"]", podspec) is None
         and "pod 'OtaIOSSDK'" not in podfile
     )
     require(
@@ -353,7 +353,7 @@ def versions() -> None:
     }
     actual_ios_xelement = set(
         re.findall(
-            r"spec\.dependency 'XElement/([A-Za-z]+)', '4\.3\.0'",
+            r"\b[A-Za-z_]\w*\.dependency\s+['\"]XElement/([A-Za-z]+)['\"],\s*['\"]4\.3\.0['\"]",
             podspec,
         )
     )
@@ -1399,12 +1399,55 @@ def basic_delimiter_scan() -> None:
     require(not problems, "Kotlin/Objective-C 基础分隔符检查通过" if not problems else "; ".join(problems))
 
 
+def aloka_sdk_v120() -> None:
+    """验证 com.aloka.lynx v1.2.0 门面、BOM、SwiftPM 与 ANGLE preserve_paths。"""
+    android_host_path = ROOT / "android/lynx-shell/src/main/java/com/aloka/lynx/LynxHost.kt"
+    android_host = android_host_path.read_text(encoding="utf-8") if android_host_path.is_file() else ""
+    require(
+        android_host_path.is_file()
+        and "package com.aloka.lynx" in android_host
+        and "LynxHost" in android_host,
+        "Android 正式公开门面 com.aloka.lynx.LynxHost 存在",
+    )
+
+    ios_host_path = ROOT / "ios/LynxShellKit/Host/LynxHost.swift"
+    ios_host = ios_host_path.read_text(encoding="utf-8") if ios_host_path.is_file() else ""
+    require(
+        ios_host_path.is_file()
+        and "LynxHost" in ios_host
+        and "prepare" in ios_host
+        and "activate" in ios_host,
+        "iOS 正式公开门面 LynxHost (prepare/activate) 存在",
+    )
+
+    podspec = read("ios/LynxShellKit.podspec")
+    require(
+        "preserve_paths" in podspec and "Frameworks/ANGLE" in podspec,
+        "iOS LynxShellKit.podspec 包含 Frameworks/ANGLE 的 preserve_paths 声明",
+    )
+
+    bom_path = ROOT / "android/lynx-bom/build.gradle.kts"
+    bom_text = bom_path.read_text(encoding="utf-8") if bom_path.is_file() else ""
+    require(
+        bom_path.is_file() and "java-platform" in bom_text,
+        "Android Gradle BOM 模块 android/lynx-bom/build.gradle.kts 存在且配置 java-platform",
+    )
+
+    package_swift_path = ROOT / "Package.swift"
+    package_swift = package_swift_path.read_text(encoding="utf-8") if package_swift_path.is_file() else ""
+    require(
+        package_swift_path.is_file() and "Package(" in package_swift,
+        "根目录 SwiftPM Package.swift 存在",
+    )
+
+
 def main() -> int:
     checks = [
         expected_files,
         parse_xml_and_plist,
         swift_parse,
         versions,
+        aloka_sdk_v120,
         bridge_contract,
         transition_contract,
         route_and_provider,

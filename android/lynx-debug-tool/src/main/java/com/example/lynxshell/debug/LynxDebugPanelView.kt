@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.aloka.lynx.LynxHost
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,7 +24,7 @@ internal class LynxDebugPanelView(
     context: Context,
     private val onClose: () -> Unit,
 ) : LinearLayout(context) {
-    private enum class Tab { CONSOLE, NETWORK, PROPS, METHODS }
+    private enum class Tab { CONSOLE, NETWORK, PROPS, METHODS, DOCTOR }
     private data class PageItem(val viewId: String?, val label: String) {
         override fun toString(): String = label
     }
@@ -109,18 +110,19 @@ internal class LynxDebugPanelView(
         addTab(row, Tab.NETWORK, "Network")
         addTab(row, Tab.PROPS, "Props")
         addTab(row, Tab.METHODS, "Methods")
+        addTab(row, Tab.DOCTOR, "Doctor")
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
     private fun addTab(parent: LinearLayout, value: Tab, label: String) {
         val button = TextView(context).apply {
             text = label
-            textSize = 12f
+            textSize = 11.5f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(10), dp(8), dp(10))
+            setPadding(dp(4), dp(10), dp(4), dp(10))
             setOnClickListener { tab = value; refresh() }
         }
         tabButtons[value] = button
@@ -167,6 +169,7 @@ internal class LynxDebugPanelView(
             Tab.NETWORK -> renderNetwork()
             Tab.PROPS -> renderProps()
             Tab.METHODS -> renderMethods()
+            Tab.DOCTOR -> renderDoctor()
         }
     }
 
@@ -246,6 +249,128 @@ internal class LynxDebugPanelView(
                 addRow("code=${method.code ?: "-"} · ${duration} · view=${method.viewId?.take(8) ?: "unknown"}", Color.rgb(100, 108, 123), false)
                 addSection("params", mapOf("value" to method.params.ifBlank { "(empty)" }))
                 addSection("result", mapOf("value" to (method.result ?: "(pending)")))
+            }
+        }
+    }
+
+    private fun renderDoctor() {
+        val snapshot = LynxHost.diagnose()
+        val prettyJson = snapshot.toString(2)
+        val actionsRow = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(8)
+            }
+        }
+        actionsRow.addView(TextView(context).apply {
+            text = "刷新体检"
+            textSize = 12f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.rgb(0, 103, 225))
+            background = rounded(Color.rgb(235, 242, 255), dp(10))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setOnClickListener { refresh() }
+        })
+        actionsRow.addView(TextView(context).apply {
+            text = "复制诊断 JSON"
+            textSize = 12f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.rgb(0, 103, 225))
+            background = rounded(Color.rgb(235, 242, 255), dp(10))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(8)
+            }
+            setOnClickListener { copy(prettyJson) }
+        })
+        content.addView(actionsRow)
+
+        val sdkVersion = snapshot.optString("sdkVersion", "1.2.0")
+        val namespace = snapshot.optString("namespace", "com.aloka.lynx")
+        val runtimeVersion = snapshot.optString("lynxRuntimeVersion", "4.3.0")
+        val privacyStage = snapshot.optString("privacyStage", "UNPREPARED")
+        val engineReady = snapshot.optBoolean("engineReady", false)
+        val xelementReady = snapshot.optBoolean("xelementReady", false)
+        val webglReady = snapshot.optBoolean("webglReady", false)
+        val mapReady = snapshot.optBoolean("mapReady", false)
+        val otaReady = snapshot.optBoolean("otaReady", false)
+        val frescoMb = snapshot.optInt("frescoMaxBitmapMb", 16)
+        val pluginsArray = snapshot.optJSONArray("plugins") ?: JSONArray()
+        val modulesCount = snapshot.optInt("registeredModulesCount", 0)
+        val checksArray = snapshot.optJSONArray("checks") ?: JSONArray()
+
+        var hasFail = false
+        var hasWarn = false
+        for (i in 0 until checksArray.length()) {
+            when (checksArray.optJSONObject(i)?.optString("status")) {
+                "FAIL" -> hasFail = true
+                "WARN" -> hasWarn = true
+            }
+        }
+        val overallColor = when {
+            hasFail -> Color.rgb(220, 65, 68)
+            hasWarn -> Color.rgb(190, 125, 0)
+            else -> Color.rgb(22, 138, 82)
+        }
+        val overallLabel = when {
+            hasFail -> "✕ NEEDS ATTENTION"
+            hasWarn -> "▲ PARTIAL / WARNING"
+            else -> "● ALL SYSTEMS HEALTHY"
+        }
+
+        addCard(copyText = prettyJson) {
+            addRow("$overallLabel  ·  $namespace v$sdkVersion", overallColor, true)
+            addRow("Privacy Stage: $privacyStage  ·  Lynx Runtime: $runtimeVersion", Color.rgb(42, 53, 70), false)
+            addSection(
+                "Core Summary",
+                linkedMapOf(
+                    "sdkVersion" to sdkVersion,
+                    "namespace" to namespace,
+                    "privacyStage" to privacyStage,
+                    "engine / xelement / webgl" to "$engineReady / $xelementReady / $webglReady",
+                    "frescoMaxBitmapMb" to "${frescoMb}MB",
+                    "mapReady" to mapReady,
+                    "otaReady" to otaReady,
+                    "pluginsCount" to pluginsArray.length(),
+                    "registeredModulesCount" to modulesCount,
+                ),
+            )
+        }
+
+        for (index in 0 until checksArray.length()) {
+            val check = checksArray.optJSONObject(index) ?: continue
+            val status = check.optString("status", "WARN")
+            val badge = when (status) {
+                "PASS" -> "● PASS"
+                "FAIL" -> "✕ FAIL"
+                else -> "▲ WARN"
+            }
+            val color = when (status) {
+                "PASS" -> Color.rgb(22, 138, 82)
+                "FAIL" -> Color.rgb(220, 65, 68)
+                else -> Color.rgb(190, 125, 0)
+            }
+            addCard {
+                addRow("$badge  ${check.optString("title")}", color, true)
+                addRow(check.optString("detail"), Color.rgb(70, 78, 92), false)
+            }
+        }
+
+        if (pluginsArray.length() > 0) {
+            addCard {
+                addRow("SPI Plugins (${pluginsArray.length()})", Color.rgb(0, 103, 225), true)
+                for (index in 0 until pluginsArray.length()) {
+                    val plugin = pluginsArray.optJSONObject(index) ?: continue
+                    val id = plugin.optString("id", "unknown")
+                    val ready = plugin.optBoolean("ready", false)
+                    val pluginModules = plugin.optInt("modulesCount", 0)
+                    val statusColor = if (ready) Color.rgb(22, 138, 82) else Color.rgb(190, 125, 0)
+                    addRow(
+                        "${if (ready) "●" else "▲"} $id · ready=$ready · modules=$pluginModules",
+                        statusColor,
+                        true,
+                    )
+                }
             }
         }
     }

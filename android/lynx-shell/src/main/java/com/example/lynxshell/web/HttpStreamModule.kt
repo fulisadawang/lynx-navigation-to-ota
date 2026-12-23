@@ -1,6 +1,7 @@
 package com.example.lynxshell.web
 
 import android.util.Base64
+import com.aloka.lynx.LynxHost
 import com.lynx.jsbridge.LynxContextModule
 import com.lynx.jsbridge.LynxMethod
 import com.lynx.react.bridge.JavaOnlyArray
@@ -60,7 +61,8 @@ class HttpStreamModule : LynxContextModule {
     }
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
+        val baseBuilder = LynxHost.okHttpClientFactory()?.create()?.newBuilder() ?: OkHttpClient.Builder()
+        baseBuilder
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .cookieJar(dynamicCookieJar)
@@ -205,9 +207,15 @@ class HttpStreamModule : LynxContextModule {
         val mediaType = contentTypeHeader?.toMediaTypeOrNull()
         val requestBody: RequestBody? = when {
             upperMethod in METHODS_FORBIDDING_BODY -> null
-            bodyBase64 != null -> Base64.decode(bodyBase64, Base64.DEFAULT).toRequestBody(mediaType)
-            bodyText != null -> bodyText.toByteArray(Charsets.UTF_8).toRequestBody(mediaType)
-            upperMethod in METHODS_REQUIRING_BODY -> ByteArray(0).toRequestBody(mediaType)
+            bodyBase64 != null -> {
+                val bytes = Base64.decode(bodyBase64, Base64.DEFAULT)
+                bytes.toRequestBody(mediaType, 0, bytes.size)
+            }
+            bodyText != null -> {
+                val bytes = bodyText.toByteArray(Charsets.UTF_8)
+                bytes.toRequestBody(mediaType, 0, bytes.size)
+            }
+            upperMethod in METHODS_REQUIRING_BODY -> ByteArray(0).toRequestBody(mediaType, 0, 0)
             else -> null
         }
         return builder.method(upperMethod, requestBody).build()

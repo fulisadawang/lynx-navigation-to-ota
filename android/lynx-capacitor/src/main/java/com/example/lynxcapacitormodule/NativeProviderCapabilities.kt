@@ -38,8 +38,11 @@ object NativeProviderCapabilities {
     private const val PERMISSION_PREFS = "lynx-native-provider-permissions"
     private const val NOTIFICATION_PREFS = "lynx-native-local-notifications"
     private const val NOTIFICATION_INDEX = "pending"
-    private const val NOTIFICATION_ACTION = "com.example.lynxcapacitormodule.LOCAL_NOTIFICATION"
+    private const val NOTIFICATION_ACTION_SUFFIX = ".aloka.lynx.LOCAL_NOTIFICATION"
     private const val NOTIFICATION_CHANNEL_ID = "lynx-native-local"
+
+    private fun notificationAction(context: Context): String =
+        context.packageName + NOTIFICATION_ACTION_SUFFIX
     private const val GEOLOCATION_REQUEST_CODE = 4101
     private const val LOCAL_NOTIFICATION_REQUEST_CODE = 4102
     private const val PUSH_NOTIFICATION_REQUEST_CODE = 4103
@@ -773,7 +776,7 @@ object NativeProviderCapabilities {
                     ?: return error("INVALID_ARGUMENT", "notifications[$index].id 必须是整数")
                 val triggerAt = notificationTriggerAt(notification)
                     ?: return error("INVALID_ARGUMENT", "notifications[$index].schedule.at/in 无法解析")
-                val intent = Intent(NOTIFICATION_ACTION).setPackage(activity.packageName)
+                val intent = Intent(notificationAction(activity)).setPackage(activity.packageName)
                     .putExtra("notification", notification.toString())
                 val pendingIntent = PendingIntent.getBroadcast(
                     activity,
@@ -824,7 +827,7 @@ object NativeProviderCapabilities {
                 true
             } else {
                 runCatching {
-                    val filter = IntentFilter(NOTIFICATION_ACTION)
+                    val filter = IntentFilter(notificationAction(context))
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         context.registerReceiver(localNotificationReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
                     } else {

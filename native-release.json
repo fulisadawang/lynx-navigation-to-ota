@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "tagPrefix": "native-v",
   "repository": "fulisadawang/lynx-navigation-to-ota",
   "lynxVersion": "4.3.0",
   "primjsVersion": "4.3.0",
   "android": {
-    "groupId": "io.github.fulisadawang.lynx",
+    "groupId": "com.aloka.lynx",
     "gradleVersion": "8.11.1",
     "javaVersion": "21",
     "modules": {
+      "lynx-bom": "lynx-bom",
       "lynx-shell": "lynx-shell-android",
       "lynx-capacitor": "lynx-capacitor-android",
       "lynx-map": "lynx-map-android",

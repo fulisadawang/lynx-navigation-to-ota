@@ -13,13 +13,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import com.aloka.lynx.LynxHost
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /** 先选页面，再看该页面自己的 Console / GlobalProps / Native Method。 */
 class LynxDebugActivity : Activity() {
-    private enum class Tab { CONSOLE, GLOBAL_PROPS, METHODS }
+    private enum class Tab { CONSOLE, GLOBAL_PROPS, METHODS, DOCTOR }
     private data class PageItem(val viewId: String?, val label: String) {
         override fun toString(): String = label
     }
@@ -75,6 +76,7 @@ class LynxDebugActivity : Activity() {
         tabs.addView(tabButton("Console") { selectTab(Tab.CONSOLE) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         tabs.addView(tabButton("GlobalProps") { selectTab(Tab.GLOBAL_PROPS) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         tabs.addView(tabButton("Native Method") { selectTab(Tab.METHODS) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        tabs.addView(tabButton("Doctor") { selectTab(Tab.DOCTOR) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(tabs)
 
         output = TextView(this).apply {
@@ -135,6 +137,7 @@ class LynxDebugActivity : Activity() {
             Tab.CONSOLE -> renderConsole()
             Tab.GLOBAL_PROPS -> LynxDebugTool.store().containersJson(selectedViewId)
             Tab.METHODS -> LynxDebugTool.store().methodsText(selectedViewId)
+            Tab.DOCTOR -> LynxHost.diagnose().toString(2)
         }
     }
 

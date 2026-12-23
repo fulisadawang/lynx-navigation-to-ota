@@ -1,51 +1,26 @@
-# LynxCapacitorModule 三端 Demo 接入
+# LynxCapacitorModule 三端接入与装配（`com.aloka.lynx` `v1.2.0`）
 
-默认 Android、iOS、HarmonyOS Demo 显式安装同名 `LynxCapacitorModule`。模块保持独立
-AAR / Pod / HAR，Shell 只提供额外模块注册或生命周期入口，不把能力实现合并进 Router/OTA。
-页面可继续使用已有 `@cclx/lynx-native-bridge/capacitor`；四个 transport 和 40 域/146 方法目录不变。
+Android、iOS、HarmonyOS 继续保持独立的 `LynxCapacitorModule` AAR / Pod / HAR，Shell 核心不强耦合具体能力实现。页面推荐使用 **`@aloka/lynx-bridge`** 与 **`@aloka/lynx-capabilities`**（`^1.2.0`，兼容旧 `@cclx/lynx-native-bridge/capacitor` 协议）；四个 transport 和 40 域 / 146 方法目录保持不变。
 
-## Android
+> 在 `v1.2.0` 中，Android 与 iOS 已升级为 **`LynxHost.prepare/activate` 自动插件发现**，不再需要宿主手写上百行 `DemoHost` 胶水代码；详见 [Aloka Lynx 快速上手指南](docs/ALOKA_LYNX_QUICKSTART.md)。
 
-- Gradle graph 添加 `:lynx-capacitor`，仅 Sample 显式依赖它。Sample 使用 compileSdk 36、
-  minSdk 26、Java/Kotlin 17；Shell 核心也对齐 minSdk 26、Java/Kotlin 17，构建 JDK 为 21。
-- `LynxCapacitorDemoHost.install` 在 Router Runtime 初始化后、首个页面加载前安装能力 Runtime，
-  使用 SDK `LynxEnv.registerModule` 注册。Library Manifest 合并权限、FileProvider 和能力 Activity。
-  正式宿主必须在 Application.onCreate、首个 Activity 创建前执行安装；App.getState 由实际
-  resumed 生命周期快照读取，不能把尚未销毁的后台 Activity 当作 App active。
-- Shell Page 与 Tab 在实际显示时转发当前 LynxView，恢复对应 Activity 与 Module 事件出口；
-  请求使用调用 Module 的 Context，不借用后来打开的页面。Tab 的 Motion listener 按事件出口隔离。
-- 普通 Page 和 Native Tab Activity 转发权限、拍照/扫码结果；新 Intent 只转发通知动作，
-  不覆盖 Shell Intent 保存的路由与返回策略。能力 Runtime 复用 Application 生命周期释放资源。
-- 公开 `LynxCapacitorHostProvider` 由 Sample composition root 安装，通过 Shell 中性
-  System UI handle 操作调用 View 的系统栏、方向和文字缩放。状态目录仍不代表权限已授予。
-  当前 Android SDK 的真实 Module 销毁链会转发 `destroy()`。媒体统一后，Shell 的全部
-  View 销毁出口还会先调用媒体 host 的 exact-context hook，确保 Shell 先调用、Cap Module
-  尚未惰性创建时的 owner 也能取消；两条出口都进入幂等 `destroyForContext`。
+## Android（`com.aloka.lynx:lynx-capacitor-android:1.2.0`）
 
-- 默认 Sample 同时调用 `LynxShell.installNativeMediaHost`：`call` 转交 Cap Runtime 的
-  `handleLegacyMedia`，`onViewDestroy` 转交 `destroyForContext`。正式宿主必须在首个 View 前
-  安装此中性 SPI；旧五媒体方法保留 ABI，缺接线返回真实 `code=-1`，不退回旧无界实现。
+- 推荐通过 `implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))` 与 `implementation("com.aloka.lynx:lynx-capacitor-android")` 引入（统一 `compileSdk 36`、`minSdk 26`、Java/Kotlin `17`）。
+- **零胶水自动发现**：`lynx-capacitor` 通过 `META-INF/services/com.aloka.lynx.LynxPlugin` 暴露 `LynxCapacitorPlugin`。宿主只需调用 `LynxHost.prepare` / `LynxHost.activate`，即可自动完成 `LynxCapacitorRuntime.install`、`LynxCapacitorModule` 与全部 `AngularLynx*` 注册、默认 `SystemUIAdapter`、`LynxNativeMediaHost` 挂载及 `destroyForContext` 清理。
+- **合规隔离**：Library Manifest 仅保留核心透明桥接组件，FileProvider authority 改为 `${applicationId}.aloka.lynx.fileprovider`、本地通知 Action 改为 `${applicationId}.aloka.lynx.LOCAL_NOTIFICATION`，非核心危险权限（通讯录/日历/蓝牙/NFC/活动识别/BOOT_COMPLETED 等）已迁出 Library Manifest，由业务宿主按实际需求声明。
+- Shell Page 与 Tab 在实际显示时转发当前 LynxView，恢复对应 Activity 与 Module 事件出口；请求使用调用 Module 的 Context，不借用后来打开的页面。Tab 的 Motion listener 按事件出口隔离。
+- 公开 `LynxCapacitorHostProvider` 仍可由宿主覆盖以自定义 System UI 策略；未覆盖时使用 `LynxCapacitorPlugin` 内置默认实现。旧五媒体方法继续通过 `LynxNativeMediaHost` 中性 SPI 转交共享媒体 Runtime，确保两条释放出口均幂等进入 `destroyForContext`。
 
-## iOS
+## iOS（`LynxCapacitorKit` `1.2.0` 模块化 Subspecs）
 
-- 新增独立 `LynxCapacitorKit.podspec`；普通 Demo 和 Core E2E Host 均通过 Podfile 依赖。
-  六项基座阶段已通过实际 pod install 与 E2E Host 构建接入，依赖版本保持锁定；
-  最终媒体源码已重新构建并在 iOS18.1 Core E2E Host 显示 Demo；普通带地图宿主的全能力未验收。
-- AppDelegate 在 bootstrap 前调用 `LynxRouter.registerNativeModule`，额外模块应用到全局和
-  每个 View 的独立 Config，因此普通 Page 与 Native Tab 都经过同一注册链路。
-- 注册同时提供 `onViewDestroy: LynxCapacitorModule.destroy(for:)`。当前 SDK 不自动调用
-  普通 Module.destroy，Shell 在真正释放 View 前按 Context 执行一次宿主释放回调。
-- 两份 App Info.plist 补充当前 adapter 读取的相机、麦克风、相册、联系人、日历、位置与
-  Face ID 用途文案。Scene 转发冷启动 URL 和后续外链，AppDelegate 转发真实 APNs 成败/消息。
-  前后台观察沿用能力 Runtime 已有实现，避免重复投递。
-- Sample 通过公开 Host provider 把方向、状态栏、系统栏与当前输入框样式映射到 Shell
-  中性系统 UI handle。异步方向以实际 Scene 结果为准；系统管理或没有当前输入框的方法
-  仍返回明确不可用/partial，自绘导航和容器实测安全区域继续沿用。
-
-- AppDelegate 在 bootstrap 前通过 `LynxRouter.installMediaHandler` 连接
-  `LynxCapacitorModule.handleLegacyMedia(for:method:optionsJSON:callback:)`。同 Context 的旧
-  Shell 媒体与惰性 Cap Module 共用 Runtime；原 destroy hook 也释放没有 Module 实例的
-  共享媒体 owner。
+- `LynxCapacitorKit.podspec`（`'1.2.0'`）拆分为防 App Store `ITMS-90683` 拒审的权限隔离 Subspec，默认仅安装 **`Core`**（不链接任何敏感权限框架）：
+  - `Core`（核心系统/存储/剪贴板/震动/网络/分享/深链等，零敏感权限框架）
+  - 按需权限 Subspec：`Media`、`Location`、`Biometrics`、`Bluetooth`、`NFC`、`ContactsCalendar`、`Accounts`、`Tracking`
+  - `All`（包含全部 Subspec，供 Sample 或全能力宿主使用）
+- 配套补齐 `ios/LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy`，并可使用 `npx @aloka/lynx-doctor --dir . --strict` 自动核对已选 Subspec 与 `Info.plist` `NS*UsageDescription` 是否一一匹配。
+- **零胶水自动装配**：`AlokaLynxCapacitorPlugin` 由 `LynxHost.activate(consent:)` 通过运行时反射自动发现并挂载，统一接管 `LynxCapacitorModule` 与已编译 `AngularLynx*` 注册、默认 `SystemUIAdapter`、`handleLegacyMedia`、URL/APNs 转发及 `destroy(for:)`，不再需要手工维护 `LynxCapacitorSampleHost` 注册循环。
+- 宿主在 `AppDelegate` / `SceneDelegate` 只需一行透传 `LynxHost.handleOpenURL(_:)`、`LynxHost.handleDeviceToken(_:)` 与 `LynxHost.handleRemoteNotification(_:)`。
 
 ## HarmonyOS
 

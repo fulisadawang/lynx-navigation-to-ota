@@ -14,6 +14,8 @@ from pathlib import Path
 ANDROID_MARKERS = (
     b"com/example/lynxshell/debug/",
     b"com.example.lynxshell.debug.",
+    b"com/aloka/lynx/debug/",
+    b"com.aloka.lynx.debug.",
     b"LynxDebugBridge",
     b"LynxShellDebugApplication",
     b"LYNX_DEBUG_TOOL_BEGIN",

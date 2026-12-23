@@ -1,7 +1,3 @@
-#if canImport(AdSupport)
-import AdSupport
-#endif
-import AppTrackingTransparency
 import AuthenticationServices
 import Foundation
 import Lynx
@@ -9,13 +5,11 @@ import StoreKit
 import UIKit
 
 /**
- * AngularLynx 账号、支付、隐私追踪与评价类原生能力模块：
+ * AngularLynx 账号、内购与评分模块（`LynxCapacitorKit/Accounts` Subspec）：
  * - AngularLynxWebAuth（ASWebAuthenticationSession OAuth 登录会话）
- * - AngularLynxAppleSignIn（ASAuthorizationAppleIDProvider，缺 Entitlement 时降级为结构化错误）
- * - AngularLynxPurchases（StoreKit 2，严格以 if #available(iOS 15.0, *) 守卫）
+ * - AngularLynxAppleSignIn（ASAuthorizationAppleIDProvider）
+ * - AngularLynxPurchases（StoreKit 2，iOS 15+）
  * - AngularLynxStoreReview（SKStoreReviewController / AppStore.requestReview）
- * - AngularLynxTracking（ATTrackingManager，严格守卫 NSUserTrackingUsageDescription）
- * - AngularLynxGoogleSignIn（可插拔宿主 SPI，默认安全返回 unavailable）
  */
 
 // MARK: - WebAuth
@@ -555,150 +549,6 @@ public final class LynxAngularStoreReviewModule: NSObject, LynxModule {
                 }
             }
             callback([:])
-        }
-    }
-}
-
-// MARK: - App Tracking Transparency
-
-@objc(LynxAngularTrackingModule)
-public final class LynxAngularTrackingModule: NSObject, LynxModule {
-    public static var name: String { "AngularLynxTracking" }
-
-    public static var methodLookup: [String: String] {
-        [
-            "status": NSStringFromSelector(#selector(status(_:))),
-            "requestPermission": NSStringFromSelector(#selector(requestPermission(_:))),
-            "request": NSStringFromSelector(#selector(request(_:))),
-            "advertisingId": NSStringFromSelector(#selector(advertisingId(_:))),
-        ]
-    }
-
-    private static let zeroUUID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-
-    public override init() { super.init() }
-    public init(param: Any) { super.init(); _ = param }
-
-    private static var hasUsageKey: Bool {
-        AngularLynxUsageGuard.hasUsageDescription("NSUserTrackingUsageDescription")
-    }
-
-    @objc public func status(_ callback: @escaping LynxCallbackBlock) {
-        guard Self.hasUsageKey else {
-            callback(["status": "unavailable", "state": "unavailable"])
-            return
-        }
-        let name = Self.statusName(ATTrackingManager.trackingAuthorizationStatus)
-        callback(["status": name, "state": name])
-    }
-
-    @objc public func requestPermission(_ callback: @escaping LynxCallbackBlock) {
-        request(callback)
-    }
-
-    @objc public func request(_ callback: @escaping LynxCallbackBlock) {
-        guard Self.hasUsageKey else {
-            callback(AngularLynxUsageGuard.missingKeyError("NSUserTrackingUsageDescription", feature: "App Tracking Transparency"))
-            return
-        }
-        DispatchQueue.main.async {
-            ATTrackingManager.requestTrackingAuthorization { authStatus in
-                let name = Self.statusName(authStatus)
-                callback(["status": name, "state": name])
-            }
-        }
-    }
-
-    @objc public func advertisingId(_ callback: @escaping LynxCallbackBlock) {
-        guard Self.hasUsageKey, ATTrackingManager.trackingAuthorizationStatus == .authorized else {
-            callback([:])
-            return
-        }
-#if canImport(AdSupport)
-        let id = ASIdentifierManager.shared().advertisingIdentifier
-        if id != Self.zeroUUID {
-            callback(["id": id.uuidString])
-            return
-        }
-#endif
-        callback([:])
-    }
-
-    private static func statusName(_ status: ATTrackingManager.AuthorizationStatus) -> String {
-        switch status {
-        case .authorized: return "authorized"
-        case .denied: return "denied"
-        case .restricted: return "restricted"
-        case .notDetermined: return "notDetermined"
-        @unknown default: return "denied"
-        }
-    }
-}
-
-// MARK: - Google Sign-In (Pluggable Host SPI)
-
-/** 可选宿主 Google Sign-In 提供者协议；未注入第三方 SDK 时模块安全返回 unavailable。 */
-public protocol AngularLynxGoogleSignInProvider: AnyObject {
-    func signIn(options: [String: Any], completion: @escaping ([String: Any]) -> Void)
-    func signOut(completion: @escaping ([String: Any]) -> Void)
-}
-
-final class AngularLynxGoogleSignInRegistry {
-    static let shared = AngularLynxGoogleSignInRegistry()
-    private let lock = NSLock()
-    private var provider: AngularLynxGoogleSignInProvider?
-
-    private init() {}
-
-    func install(_ provider: AngularLynxGoogleSignInProvider?) {
-        lock.lock()
-        self.provider = provider
-        lock.unlock()
-    }
-
-    func current() -> AngularLynxGoogleSignInProvider? {
-        lock.lock()
-        defer { lock.unlock() }
-        return provider
-    }
-}
-
-@objc(LynxAngularGoogleSignInModule)
-public final class LynxAngularGoogleSignInModule: NSObject, LynxModule {
-    public static var name: String { "AngularLynxGoogleSignIn" }
-
-    public static var methodLookup: [String: String] {
-        [
-            "available": NSStringFromSelector(#selector(available(_:))),
-            "signIn": NSStringFromSelector(#selector(signIn(_:callback:))),
-            "signOut": NSStringFromSelector(#selector(signOut(_:))),
-        ]
-    }
-
-    public override init() { super.init() }
-    public init(param: Any) { super.init(); _ = param }
-
-    @objc public func available(_ callback: @escaping LynxCallbackBlock) {
-        callback(["available": AngularLynxGoogleSignInRegistry.shared.current() != nil])
-    }
-
-    @objc public func signIn(_ options: [String: Any], callback: @escaping LynxCallbackBlock) {
-        guard let provider = AngularLynxGoogleSignInRegistry.shared.current() else {
-            callback(["error": "unavailable", "message": "Google Sign-In host provider is not configured."])
-            return
-        }
-        provider.signIn(options: options) { result in
-            callback(result)
-        }
-    }
-
-    @objc public func signOut(_ callback: @escaping LynxCallbackBlock) {
-        guard let provider = AngularLynxGoogleSignInRegistry.shared.current() else {
-            callback(["error": "unavailable", "message": "Google Sign-In host provider is not configured."])
-            return
-        }
-        provider.signOut { result in
-            callback(result)
         }
     }
 }

@@ -1,17 +1,23 @@
 name: Native SDK verification and release
-run-name: Native SDK · ${{ inputs.mode }} · ${{ github.ref_name }}
+run-name: Native SDK · ${{ inputs.mode }} · ${{ inputs.platforms }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: verify只构建校验；publish在全部成功后发布三端包
+        description: verify 只构建校验；publish 在所选平台全部成功后发布 SDK
         type: choice
         options: [verify, publish]
         default: verify
         required: true
+      platforms:
+        description: 目标平台（默认 android,ios，不阻塞于 Harmony 自托管 Runner；all 包含三端）
+        type: choice
+        options: [android,ios, all]
+        default: android,ios
+        required: true
       release_tag:
-        description: 可省略；填写时必须等于native-release.json中的native-v版本
+        description: 可省略；填写时必须等于 native-release.json 中的 native-v<version>
         type: string
         default: ""
 
@@ -31,6 +37,9 @@ jobs:
       tag: ${{ steps.release.outputs.tag }}
       source_sha: ${{ steps.release.outputs.source_sha }}
       trusted: ${{ steps.release.outputs.trusted }}
+      platforms: ${{ steps.release.outputs.platforms }}
+      android_enabled: ${{ steps.release.outputs.android_enabled }}
+      ios_enabled: ${{ steps.release.outputs.ios_enabled }}
       harmony_enabled: ${{ steps.release.outputs.harmony_enabled }}
       java: ${{ steps.release.outputs.java }}
       gradle: ${{ steps.release.outputs.gradle }}
@@ -41,18 +50,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: 核对统一版本与唯一源码提交
+      - name: 核对统一版本、目标平台与唯一源码提交
         id: release
         env:
           RELEASE_MODE: ${{ inputs.mode }}
+          RELEASE_PLATFORMS: ${{ inputs.platforms }}
           REQUESTED_TAG: ${{ inputs.release_tag }}
           HARMONY_RUNNER_READY: ${{ vars.HARMONY_RUNNER_READY }}
         run: |
           git fetch origin main
-          python3 scripts/native_release.py ci-metadata --mode "$RELEASE_MODE" --tag "$REQUESTED_TAG"
+          python3 scripts/native_release.py ci-metadata --mode "$RELEASE_MODE" --tag "$REQUESTED_TAG" --platforms "$RELEASE_PLATFORMS"
 
   android:
     needs: metadata
+    if: needs.metadata.outputs.android_enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -70,13 +81,13 @@ jobs:
         with:
           gradle-version: ${{ needs.metadata.outputs.gradle }}
           cache-read-only: true
-      - name: 安装当前工程Android SDK
+      - name: 安装当前工程 Android SDK
         run: |
           sdkmanager --licenses < <(printf 'y\n%.0s' {1..100})
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
-      - name: 构建四模块及Staging Maven
+      - name: 构建全部 Android 模块（含 BOM）及 Staging Maven
         run: gradle --no-daemon -p android publishNativeAndroidToStaging
-      - name: 编译独立消费工程的Debug与Release
+      - name: 编译独立消费工程的 Debug 与 Release（消费 BOM 与 LynxHost）
         run: |
           python3 scripts/native_release.py android-consumer --maven dist/native/android/maven --output "$RUNNER_TEMP/native-android-consumer"
           gradle --no-daemon -p "$RUNNER_TEMP/native-android-consumer" :app:assembleDebug :app:assembleRelease
@@ -91,6 +102,7 @@ jobs:
 
   ios:
     needs: metadata
+    if: needs.metadata.outputs.ios_enabled == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 90
     env:
@@ -100,9 +112,9 @@ jobs:
         with:
           ref: ${{ needs.metadata.outputs.source_sha }}
           persist-credentials: false
-      - name: 准备CocoaPods
+      - name: 准备 CocoaPods
         run: gem install cocoapods -v 1.16.2 --no-document
-      - name: 校验实际本地Pod编译与依赖
+      - name: 校验实际本地 Pod 与 Subspec 编译、依赖及远程 Specs 导出
         run: |
           includes='{ios/LynxShellKit.podspec,ios/LynxCapacitorKit.podspec,ios/LynxMapKit/LynxMapKit.podspec,ios/LynxShellDebugKit.podspec}'
           sources="https://cdn.cocoapods.org/,https://github.com/lynx-family/Specs.git"
@@ -111,6 +123,7 @@ jobs:
             if [[ "$spec" == "ios/LynxShellDebugKit.podspec" ]]; then configuration=Debug; fi
             pod lib lint "$spec" --include-podspecs="$includes" --external-podspecs=ios/LocalPods/AMapLocation.podspec --sources="$sources" --platforms=ios --configuration="$configuration" --use-static-frameworks --use-modular-headers --skip-tests --allow-warnings --fail-fast
           done
+          python3 scripts/build_ios_xcframeworks.py --dry-run
           python3 scripts/native_release.py package --platform ios --output dist/native/ios
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -122,7 +135,7 @@ jobs:
 
   harmony:
     needs: metadata
-    # 自托管机器不接受分支或Fork代码；Runner接好后才显式启用。
+    # 自托管机器不接受分支或 Fork 代码；仅在 platforms 包含 harmony 且 Runner 就绪时运行。
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.metadata.outputs.trusted == 'true' && needs.metadata.outputs.harmony_enabled == 'true'
     runs-on: [self-hosted, harmony-native]
     timeout-minutes: 60
@@ -133,12 +146,12 @@ jobs:
         with:
           ref: ${{ needs.metadata.outputs.source_sha }}
           persist-credentials: false
-      - name: 在无签名临时工程构建三个HAR
+      - name: 在无签名临时工程构建三个 HAR
         shell: bash
         run: |
-          : "${DEVECO_SDK_HOME:?Runner需要预装Harmony SDK 24}"
-          : "${NATIVE_OHPM_BIN:?Runner需要设置ohpm可执行文件}"
-          : "${NATIVE_HVIGOR_BIN:?Runner需要设置hvigorw可执行文件}"
+          : "${DEVECO_SDK_HOME:?Runner 需要预装 Harmony SDK 24}"
+          : "${NATIVE_OHPM_BIN:?Runner 需要设置 ohpm 可执行文件}"
+          : "${NATIVE_HVIGOR_BIN:?Runner 需要设置 hvigorw 可执行文件}"
           stage="$RUNNER_TEMP/native-harmony-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           python3 scripts/native_harmony_release.py prepare --repo-root "$GITHUB_WORKSPACE" --output "$stage"
           cd "$stage"
@@ -159,7 +172,14 @@ jobs:
 
   draft:
     needs: [metadata, android, ios, harmony]
-    if: inputs.mode == 'publish' && github.ref == 'refs/heads/main'
+    if: >-
+      always() &&
+      inputs.mode == 'publish' &&
+      github.ref == 'refs/heads/main' &&
+      needs.metadata.result == 'success' &&
+      (needs.metadata.outputs.android_enabled != 'true' || needs.android.result == 'success') &&
+      (needs.metadata.outputs.ios_enabled != 'true' || needs.ios.result == 'success') &&
+      (needs.metadata.outputs.harmony_enabled != 'true' || needs.harmony.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -173,22 +193,26 @@ jobs:
           ref: ${{ needs.metadata.outputs.source_sha }}
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.metadata.outputs.android_enabled == 'true'
         with:
           name: native-android-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/inputs/android
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.metadata.outputs.ios_enabled == 'true'
         with:
           name: native-ios-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/inputs/ios
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.metadata.outputs.harmony_enabled == 'true'
         with:
           name: native-harmony-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/inputs/harmony
-      - name: 整合已校验的同源字节并保存Draft
+      - name: 整合已校验的同源字节并保存 Draft
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_PLATFORMS: ${{ needs.metadata.outputs.platforms }}
         run: |
-          python3 scripts/native_github_publish.py assemble --inputs dist/native/inputs --assets dist/native/release
+          python3 scripts/native_github_publish.py assemble --inputs dist/native/inputs --assets dist/native/release --platforms "$RELEASE_PLATFORMS"
           python3 scripts/native_github_publish.py draft --assets dist/native/release
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -198,7 +222,7 @@ jobs:
 
   maven:
     needs: [metadata, draft]
-    if: inputs.mode == 'publish' && github.ref == 'refs/heads/main'
+    if: inputs.mode == 'publish' && github.ref == 'refs/heads/main' && needs.metadata.outputs.android_enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -223,12 +247,12 @@ jobs:
         with:
           name: native-release-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/release
-      - name: 核对既有Maven版本并准备同字节发布输入
+      - name: 核对既有 Maven 版本并准备同字节发布输入
         id: maven
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/native_github_publish.py maven-status --assets dist/native/release --status-file dist/native/maven-status.json
-      - name: 仅发布尚不存在的模块
+      - name: 仅发布尚不存在的模块到 GitHub Packages
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUBLISH_TASKS: ${{ steps.maven.outputs.tasks }}
@@ -238,14 +262,33 @@ jobs:
             read -r -a tasks <<< "$PUBLISH_TASKS"
             gradle --no-daemon -p android "${tasks[@]}"
           fi
-      - name: 复核已上传的Maven实际字节
+      - name: 复核已上传的 GitHub Packages Maven 实际字节
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/native_github_publish.py maven-status --assets dist/native/release --status-file dist/native/maven-final-status.json
+      - name: 可选同步发布到自定义标准 Maven 源（AlokaCustomMaven）
+        if: vars.ALOKA_MAVEN_URL != ''
+        env:
+          ALOKA_MAVEN_URL: ${{ vars.ALOKA_MAVEN_URL }}
+          ALOKA_MAVEN_USERNAME: ${{ secrets.ALOKA_MAVEN_USERNAME }}
+          ALOKA_MAVEN_PASSWORD: ${{ secrets.ALOKA_MAVEN_PASSWORD }}
+          NATIVE_MAVEN_INPUT: ${{ github.workspace }}/dist/native/maven-input
+        run: |
+          if [[ ! -d "$NATIVE_MAVEN_INPUT" ]]; then
+            mkdir -p "$NATIVE_MAVEN_INPUT"
+            unzip -q "dist/native/release/lynx-android-maven-${{ needs.metadata.outputs.version }}.zip" -d "$NATIVE_MAVEN_INPUT"
+          fi
+          gradle --no-daemon -p android :publishNativeAndroidToAlokaCustomMaven
 
   finalize:
     needs: [metadata, draft, maven]
-    if: inputs.mode == 'publish' && github.ref == 'refs/heads/main'
+    if: >-
+      always() &&
+      inputs.mode == 'publish' &&
+      github.ref == 'refs/heads/main' &&
+      needs.metadata.result == 'success' &&
+      needs.draft.result == 'success' &&
+      (needs.metadata.outputs.android_enabled != 'true' || needs.maven.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -261,7 +304,7 @@ jobs:
         with:
           name: native-release-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/release
-      - name: 更新独立Specs分支并公开完整Release
+      - name: 更新独立 Specs 分支并公开完整 Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -276,15 +319,21 @@ jobs:
     steps:
       - name: 明确各平台实际结果
         env:
+          TARGET_PLATFORMS: ${{ needs.metadata.outputs.platforms }}
           ANDROID_RESULT: ${{ needs.android.result }}
           IOS_RESULT: ${{ needs.ios.result }}
           HARMONY_RESULT: ${{ needs.harmony.result }}
           RELEASE_RESULT: ${{ needs.finalize.result }}
         run: |
           {
+            echo "Target Platforms: $TARGET_PLATFORMS"
             echo "Android: $ANDROID_RESULT"
             echo "iOS: $IOS_RESULT"
             echo "Harmony: $HARMONY_RESULT"
             echo "Release: $RELEASE_RESULT"
-            echo "Harmony为skipped时，仅完成部分平台验证，不能当作三端发布通过。"
+            if [[ "$TARGET_PLATFORMS" != *"harmony"* ]]; then
+              echo "本次目标平台为 $TARGET_PLATFORMS（未包含 HarmonyOS HAR）；Release 正文与 native-release.json 已诚实标注 publishedPlatforms。"
+            elif [[ "$HARMONY_RESULT" == "skipped" ]]; then
+              echo "Harmony 为 skipped 时，仅完成部分平台验证，不能当作三端发布通过。"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

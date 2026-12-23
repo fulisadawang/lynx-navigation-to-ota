@@ -516,3 +516,71 @@ final class AngularLynxShareTargetCenter {
         return result
     }
 }
+
+// MARK: - Google Sign-In (Pluggable Host SPI, zero third-party / TCC dependency)
+
+/** 可选宿主 Google Sign-In 提供者协议；未注入第三方 SDK 时模块安全返回 unavailable。 */
+public protocol AngularLynxGoogleSignInProvider: AnyObject {
+    func signIn(options: [String: Any], completion: @escaping ([String: Any]) -> Void)
+    func signOut(completion: @escaping ([String: Any]) -> Void)
+}
+
+final class AngularLynxGoogleSignInRegistry {
+    static let shared = AngularLynxGoogleSignInRegistry()
+    private let lock = NSLock()
+    private var provider: AngularLynxGoogleSignInProvider?
+
+    private init() {}
+
+    func install(_ provider: AngularLynxGoogleSignInProvider?) {
+        lock.lock()
+        self.provider = provider
+        lock.unlock()
+    }
+
+    func current() -> AngularLynxGoogleSignInProvider? {
+        lock.lock()
+        defer { lock.unlock() }
+        return provider
+    }
+}
+
+@objc(LynxAngularGoogleSignInModule)
+public final class LynxAngularGoogleSignInModule: NSObject, LynxModule {
+    public static var name: String { "AngularLynxGoogleSignIn" }
+
+    public static var methodLookup: [String: String] {
+        [
+            "available": NSStringFromSelector(#selector(available(_:))),
+            "signIn": NSStringFromSelector(#selector(signIn(_:callback:))),
+            "signOut": NSStringFromSelector(#selector(signOut(_:))),
+        ]
+    }
+
+    public override init() { super.init() }
+    public init(param: Any) { super.init(); _ = param }
+
+    @objc public func available(_ callback: @escaping LynxCallbackBlock) {
+        callback(["available": AngularLynxGoogleSignInRegistry.shared.current() != nil])
+    }
+
+    @objc public func signIn(_ options: [String: Any], callback: @escaping LynxCallbackBlock) {
+        guard let provider = AngularLynxGoogleSignInRegistry.shared.current() else {
+            callback(["error": "unavailable", "message": "Google Sign-In host provider is not configured."])
+            return
+        }
+        provider.signIn(options: options) { result in
+            callback(result)
+        }
+    }
+
+    @objc public func signOut(_ callback: @escaping LynxCallbackBlock) {
+        guard let provider = AngularLynxGoogleSignInRegistry.shared.current() else {
+            callback(["error": "unavailable", "message": "Google Sign-In host provider is not configured."])
+            return
+        }
+        provider.signOut { result in
+            callback(result)
+        }
+    }
+}

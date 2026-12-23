@@ -38,12 +38,18 @@ import org.json.JSONObject
  */
 object NativeLocalNotificationCapabilities {
     private const val TAG = "LynxNativeModule"
-    const val ACTION_LOCAL_NOTIFICATION = "com.example.lynxcapacitormodule.LOCAL_NOTIFICATION"
-    const val ACTION_NOTIFICATION_CLICK = "com.example.lynxcapacitormodule.LOCAL_NOTIFICATION_CLICK"
-    const val EXTRA_NOTIFICATION = "com.example.lynxcapacitormodule.NOTIFICATION"
-    const val EXTRA_NOTIFICATION_ID = "com.example.lynxcapacitormodule.NOTIFICATION_ID"
-    const val EXTRA_NOTIFICATION_TAG = "com.example.lynxcapacitormodule.NOTIFICATION_TAG"
-    const val EXTRA_NOTIFICATION_ACTION_ID = "com.example.lynxcapacitormodule.NOTIFICATION_ACTION_ID"
+    const val ACTION_LOCAL_NOTIFICATION_SUFFIX = ".aloka.lynx.LOCAL_NOTIFICATION"
+    const val ACTION_NOTIFICATION_CLICK_SUFFIX = ".aloka.lynx.LOCAL_NOTIFICATION_CLICK"
+    const val EXTRA_NOTIFICATION = "com.aloka.lynx.NOTIFICATION"
+    const val EXTRA_NOTIFICATION_ID = "com.aloka.lynx.NOTIFICATION_ID"
+    const val EXTRA_NOTIFICATION_TAG = "com.aloka.lynx.NOTIFICATION_TAG"
+    const val EXTRA_NOTIFICATION_ACTION_ID = "com.aloka.lynx.NOTIFICATION_ACTION_ID"
+
+    fun localNotificationAction(context: Context): String =
+        context.packageName + ACTION_LOCAL_NOTIFICATION_SUFFIX
+
+    fun notificationClickAction(context: Context): String =
+        context.packageName + ACTION_NOTIFICATION_CLICK_SUFFIX
 
     private const val PREFS = "lynx-native-local-notifications-v2"
     private const val PENDING_KEY = "pending"
@@ -104,7 +110,7 @@ object NativeLocalNotificationCapabilities {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
             -> restorePending(context)
-            ACTION_LOCAL_NOTIFICATION -> {
+            localNotificationAction(context) -> {
                 val raw = intent.getStringExtra(EXTRA_NOTIFICATION) ?: return
                 val notification = runCatching { JSONObject(raw) }.getOrNull() ?: return
                 val id = intValue(notification.opt("id")) ?: return
@@ -122,7 +128,7 @@ object NativeLocalNotificationCapabilities {
 
     /** MainActivity 复用时接收通知点击，并把 action event 送回当前 Lynx 页面。 */
     fun onNotificationAction(context: Context, intent: Intent) {
-        if (intent.action != ACTION_NOTIFICATION_CLICK) return
+        if (intent.action != notificationClickAction(context)) return
         val raw = intent.getStringExtra(EXTRA_NOTIFICATION) ?: return
         val notification = runCatching { JSONObject(raw) }.getOrNull() ?: return
         val data = JSONObject()
@@ -154,7 +160,7 @@ object NativeLocalNotificationCapabilities {
             val channelId = notification.optString("channelId", DEFAULT_CHANNEL_ID).ifBlank { DEFAULT_CHANNEL_ID }
             createChannelFromNotification(manager, channelId, notification)
             cancelPendingIntent(activity, id, channelId)
-            val alarmIntent = Intent(ACTION_LOCAL_NOTIFICATION)
+            val alarmIntent = Intent(localNotificationAction(activity))
                 .setPackage(activity.packageName)
                 .putExtra(EXTRA_NOTIFICATION, notification.toString())
                 .putExtra(EXTRA_NOTIFICATION_ID, id)
@@ -211,7 +217,7 @@ object NativeLocalNotificationCapabilities {
             val value = notifications.optJSONObject(index) ?: continue
             val id = intValue(value.opt("id")) ?: continue
             val channelId = value.optString("channelId", DEFAULT_CHANNEL_ID).ifBlank { DEFAULT_CHANNEL_ID }
-            val intent = Intent(ACTION_LOCAL_NOTIFICATION).setPackage(activity.packageName)
+            val intent = Intent(localNotificationAction(activity)).setPackage(activity.packageName)
             val pendingIntent = PendingIntent.getBroadcast(
                 activity,
                 requestCode(id, channelId),
@@ -290,7 +296,7 @@ object NativeLocalNotificationCapabilities {
             val id = intValue(notification.opt("id")) ?: return@forEach
             val triggerAt = notification.optLong("triggerAt", 0L)
             val channelId = notification.optString("channelId", DEFAULT_CHANNEL_ID).ifBlank { DEFAULT_CHANNEL_ID }
-            val intent = Intent(ACTION_LOCAL_NOTIFICATION)
+            val intent = Intent(localNotificationAction(context))
                 .setPackage(context.packageName)
                 .putExtra(EXTRA_NOTIFICATION, JSONObject(notification.toString()).apply { remove("triggerAt") }.toString())
             val pendingIntent = PendingIntent.getBroadcast(
@@ -321,7 +327,7 @@ object NativeLocalNotificationCapabilities {
         val title = notification.optString("title", "")
         val body = notification.optString("body", notification.optString("subtitle", ""))
         val clickIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            action = ACTION_NOTIFICATION_CLICK
+            action = notificationClickAction(context)
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_NOTIFICATION, notification.toString())
             putExtra(EXTRA_NOTIFICATION_ID, id)
@@ -402,7 +408,7 @@ object NativeLocalNotificationCapabilities {
     }
 
     private fun cancelPendingIntent(context: Context, id: Int, tag: String) {
-        val intent = Intent(ACTION_LOCAL_NOTIFICATION).setPackage(context.packageName)
+        val intent = Intent(localNotificationAction(context)).setPackage(context.packageName)
         PendingIntent.getBroadcast(
             context,
             requestCode(id, tag),

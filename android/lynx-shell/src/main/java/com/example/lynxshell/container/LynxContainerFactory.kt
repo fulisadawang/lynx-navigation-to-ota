@@ -17,8 +17,8 @@ import com.example.lynxshell.runtime.LynxLocaleStore
 import com.example.lynxshell.runtime.ShellGlobalPropsFactory
 import com.example.lynxshell.runtime.WebStandardsRuntime
 import com.example.lynxshell.runtime.XElementRuntime
+import com.aloka.lynx.LynxHost
 import com.example.lynxshell.util.JsonObjectCodec
-import com.example.lynxmap.LynxMapRuntime
 import com.lynx.tasm.LynxView
 import com.lynx.tasm.LynxViewBuilder
 import com.lynx.tasm.LynxViewClient
@@ -43,6 +43,7 @@ object LynxContainerFactory {
         pageInfo: LynxRouterPageInfo? = null,
         onCachedFrame: ((LynxFirstFrameSource) -> Unit)? = null,
     ): LynxView {
+        LynxHost.ensureEngineInitialized(activity.application)
         val initialLayout = ShellGlobalPropsFactory.captureLayout(activity)
         val locale = LynxLocaleStore.current(activity)
         val builder = LynxViewBuilder()
@@ -60,7 +61,7 @@ object LynxContainerFactory {
         XElementRuntime.install(builder)
         CanvasRuntime.install(builder)
         WebStandardsRuntime.install(builder)
-        LynxMapRuntime.install(builder)
+        LynxHost.configureViewBuilder(builder)
 
         if (request.widthPx != null && request.heightPx != null) {
             builder.setPresetMeasuredSpec(

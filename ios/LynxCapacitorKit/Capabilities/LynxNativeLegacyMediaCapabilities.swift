@@ -69,13 +69,16 @@ enum LynxNativeLegacyMediaCapabilities {
                 systemMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion) {
             completion(failure); return
         }
-        _ = LynxNativeMediaCapabilities.dispatch(call, presenter: presenter) { result in
+        let handled = LynxNativeMediaCapabilities.dispatch(call, presenter: presenter) { result in
             guard result.success, let photos = result.data?["photos"] as? [[String: Any]] else { completion(result); return }
             let files = photos.map { photo -> [String: Any] in
                 ["tempFilePath": photo["webPath"]!, "tempFileAbsolutePath": photo["path"]!, "size": photo["size"]!,
                  "mediaType": photo["mediaType"]!, "mimeType": photo["mimeType"]!]
             }
             completion(.success(["tempFiles": files]))
+        }
+        if !handled {
+            completion(.failure("UNSUPPORTED", "chooseMedia 需要引入 LynxCapacitorKit/Media subspec"))
         }
     }
 

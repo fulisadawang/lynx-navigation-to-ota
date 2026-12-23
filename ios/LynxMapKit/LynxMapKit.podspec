@@ -3,16 +3,16 @@ native_map_prefix = ENV['LYNX_NATIVE_REMOTE_SPEC'] == '1' ? 'ios/LynxMapKit/' : 
 
 Pod::Spec.new do |spec|
   spec.name = 'LynxMapKit'
-  spec.version = '1.1.0'
-  spec.summary = 'Lynx Native Map Element、AMap Provider、Search 与 Location 模块'
+  spec.version = '1.2.0'
+  spec.summary = 'AlokaLynx Native Map Element、AMap Provider、Search 与 Location 模块'
   spec.description = <<-DESC
-    独立地图能力 Module。包含 LynxMap Native Element、AMap 11.2.100 Provider、
-    AMapSearchKit 9.8.1、AMapLocationKit 2.12.3，以及 Shell 需要的最小注册/隐私配置接口。
-    不依赖 LynxShellKit，Shell 只通过 LynxMapModuleRuntime 接入。
+    独立地图能力 Module（v1.2.0）。包含 LynxMap Native Element、AMap 10.1+ ~ 11.x Provider、
+    AMapSearchKit 9.3.1+、AMapLocationKit 2.10.0+，以及严格两阶段隐私门控（未同意前零 apiKey 写入）。
+    不依赖 LynxShellKit，Shell / LynxHost 只通过 LynxMapModuleRuntime 接入。
   DESC
   spec.homepage = 'https://github.com/fulisadawang/lynx-navigation-to-ota'
   spec.license = { :type => 'Apache-2.0' }
-  spec.author = { 'LynxMapKit' => 'local-module@example.invalid' }
+  spec.author = { 'AlokaLynx' => 'local-module@example.invalid' }
   spec.source = { :git => 'https://github.com/fulisadawang/lynx-navigation-to-ota.git', :tag => "native-v#{spec.version}" }
 
   spec.platform = :ios, '14.0'
@@ -34,8 +34,8 @@ Pod::Spec.new do |spec|
   }
 
   spec.dependency 'Lynx/Framework', '4.3.0'
-  spec.dependency 'AMap3DMap', '11.2.100'
-  spec.dependency 'AMapLocation', '2.12.3'
-  spec.dependency 'AMapSearch', '9.8.1'
-  spec.dependency 'SDWebImage', '5.15.5'
+  spec.dependency 'AMap3DMap', '>= 10.1.0', '< 12.0'
+  spec.dependency 'AMapLocation', '>= 2.10.0', '< 3.0'
+  spec.dependency 'AMapSearch', '>= 9.3.1', '< 10.0'
+  spec.dependency 'SDWebImage', '~> 5.15'
 end

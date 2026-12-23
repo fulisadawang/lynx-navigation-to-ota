@@ -18,47 +18,58 @@ LynxView + GlobalProps + NativeModules + XElement
 
 Android 与 iOS 使用 Lynx 和 PrimJS 4.3.0，鸿蒙使用 Lynx 4.2.0 和 PrimJS 4.2.1。共享 Bundle 保留 4.1 目标。项目借鉴 Sparkling Playground 的页面组织方式，但不依赖 Sparkling 原生 SDK，不使用 autolink 或 codegen 注册宿主能力。
 
-## 在其他 App 中引入三端原生 SDK
+## 快速开始：Aloka Lynx `v1.2.0` 双模式接入
 
-**先确认下载的是源码 Release 还是已经发布的 SDK。** `v1.0.0` 是三端源码快照，GitHub 自动提供的 Source code ZIP / TAR.GZ 包含 `android/`、`ios/`、`harmony/`，没有单独的 AAR/HAR 或远程 Pod/Maven 包。`native-v<版本>` 才是本仓原生 SDK 分发流程的 tag。
+> 完整一步到位上手手册请看 **[docs/ALOKA_LYNX_QUICKSTART.md](docs/ALOKA_LYNX_QUICKSTART.md)**。
 
-截至 2026-10-05，`v1.0.0` 附件为空，目标 `native-v1.1.0` 尚未发布，原生发布 CI 尚未运行。下面的 **1.1.0 远程示例须等对应 SDK Release 成功后才能安装**；配置合入 main 不会自动生成这些包。最新实际版本请查看 [Releases](https://github.com/fulisadawang/lynx-navigation-to-ota/releases) 与对应 Release 的安装说明。
+### 路径 A：全新起项目（1 分钟跑起来）
 
-| 平台 | 当前可用的源码接入 | SDK 发布成功后的远程接入 |
-| --- | --- | --- |
-| Android | 获取完整仓库，在 `android/` 使用 Shell、Cap、Map 等 project 模块；保留根构建与版本配置 | 从 GitHub Packages Maven 引用 Shell/Cap，Shell 带入 Map；DebugTool只在 Debug 引用 |
-| iOS | 在 `ios/` 使用本地 `:path` Pod；保留 Map 与官方依赖 Specs 源 | 注册本仓 `native-specs` 分支，按版本引用 Pod；源码从相同 native tag 获取 |
-| Harmony | DevEco打开完整 `harmony/`，依赖本地 Shell/Cap/Gfx 模块 | 从同一 SDK Release 安装三份 HAR，再配置根 gfx override及业务模块依赖 |
-
-源码方式先阅读 [三端模块接入](MODULE_INTEGRATION.md) 与 [能力模块宿主装配](CAPACITOR_DEMO_INTEGRATION.md)。不要只复制一个 Shell目录；本仓源码模块还使用相邻模块和根版本配置。下面示例用于已成功发布的 SDK。
-
-### Android：Maven 依赖
-
-在业务工程的 `settings.gradle.kts` 仓库配置中添加 GitHub Maven，读取凭据从本机或 CI 环境提供：
-
-```kotlin
-maven {
-    url = uri("https://maven.pkg.github.com/fulisadawang/lynx-navigation-to-ota")
-    credentials {
-        username = providers.environmentVariable("GITHUB_USERNAME").get()
-        password = providers.environmentVariable("GITHUB_PACKAGES_READ_TOKEN").get()
-    }
-}
+```bash
+npx create-aloka-lynx my-app --package com.myorg.app --features core,map,media --yes
+npx @aloka/lynx-doctor --dir my-app --strict
 ```
+
+脚手架按所选 `--features` 生成 Android + iOS + ReactLynx 三层工程，不注入未选特性的冗余依赖或敏感隐私权限；`@aloka/lynx-doctor` 静态校验跨端版本、iOS `NS*UsageDescription` 与 Android 合规基线。
+
+### 路径 B：嵌入已有原生工程（5~10 行接入）
+
+**先确认下载的是源码快照还是已发布的原生 SDK。** `v1.0.0` 是三端源码快照；`native-v<版本>`（当前目标 `native-v1.2.0`）是本仓原生 SDK 分发流程的 tag，支持默认 `platforms=android,ios`（不阻塞于 Harmony 自托管 Runner）或 `platforms=all`（三端全量）。最新实际版本请查看 [Releases](https://github.com/fulisadawang/lynx-navigation-to-ota/releases)。
+
+| 平台 | 当前可用的源码接入 | SDK `v1.2.0` 远程接入 |
+| --- | --- | --- |
+| Android | 在 `android/` 引入 `:lynx-bom`、`:lynx-shell`、`:lynx-capacitor`、按需 `:lynx-map` 与 Debug 专属 `:lynx-debug-tool` | 通过 `AlokaCustomMaven`（免 PAT 私有/公共 Maven）或 GitHub Packages 引入 `com.aloka.lynx:lynx-bom:1.2.0` + 按需模块 |
+| iOS | 在 `ios/` 使用本地 `:path` Pod（支持 Subspec 按需拆分）或根目录 `Package.swift`（`AlokaLynx`） | 注册 `native-specs` 分支按 Subspec 引用，或使用 `scripts/build_ios_xcframeworks.py` 产出的预编译 XCFramework / SwiftPM |
+| Harmony | DevEco 打开完整 `harmony/`，依赖本地 Shell/Cap/Gfx 模块 | 当发布包含 Harmony（`platforms=all`）时，从同一 Release 安装三份 HAR |
+
+源码方式先阅读 [双模式快速上手](docs/ALOKA_LYNX_QUICKSTART.md)、[三端模块接入](MODULE_INTEGRATION.md) 与 [能力模块宿主装配](CAPACITOR_DEMO_INTEGRATION.md)。
+
+### Android：`com.aloka.lynx` BOM + `LynxHost`（5~10 行）
+
+在业务工程 `settings.gradle.kts` 中配置企业标准 Maven（通过 `ALOKA_MAVEN_URL` 发布，免个人 GitHub PAT）或 GitHub Packages：
 
 ```kotlin
 dependencies {
-    implementation("io.github.fulisadawang.lynx:lynx-shell-android:1.1.0")
-    implementation("io.github.fulisadawang.lynx:lynx-capacitor-android:1.1.0")
-    debugImplementation("io.github.fulisadawang.lynx:lynx-debug-tool-android:1.1.0")
+    implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))
+    implementation("com.aloka.lynx:lynx-shell-android")
+    implementation("com.aloka.lynx:lynx-capacitor-android")
+    // 可选：按需引入地图模块，SPI 自动发现注册，不强绑 Google Play 渠道
+    implementation("com.aloka.lynx:lynx-map-android")
+    // 仅 Debug 引入（内置第 5 个 Doctor 体检 Tab，绝不进入 Release）
+    debugImplementation("com.aloka.lynx:lynx-debug-tool-android")
 }
 ```
 
-保留 Gradle `.module` 元数据以正确选择 Debug/Release；仅下载 AAR不能替代完整依赖解析。单独引入 Cap 时宿主需提供同版 Lynx Runtime。当前统一接入基线为 minSdk26、Java/Kotlin17。
+```kotlin
+// 两阶段隐私合规初始化（prepare 阶段 0 I/O / 0 网络 / 0 ANDROID_ID / 0 AMap）
+LynxHost.prepare(this) { autoDiscoverPlugins = true }
+LynxHost.activate(LynxPrivacyConsent(core = true, ota = true, map = true, capabilities = true))
+```
 
-### iOS：CocoaPods 依赖
+保留 Gradle `.module` 元数据以正确选择 Debug/Release；当前统一接入基线为 `minSdk 26`、`compileSdk 36`、Java/Kotlin `17`。
 
-首次发布成功后注册 Specs 分支：
+### iOS：SwiftPM 或模块化 CocoaPods Subspec + `LynxHost`
+
+首次发布成功后注册 Specs 分支（或直接通过根目录 `Package.swift` / 预编译 XCFramework 接入）：
 
 ```bash
 pod repo add lynx-native-specs https://github.com/fulisadawang/lynx-navigation-to-ota.git native-specs
@@ -74,27 +85,40 @@ use_modular_headers!
 use_frameworks! :linkage => :static
 
 target 'YourApp' do
-  pod 'LynxShellKit', '1.1.0'
-  pod 'LynxCapacitorKit', '1.1.0'
-  pod 'LynxShellDebugKit', '1.1.0', :configurations => ['Debug']
+  # 默认 Core：零 ANGLE、零高德、纯 Apple Silicon 模拟器秒编；按需加 'WebGL' / 'Map'
+  pod 'LynxShellKit', '1.2.0', :subspecs => ['Core', 'Map']
+  # 按权限拆分的 Subspec（Core/Media/Location/Biometrics/Bluetooth/NFC/ContactsCalendar/Accounts/Tracking/All），防 App Store ITMS-90683 拒审
+  pod 'LynxCapacitorKit', '1.2.0', :subspecs => ['Core', 'Media']
+  pod 'LynxShellDebugKit', '1.2.0', :configurations => ['Debug']
 end
 ```
 
-Shell默认依赖Map；同一Specs源还提供当前地图需要的AMapLocation描述。iOS分发的是Podspec与固定tag源码，不是预编译XCFramework；消费App在正常构建时编译。
+```swift
+LynxHost.prepare { config in
+    config.navigationController = activeNavController
+    // 可选：config.configureOTA(apiBaseURL: ..., hostApp: ..., defaultLynxAppId: ..., clientToken: ...)
+    // 可选：config.amap(apiKey: amapApiKey)
+}
+LynxHost.activate(consent: .all)
+```
 
-### Harmony：Release HAR 依赖
+### 前端：`@aloka/lynx-*` 按需包
+
+在 ReactLynx 工程按需安装 `@aloka/lynx-bridge`、`@aloka/lynx-web-standards`、`@aloka/lynx-capabilities`、`@aloka/lynx-canvas`、`@aloka/lynx-map`、`@aloka/lynx-ui`（统一 `^1.2.0`，声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`）。
+
+### Harmony：Release HAR 依赖（`platforms=all` 发布时）
 
 在业务 Harmony 工程根目录执行（需要已有 `gh` 认证及 Python）：
 
 ```bash
-gh release download native-v1.1.0 \
+gh release download native-v1.2.0 \
   --repo fulisadawang/lynx-navigation-to-ota \
   --pattern native_harmony_release.py
 python3 native_harmony_release.py install \
-  --version 1.1.0 --destination vendor/native --config-root .
+  --version 1.2.0 --destination vendor/native --config-root .
 ```
 
-工具验证描述、SHA256与Gfx双ABI，保留已有不同文件，只输出配置片段。**`file:` 路径相对每份 `oh-package.json5`，根工程与 Entry模块的相对路径不同。** 对于根目录的 `vendor/native/` 和 `entry/`，配置为：
+工具验证描述、SHA256 与 Gfx 双 ABI，保留已有不同文件，只输出配置片段。**`file:` 路径相对每份 `oh-package.json5`，根工程与 Entry 模块的相对路径不同。** 对于根目录的 `vendor/native/` 和 `entry/`，配置为：
 
 ```json5
 // 工程根 oh-package.json5
@@ -106,18 +130,36 @@ python3 native_harmony_release.py install \
 ```json5
 // entry/oh-package.json5
 "dependencies": {
-  "@lynx/lynx-shell-kit": "file:../vendor/native/lynx-shell-kit-1.1.0.har",
-  "@lynx/lynx-capacitor-kit": "file:../vendor/native/lynx-capacitor-kit-1.1.0.har"
+  "@lynx/lynx-shell-kit": "file:../vendor/native/lynx-shell-kit-1.2.0.har",
+  "@lynx/lynx-capacitor-kit": "file:../vendor/native/lynx-capacitor-kit-1.2.0.har"
 }
 ```
 
-按业务工程目录调整路径后再执行正常OHPM安装；工具不会自动修改业务配置或执行编译。Harmony当前基线为API13，构建目标SDK24；地图与项目自有Debug HAR未提供。
+按业务工程目录调整路径后再执行正常 OHPM 安装；工具不会自动修改业务配置或执行编译。Harmony 当前基线为 API 13，构建目标 SDK 24；地图与项目自有 Debug HAR 未提供。
 
-### 三端都需要的宿主接线
+### 端内 Debug `Doctor` Tab 与发布手册
 
-依赖安装完成后，宿主还需按 [模块接入](MODULE_INTEGRATION.md) 和 [Cap安装说明](CAPACITOR_DEMO_INTEGRATION.md) 初始化Router/OTA、注册LynxCapacitorModule、提供Host/窗口、转发生命周期和系统回调。JS侧类型与具名调用入口由独立的 `@cclx/lynx-native-bridge` 包提供。
+Android (`lynx-debug-tool-android`) 与 iOS (`LynxShellDebugKit`) 的 Debug 面板新增第 5 个 **`Doctor`** Tab，直接渲染 `LynxHost.diagnose()` 的实时绿灯自检快照。发布流水线、自定义 Maven 源（`AlokaCustomMaven`）、`--platforms android,ios` 及预编译 XCFramework 脚本见 [发布与消费手册](docs/native-github-release.md)。
 
-维护者首次生成SDK包的步骤、Runner与认证配置见 [GitHub SDK发布手册](docs/native-github-release.md)。Android/iOS使用GitHub托管Runner；Harmony需要SDK24自托管Runner。未运行publish时，不能把上面的坐标或下载地址当作已存在的包。
+## AI Agent 零幻觉接入（Skills / MCP / `llms.txt`）
+
+> 完整配置片段、7 个 MCP Tools 速查表与 5 条即拷即用 Prompt 模板见 **[docs/AI_AGENT_INTEGRATION.md](docs/AI_AGENT_INTEGRATION.md)**。
+
+Aloka Lynx `v1.2.0` 原生支持 **Claude Code、Cursor、Antigravity、Codex** 及任意通用 LLM，用 **4 种姿势**即可让 AI 助手精准生成双端合规接入代码并自动规避 PrimJS 暗雷：
+
+1. **安装官方 Agent Skills（4 套渐进式技能）**：
+   ```bash
+   npx skills add fulisadawang/lynx-navigation-to-ota
+   # 或使用零依赖官方安装器（自动无损合并 .mcp.json / .cursor/mcp.json）
+   npx @aloka/lynx-skills install --dir . --agent all --with-mcp
+   ```
+2. **挂载零依赖本地 MCP Server（`@aloka/lynx-mcp`）**：在 `.mcp.json` / `.cursor/mcp.json` / `mcp_config.json` 中贴入：
+   ```json
+   { "mcpServers": { "aloka-lynx": { "command": "npx", "args": ["-y", "@aloka/lynx-mcp"] } } }
+   ```
+   即时获得 `aloka_search_docs`、`aloka_list_capabilities`、`aloka_get_component_spec`、`aloka_generate_host_integration`、`aloka_scaffold_project`、`aloka_run_doctor`、`aloka_check_primjs_code` 7 个确定性工具。
+3. **一键生成 AI-Ready 新项目**：`npx create-aloka-lynx my-app` 默认随项目生成定制化 `AGENTS.md`、`CLAUDE.md`、`.cursor/rules/aloka-lynx.mdc`、`.mcp.json` 与 `.agents/skills/aloka-lynx/SKILL.md`（支持 `--no-ai` 关闭），并配合 `npx @aloka/lynx-doctor --dir my-app --strict --check-ai --json` 自动自愈修复。
+4. **直接喂给任意 LLM / Cursor `@Docs` / Context7**：引用根目录的 [`llms.txt`](llms.txt)（`llmstxt.org` 索引）、[`llms-full.txt`](llms-full.txt)（全量单文件 API 圣经）与 [`AGENTS.md`](AGENTS.md)。
 
 ## 现在包含什么
 
@@ -673,10 +715,14 @@ NODE_HOME=/Applications/DevEco-Studio.app/Contents/tools/node \
 
 ### 先读
 
+- [docs/ALOKA_LYNX_QUICKSTART.md](docs/ALOKA_LYNX_QUICKSTART.md)，`com.aloka.lynx` `v1.2.0` 双模式快速上手（全新脚手架 + 嵌入已有工程）。
+- [docs/AI_AGENT_INTEGRATION.md](docs/AI_AGENT_INTEGRATION.md)，AI Agent 接入指南（Skills / MCP Server / AI-Ready 脚手架 / `llms.txt` / Prompt 模板）。
+- [AGENTS.md](AGENTS.md)，仓库根级 AI Agent 路由规则（外部接入指南 + 仓内子模块门禁）。
+- [llms.txt](llms.txt) / [llms-full.txt](llms-full.txt)，面向大模型与 `@Docs` 的标准索引与全量 API 圣经。
 - [PROJECT_MAP.md](PROJECT_MAP.md)，代码入口与数据流。
 - [ARCHITECTURE.md](ARCHITECTURE.md)，三端分层和平台 owner。
 - [MODULE_INTEGRATION.md](MODULE_INTEGRATION.md)，Shell Module 接入步骤。
-- [原生 SDK 下载、三端引入与 GitHub 发布](docs/native-github-release.md)。
+- [原生 SDK 下载、三端引入与发布流水线](docs/native-github-release.md)。
 - [VALIDATION.md](VALIDATION.md)，验证层级和命令。
 
 ### 协议

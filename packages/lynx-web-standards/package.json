@@ -1,0 +1,50 @@
+{
+  "name": "@aloka/lynx-web-standards",
+  "version": "1.2.0",
+  "description": "Web Standards runtime gap-fill for Aloka Lynx: crypto, WebSocket, TextEncoder/TextDecoder (streaming), ReadableStream, streamFetch, and EventSource.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./crypto": {
+      "types": "./src/crypto.ts",
+      "import": "./src/crypto.ts"
+    },
+    "./websocket": {
+      "types": "./src/websocket.ts",
+      "import": "./src/websocket.ts"
+    },
+    "./text-codec": {
+      "types": "./src/text-codec.ts",
+      "import": "./src/text-codec.ts"
+    },
+    "./readable-stream": {
+      "types": "./src/readable-stream.ts",
+      "import": "./src/readable-stream.ts"
+    },
+    "./stream-fetch": {
+      "types": "./src/stream-fetch.ts",
+      "import": "./src/stream-fetch.ts"
+    },
+    "./event-source": {
+      "types": "./src/event-source.ts",
+      "import": "./src/event-source.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0"
+}

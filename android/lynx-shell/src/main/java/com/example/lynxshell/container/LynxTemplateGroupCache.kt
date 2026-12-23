@@ -92,7 +92,7 @@ internal object LynxTemplateGroupCache {
             }
         }
     }
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private val pool = EngineGroupPool<Key, Slot>(2, 8L * 1024 * 1024, IDLE_TTL_MS,
         SystemClock::uptimeMillis) { slot -> try { slot.resources.unbind() } finally { slot.group.release() } }
     private val registrations = WeakHashMap<LynxView, Registration>()

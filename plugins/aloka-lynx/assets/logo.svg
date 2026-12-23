@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="aloka-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="55%" stop-color="#0C4A6E" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="aloka-accent" x1="28" y1="24" x2="100" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A5F3FC" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#aloka-bg)" />
+  <rect x="9" y="9" width="110" height="110" rx="27" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2" />
+  <path
+    d="M64 26L94 94H79.5L72.5 77.5H55.5L48.5 94H34L64 26ZM64 46.5L59.2 65.5H68.8L64 46.5Z"
+    fill="url(#aloka-accent)"
+  />
+  <path
+    d="M36 36L48 44L41 27L36 36ZM92 36L80 44L87 27L92 36Z"
+    fill="#7DD3FC"
+  />
+  <circle cx="64" cy="101" r="4" fill="#38BDF8" />
+</svg>
