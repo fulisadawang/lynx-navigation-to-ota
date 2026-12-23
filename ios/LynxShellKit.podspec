@@ -4,9 +4,9 @@ native_source_prefix = ENV['LYNX_NATIVE_REMOTE_SPEC'] == '1' ? 'ios/' : ''
 Pod::Spec.new do |spec|
   spec.name = 'LynxShellKit'
   spec.version = '1.1.0'
-  spec.summary = 'Lynx 4.1 iOS Router、Runtime、NativeModules、OTA 与原生转场模块'
+  spec.summary = 'Lynx 4.3 iOS Router、Runtime、NativeModules、OTA 与原生转场模块'
   spec.description = <<-DESC
-    显式单一 CocoaPods Module。包含 Lynx 4.1 容器、手写 NativeModules、资源加载、
+    显式单一 CocoaPods Module。包含 Lynx 4.3 容器、手写 NativeModules、资源加载、
     高级导航、Skyline 风格转场、XElement 全量注册以及内置 OTA 事务，不使用 Sparkling autolink。
   DESC
   spec.homepage = 'https://github.com/fulisadawang/lynx-navigation-to-ota'
@@ -29,32 +29,40 @@ Pod::Spec.new do |spec|
     "#{native_source_prefix}OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift",
   ]
   spec.public_header_files = "#{native_source_prefix}LynxShellKit/Native/LynxNativeRuntime.h"
-  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices'
+  # WebGL2 uses the prebuilt ANGLE Metal backend shipped with the module.
+  # CocoaPods embeds the dynamic XCFrameworks, while ANGLE headers are needed
+  # only when compiling the bridge.
+  spec.vendored_frameworks = [
+    "#{native_source_prefix}Frameworks/libEGL.xcframework",
+    "#{native_source_prefix}Frameworks/libGLESv2.xcframework",
+  ]
+  spec.frameworks = 'Foundation', 'UIKit', 'MobileCoreServices', 'CoreText', 'ImageIO', 'QuartzCore', 'Metal', 'Security', 'Network', 'AVFoundation', 'VideoToolbox', 'WebKit', 'AuthenticationServices'
   spec.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO',
+    'HEADER_SEARCH_PATHS' => "$(inherited) $(PODS_TARGET_SRCROOT)/#{native_source_prefix}Frameworks/ANGLE/include",
   }
 
-  spec.dependency 'Lynx/Framework', '4.1.0'
-  spec.dependency 'PrimJS/quickjs', '4.1.1'
-  spec.dependency 'PrimJS/napi', '4.1.1'
-  spec.dependency 'LynxService/Image', '4.1.0'
-  spec.dependency 'LynxService/Log', '4.1.0'
-  spec.dependency 'LynxService/Http', '4.1.0'
+  spec.dependency 'Lynx/Framework', '4.3.0'
+  spec.dependency 'PrimJS/quickjs', '4.3.0'
+  spec.dependency 'PrimJS/napi', '4.3.0'
+  spec.dependency 'LynxService/Image', '4.3.0'
+  spec.dependency 'LynxService/Log', '4.3.0'
+  spec.dependency 'LynxService/Http', '4.3.0'
   spec.dependency 'SDWebImage', '5.15.5'
   spec.dependency 'SDWebImageWebPCoder', '0.11.0'
-  # Lynx 4.1 Explorer 对应的 XElement 全量 subspec。
-  spec.dependency 'XElement/Input', '4.1.0'
-  spec.dependency 'XElement/BlurView', '4.1.0'
-  spec.dependency 'XElement/Overlay', '4.1.0'
-  spec.dependency 'XElement/ScrollCoordinator', '4.1.0'
-  spec.dependency 'XElement/ViewPager', '4.1.0'
-  spec.dependency 'XElement/WebView', '4.1.0'
-  spec.dependency 'XElement/SVG', '4.1.0'
-  spec.dependency 'XElement/Refresh', '4.1.0'
-  spec.dependency 'XElement/Markdown', '4.1.0'
-  spec.dependency 'XElement/Video', '4.1.0'
-  spec.dependency 'XElement/Behavior', '4.1.0'
+  # Lynx 4.3 Explorer 对应的 XElement 全量 subspec。
+  spec.dependency 'XElement/Input', '4.3.0'
+  spec.dependency 'XElement/BlurView', '4.3.0'
+  spec.dependency 'XElement/Overlay', '4.3.0'
+  spec.dependency 'XElement/ScrollCoordinator', '4.3.0'
+  spec.dependency 'XElement/ViewPager', '4.3.0'
+  spec.dependency 'XElement/WebView', '4.3.0'
+  spec.dependency 'XElement/SVG', '4.3.0'
+  spec.dependency 'XElement/Refresh', '4.3.0'
+  spec.dependency 'XElement/Markdown', '4.3.0'
+  spec.dependency 'XElement/Video', '4.3.0'
+  spec.dependency 'XElement/Behavior', '4.3.0'
 
   spec.subspec 'Map' do |map|
     map.dependency 'LynxMapKit', '1.1.0'

@@ -3,8 +3,8 @@
   "version": "1.1.0",
   "tagPrefix": "native-v",
   "repository": "fulisadawang/lynx-navigation-to-ota",
-  "lynxVersion": "4.1.0",
-  "primjsVersion": "4.1.1",
+  "lynxVersion": "4.3.0",
+  "primjsVersion": "4.3.0",
   "android": {
     "groupId": "io.github.fulisadawang.lynx",
     "gradleVersion": "8.11.1",
@@ -36,15 +36,17 @@
   "harmony": {
     "runnerLabel": "harmony-native",
     "sdkApi": 24,
-    "gfxVersion": "4.1.0",
+    "lynxVersion": "4.2.0",
+    "primjsVersion": "4.2.1",
+    "gfxVersion": "4.2.0",
     "assets": {
       "lynx_shell_kit": "lynx-shell-kit",
       "lynx_capacitor_kit": "lynx-capacitor-kit",
       "lynx_gfx": "lynx-gfx"
     },
     "gfxSha256": {
-      "arm64-v8a": "4a353e2e5215085c2ce96570dfa75481ab67744bc2fd76d4dc03791e0641e309",
-      "x86_64": "56cb1c9e2ed69a9710edbaa104dd8308d47fd3a295b15ee2ba6f771a0cb3da6b"
+      "arm64-v8a": "9da8af942309a684e2296f1f4843e09438a50ebaa7cada259541df62742ca153",
+      "x86_64": "063a38658daf5aac8367851c63f12f14a435eaa50dcdeda7904dd3ee9255804e"
     }
   }
 }

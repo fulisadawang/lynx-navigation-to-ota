@@ -127,7 +127,7 @@ def release_notes(data, sha, tag):
     assets = "\n".join(f"- `{name}`" for name in sorted(set().union(*expected_assets(data).values())))
     return f'''# {tag} · 三端原生 SDK
 
-自有 SDK **{version}**，固定源码 `{sha}`。Lynx/Gfx **{data['lynxVersion']}**、PrimJS **{data['primjsVersion']}**。
+自有 SDK **{version}**，固定源码 `{sha}`。Android 和 iOS 使用 Lynx **{data['lynxVersion']}**、PrimJS **{data['primjsVersion']}**。鸿蒙使用 Lynx/Gfx **{data['harmony']['lynxVersion']}**、PrimJS **{data['harmony']['primjsVersion']}**。
 
 如果此页面仍标为 **Draft**，Maven/Specs/附件的分阶段发布尚未全部完成；公开后再使用以下远程安装命令。GitHub自动生成的Source code归档用于源码下载。
 

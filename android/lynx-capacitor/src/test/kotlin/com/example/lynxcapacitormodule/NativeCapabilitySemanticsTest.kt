@@ -31,10 +31,11 @@ class NativeCapabilitySemanticsTest {
         }
 
         val biometrics = NativeCapabilityCatalog.find("Biometrics") ?: error("Biometrics missing")
-        assertEquals("unsupported", biometrics.semanticState)
-        assertEquals("PLATFORM_UNSUPPORTED", biometrics.reasonCode)
+        assertEquals("partial", biometrics.semanticState)
+        assertEquals("DEVICE_FEATURE_REQUIRED", biometrics.reasonCode)
+        assertEquals("native", biometrics.methodStatus().getJSONObject(0).getString("state"))
         assertEquals(
-            "PLATFORM_UNSUPPORTED",
+            "NONE",
             biometrics.methodStatus().getJSONObject(0).getString("reasonCode"),
         )
 

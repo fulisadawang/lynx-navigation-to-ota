@@ -3,6 +3,23 @@
 这是 Android、iOS、HarmonyOS 共用的页面语义契约。契约统一的是调用方式和事件字段，
 不要求三个平台使用相同的原生容器。
 
+## P0-2 分层边界
+
+`Bundle` 是可校验的 Lynx 字节，`Runtime` 解析并执行字节，`Shell` 提供原生容器、页面栈、
+生命周期和 Bridge，`OTA` 选择并交付已提交版本。任何一层都不能冒充另一层的完成状态。
+
+`route lazy` 只表示页面打开、Provider 预取或组件加载被推迟。它不等于 OTA 分包，不会
+自动产生 Manifest、Release、current 或回滚记录。只有 `lynxAppId + bundleName` 进入 OTA
+Runtime 后，才属于 OTA 资源生命周期。
+
+| 字段 | 契约职责 | 明确不负责 |
+|---|---|---|
+| `version` / `versionName` | 展示与诊断 | 不作为 OTA 范围比较值 |
+| `versioncode` / `versionCode` | 原生构建兼容范围 | 不从版本名称或 `buildNumber` 推导 |
+| `lynxSdkVersion` | 实际 Lynx Runtime 兼容范围 | 不代表 Bundle 内容版本 |
+| `appId` / `lynxAppId` | Bundle/Release 业务身份与 Store 隔离 | 不由 URL 或文件名猜测 |
+| `bundleName` | Manifest 内逻辑资源地址 | 不承载 URL、绝对路径或 OTA token |
+
 ## 默认承载模型
 
 | 平台 | 默认页面容器 | 默认页面栈 |
@@ -108,7 +125,7 @@ ArkUI `UIContext.setKeyboardAvoidMode()` 实现。该字段只控制布局避让
 路由必须把“Bundle 的定位方式”和“Bundle 的发行管理方式”分开。三端公开两种明确模式，
 不能根据 URL 猜测 `appId`，也不能把裸 HTTPS 地址隐式改写成 OTA Bundle 名称。
 
-### DirectRemoteBundle
+### DirectBundle
 
 ```text
 open(bundleUrl, params)
@@ -122,6 +139,24 @@ open("https://cdn.example.com/pay.lynx.bundle", { orderId: "123" })
 - URL 远程加载仍受三端 Provider 的 HTTPS、2xx、非空和 20 MB 规则约束；
 - 如果需要跳转前预取，只能使用 `prepareRoute` 的短时进程内缓存，不能把它当作 OTA 持久缓存。
 
+Direct 也包含显式的 `assets://`、`local://` 或裸文件名本地资源。它们由 Provider 直接读取，
+不会因为文件名与 OTA Manifest 相同就自动写入 Store。
+
+### EmbeddedBundle
+
+下面的调用表示随包身份解析语义，具体平台 API 可能是 `openEmbedded(bundleName)` 或
+`open(lynxAppId, bundleName, params)`，不能把它当成三端相同的方法名：
+
+```text
+embedded identity: lynxAppId + bundleName + params
+```
+
+- Bundle 随 APK、App Bundle 或 Harmony rawfile 交付，并由 `embedded-bundles.json` 给出
+  `releaseId`、`bundlePath`、size 和 SHA-256；
+- Registry 只按 `lynxAppId + bundleName` 查 Manifest，再读取并校验受控资源路径；
+- 它可以作为没有远程 OTA 配置时的 baseline，也可以作为 OTA 回滚/回退目标；
+- Embedded bytes 不复制进 OTA Store，不能把它的随包交付当成一次远程发布。
+
 ### OtaBundle
 
 ```text
@@ -134,6 +169,9 @@ open("10000001", "pay.lynx.bundle", { orderId: "123" })
 - 页面缺包或本地校验失败时，先完成 resolve/verify/download/activate，再提交页面转场；
 - 业务不能把 `https://...` 作为 `bundleName`，也不能把手机文件绝对路径传给 Router；
 - 同一个远程 URL 可以作为 Manifest 的下载地址，但 URL 不是 OTA 的业务身份。
+
+Remote current 的真实文件路径只由 OTA Runtime 返回给 Shell，导航栈和页面参数只保存逻辑
+身份，不保存手机绝对路径或未完成 transaction 的文件。
 
 因此，远程直连与 OTA 的调用边界固定为：
 

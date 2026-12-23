@@ -108,6 +108,55 @@ Marker 的自定义显示也只跨边界传 JSON：`icon.uri` 目前要求 HTTPS
 
 所有地图页面都用 `SafeAreaView(edges={['top', 'bottom']})` 包住内容，顶部使用 `MapTopBar`。因此状态栏、灵动岛和底部 Home Indicator 不会覆盖标题、切换按钮或地图操作区；全屏模式只填充安全区内的可用高度，Lynx overlay 仍位于原生地图 View 之上。
 
+## 声明式 JSX 自定义大头针（`<lynx-map-marker>` / `<LynxMapMarker>`）
+
+在保留 `markers` JSON 属性受控模型的基础上，双端新增声明式子元素 `<lynx-map-marker>` 及 ReactLynx 封装 `<LynxMapMarker>`（`playground/src/native-elements/map/LynxMapMarker.tsx`）。业务页面可以直接在 `<LynxMap>` 内部编写纯 ReactLynx JSX 气泡（如价格徽章、彩色状态点、星级评分、圆角阴影与底部尖角指针），由双端原生离屏快照为高分位图并交由高德标注层渲染，仍然不把 `MAMapView`、`MAAnnotation`、`AMap` 或任意原生视图引用暴露给 JS。
+
+### 双端无鬼影离屏快照设计
+
+- **iOS（`ios/LynxMapKit`：`LynxMapMarkerUI.{h,m}`、`LynxMapUI.{h,m}`、`LynxMapElementContract.{h,m}`、`LynxAMapProviderAdapter.{h,m}`、`LynxMapModuleRuntime.m`）**：
+  - 在 `LynxMapModuleRuntime` 注册 tag `@"lynx-map-marker"`；`LynxMapUI` 将子 `LynxMapMarkerUI.view` 挂载至 `LynxMapElementContainerView` 内专用的 `0×0`、`clipsToBounds = YES`、`userInteractionEnabled = NO` staging view（`_markerStagingView`），保证 ReactLynx 子树完成完整布局、圆角/阴影与图片绘制，同时绝不在地图左上角产生可见残影或拦截地图手势。
+  - 在 `onNodeReady` / `updateFrame:` / `layoutDidFinished` / `refreshMarker` 及子节点变动后合并调度（coalesce）快照：当 `bounds.size` 宽高均 `> 0` 时，使用 `UIGraphicsImageRenderer`（`scale = UIScreen.mainScreen.scale`、`opaque = NO`）调用 `[self.view.layer renderInContext:ctx.CGContext]`（不受父视图 `0×0` 裁剪影响）生成透明高清 `UIImage`，并在首次挂载或更新后追加约 `120ms` 的可取消延迟补拍以覆盖子图层异步绘制；卸载时取消全部待执行 block。
+  - `LynxMapUI` 将 prop `markers` 与子节点 `_childMarkerUIs` 合并同步给 `LynxAMapProviderAdapter`（继续遵守 200 点普通 Marker 上限，且绝不把 `customSnapshotImage` 序列化回 JS）。adapter 渲染时设置 `annotationView.image`、`centerOffset = CGPointMake((0.5 - anchor.x) * size.width, (0.5 - anchor.y) * size.height)`、`zIndex`、`alpha`、`draggable`、`enabled = clickEnabled`、`canShowCallout = NO`，并在属性或快照变更时**原地更新已有 `MAAnnotationView`**，确保 `refreshMarker` 与选中态切换即时生效。
+- **Android（`android/lynx-map`：`LynxMapMarkerUI.kt`、`LynxMapMarkerUIPropsSetter.kt`、`LynxMapMarkerUIMethodInvoker.kt`、`LynxMapUI.kt`、`LynxMapRuntime.kt` / `LynxMapBehavior.kt`、`consumer-rules.pro`）**：
+  - 注册 tag `"lynx-map-marker"`，`LynxMapUI` 与 `LynxMapMarkerUI` 均升级为 Lynx 4.3 `LynxUIGroup` / `UIGroup<FrameLayout>` 容器以承载 ReactLynx JSX 子树，并配套手写 `$$PropsSetter` / `$$MethodInvoker` 及 `consumer-rules.pro` `-keep` 规则。
+  - `LynxMapUI` 内置 `MarkerStagingLayout`：`dispatchDraw(canvas)` 留空（零屏幕鬼影像素）、`dispatchTouchEvent(ev)` 恒返回 `false`（不抢占地图触摸手势），挂入其中的 `LynxMapMarkerUI.view` 正常 attach 到 Window 并完成 measure/layout。
+  - 当子节点宽高有效时通过 `Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)` + `view.draw(Canvas(bitmap))` 执行离屏 `Canvas` 快照并经 `BitmapDescriptorFactory.fromBitmap(bitmap)` 交由高德 `AMap` 渲染；主线程 `Handler` 合并调度并追加约 `120ms` 可取消补拍（覆盖 Fresco `<image>` 异步首帧），`destroy()` 清理全部 Runnable，且不对仍可能被 AMap `BitmapDescriptor` 引用的旧 Bitmap 调用 `recycle()` 防原生崩溃；更新时通过 `marker.setIcon(...)` / `setAnchor(...)` / `setZIndex(...)` / `setAlpha(...)` 原地刷新。
+
+### Props / Events / UIMethod 契约
+
+- **Props**：
+  - `marker-id` / `id`（ReactLynx `id`）：Marker 唯一标识，未传时回退为原生节点 `sign`。
+  - `position` / `coordinate`（ReactLynx `position`）：支持 `{ latitude, longitude }`、`{ lat, lng }` 或 `[lat, lng]`。
+  - `anchor`：锚点 `[x, y]` 或 `{ x, y }`，默认 `[0.5, 1.0]`（底部中心对齐坐标点）。
+  - `z-index`（`zIndex`）、`alpha` / `opacity`（`alpha`，默认 `1.0`）、`enable-click`（`enableClick`，默认 `true`）、`draggable`（默认 `false`）、`selected`（默认 `false`）。
+- **Events**：
+  - `clickmarker`（ReactLynx `onClickMarker`）：当点击命中 `enableClick == true` 的 `<lynx-map-marker>` 时，子节点派发 `{ id, markerId, latitude, longitude }`，同时保留父 `<lynx-map>` 的 `markertap` 事件。
+- **UIMethod**：
+  - `refreshMarker`：通过 `<LynxMapMarker ref>` 暴露的 `refreshMarker(): Promise<{ ok: boolean; width?: number; height?: number }>`（底层调用 `lynx.createSelectorQuery().select('#' + domId).invoke({ method: 'refreshMarker', ... })`），立即重拍离屏位图并原地刷新高德标注，用于动态报价、选中样式变化或异步图片就绪后的主动刷新。
+
+```tsx
+<LynxMap style={{ width: '100%', height: '100%' }} center={center} zoom={12}>
+  <LynxMapMarker
+    ref={markerRef}
+    id="airport-t3"
+    position={{ latitude: 40.0799, longitude: 116.6031 }}
+    anchor={[0.5, 1]}
+    selected={selectedId === 'airport-t3'}
+    onClickMarker={(detail) => setSelectedId(detail.id)}
+  >
+    <view className="price-bubble">
+      <text className="price-text">¥288</text>
+      <text className="label-text">首都机场 T3</text>
+    </view>
+  </LynxMapMarker>
+</LynxMap>
+```
+
+> **验收状态说明（Wave 2 `verifier-v3` 已完成双端实机验收）**：`<lynx-map-marker>` 双端原生实现、ReactLynx `<LynxMapMarker>` 封装、单元测试（`map-marker.test.ts` 8/8 PASS，Playground 全量 29 文件 / 537 用例 PASS）、独立示范页 `map-custom-marker.lynx.bundle`（152.8 kB）以及 Playground / 双端原生 Launcher 入口均已通过全链路编译与双端模拟器实机视觉核验：
+> - **iOS Simulator（`iPhone 17`, iOS 27.0, `LynxShell.app` 内存注入高德 Key + `--lynx-map-consent-granted`）**：高德北京矢量底图与蓝色示范路线清晰渲染，`AMap Ready` 就绪，5 个纯 JSX 气泡大头针（`首都机场 T3`、`三里屯商圈`、`国贸 CBD`、`王府井大街`、`天坛公园`）Retina 高清快照显示，左上角 `_markerStagingView` **零残影鬼影**；点击「动态刷新报价 (`refreshMarker`)」后诊断栏实时更新为 `refreshMarker: 5次 (138×74)`、`最近事件: refreshMarker#R2 (ok 5/5) · 报价轮次 R2`，5 个大头针价格与状态徽章原地无闪烁重绘。
+> - **Android Emulator（`emulator-5554`, API 26, `com.hugboga.custom` `kmpCapp` 签名 APK）**：高德底图 `AMap Ready` 就绪，5 个 JSX 自定义气泡大头针与圆环锚点清晰渲染，左上角 `MarkerStagingLayout` **零残影鬼影**，`adb logcat` 零崩溃/零 ANR；点击 `refreshMarker` 后诊断栏更新为 `refreshMarker: 5次 (362×194)`、`最近事件: refreshMarker#R2 (ok 5/5) · 报价轮次 R2`。联调中将气泡底部指针由 `transform: rotate(45deg)` + 单侧边框替换为对称四边圆环锚点 `.mcm-pin-anchor`（`flatten={false}`），消除了 Lynx Android 扁平节点单侧边框在离屏软件 `Canvas(Bitmap)` 上的斜向多边形伪影。
+
 ## Demo 与性能验收
 
 Playground 的“地图能力”分类提供独立的 API 验收入口，场景清单中的卡片也会跳转到同一页面：
@@ -126,6 +175,7 @@ Playground 的“地图能力”分类提供独立的 API 验收入口，场景�
 12. **Marker 性能与大场景**：固定 seed 生成 20/50/100/200 个合法普通 Marker，提供首次批量创建、No-op、全量替换、全量移动、局部 1% 更新和 10 次 burst；201/500/1000/5000 可以点击执行合约层拒绝检查，只作为超过普通 Marker 上限的边界，不会送入原生 adapter。
 13. **高德定位 SDK**：`getCurrentLocation` 单次定位、`startLocation`/`stopLocation` 连续定位、权限状态和定位点回填地图；页面退出时自动停止连续定位。
 14. **场景详情页**：暂未接通的能力进入详情页执行边界检查，返回链路和安全区布局保持一致，不返回假成功。
+15. **高德地图 `<LynxMapMarker>`（JSX 自定义气泡大头针，`map-custom-marker.lynx.bundle`）**：展示北京核心商圈/接送机示范路线与 5 个纯 ReactLynx JSX 气泡大头针，已在 iOS Simulator（`iPhone 17`, iOS 27.0）与 Android Emulator（`emulator-5554`）完成双端实机截图验收（`AMap Ready`、左上角零鬼影、`refreshMarker` `ok 5/5` 原地重绘报价与状态徽章、`fitBounds` 全览与顶部导航栏安全区无遮挡均 **PASS**）。
 
 定位服务的原生方法通过 `LynxMapLocationModule` 暴露：`getCurrentLocation(optionsJSON)`、`startLocation(optionsJSON)`、`stopLocation()` 和 `getAuthorizationStatus()`。`optionsJSON` 只允许 `withReGeocode`、`desiredAccuracy`、`distanceFilter`、`locationTimeout`、`reGeocodeTimeout`，并在原生侧做范围校验。连续定位事件使用 `lynxMapLocation`，权限变化使用 `lynxMapLocationAuthorization`，错误使用 `lynxMapLocationError`；事件 detail 不携带设备标识或高德对象。
 

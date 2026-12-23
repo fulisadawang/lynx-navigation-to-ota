@@ -9,6 +9,12 @@
 与真实 proxy 终态形成原生闭环；旧 Shell 媒体通过中性 Host SPI 复用 Cap 后端。
 业务导航仍由 Lynx 自绘。2026-10-05 本轮完成的是源码与独立审查，不是构建或设备证明。
 
+导航调用成功只代表 Shell 接受并提交了原生导航事务。Bundle 的解析和执行由 Lynx Runtime
+负责，随包 Embedded 资源由 Registry 负责，远程 OTA 的选择、校验、current/previous 和
+回滚由 OTA Runtime 负责。`route lazy` 或 `prepareRoute` 的短时预取不会改变 OTA Store，
+也不代表已创建 Release。宿主仍须提供真实的 Activity、UIViewController、Ability/Window
+和生命周期接线，通用 Module 不猜测业务 TabBar 或 App 首页。
+
 ## 1. 架构
 
 ```text

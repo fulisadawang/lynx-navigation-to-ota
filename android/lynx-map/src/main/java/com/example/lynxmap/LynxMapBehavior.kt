@@ -8,3 +8,8 @@ import com.lynx.tasm.behavior.ui.LynxUI
 class LynxMapBehavior : Behavior("lynx-map") {
     override fun createUI(context: LynxContext): LynxUI<*> = LynxMapUI(context)
 }
+
+/** `lynx-map-marker` 的每个 Lynx View 独立 Behavior。 */
+class LynxMapMarkerBehavior : Behavior("lynx-map-marker") {
+    override fun createUI(context: LynxContext): LynxUI<*> = LynxMapMarkerUI(context)
+}

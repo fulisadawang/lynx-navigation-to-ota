@@ -100,6 +100,7 @@ class LynxShellActivity : AppCompatActivity() {
     /** 当前 generation 交付给 Lynx 的 Bundle 元数据；首屏健康确认只消费一次。 */
     private var bundleRuntimeMetadata: Map<String, Any>? = null
     private var firstScreenReadyGeneration: Long? = null
+    private var fullyDrawnReported = false
     private var loadFailureHandledGeneration: Long? = null
     private var otaHealthGate = LynxOtaHealthGate()
     private var healthFuture: Future<*>? = null
@@ -501,6 +502,10 @@ class LynxShellActivity : AppCompatActivity() {
                     )
                     if (actualFirstFrame && firstScreenReadyGeneration != generation) {
                         firstScreenReadyGeneration = generation
+                        if (!fullyDrawnReported) {
+                            fullyDrawnReported = true
+                            runCatching { reportFullyDrawn() }
+                        }
                         otaHealthGate.markFirstScreen()
                         updateDebugOtaState("ready")
                         confirmCandidateHealthyIfNeeded(generation)

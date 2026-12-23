@@ -29,8 +29,8 @@ android {
 }
 
 dependencies {
-    implementation("org.lynxsdk.lynx:lynx:4.1.0")
-    implementation("org.lynxsdk.lynx:lynx-jssdk:4.1.0")
+    implementation("org.lynxsdk.lynx:lynx:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-jssdk:4.3.0")
     // 与 iOS 11.2.100 能力线对齐；最终设备/模拟器 ABI 仍以高德分发包为准。
     implementation("com.amap.api:3dmap-location-search:11.2.100_loc11.2.100_sea9.8.1")
 }

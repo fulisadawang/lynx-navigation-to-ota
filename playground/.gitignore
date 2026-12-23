@@ -1,4 +1,5 @@
 node_modules/
 dist/
+dist-external-bundle/
 .rspeedy/
 *.hot-update.*

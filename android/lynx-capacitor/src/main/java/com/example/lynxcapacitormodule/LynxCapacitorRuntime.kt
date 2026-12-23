@@ -202,6 +202,8 @@ object LynxCapacitorRuntime : Application.ActivityLifecycleCallbacks {
                             NativeVideoCaptureCapabilities.dispatch(activity, methodName, options, complete)
                         pluginId == "Geolocation" && methodName == "getCurrentPosition" ->
                             NativeGeolocationCapabilities.dispatch(activity, methodName, options, complete)
+                        pluginId == "Biometrics" ->
+                            NativeBiometricsCapabilities.dispatch(activity, methodName, options, complete)
                         pluginId == "CapacitorBarcodeScanner" && methodName == "scanBarcode" ->
                             NativeBarcodeCapabilities.dispatch(activity, methodName, options, complete)
                         else -> false
@@ -384,6 +386,13 @@ object LynxCapacitorRuntime : Application.ActivityLifecycleCallbacks {
     private fun exceptionResult(error: Exception): JSONObject = nativeFailure(
         if (error is NativeBudgetExceeded) error.code else if (error is NativeCallCancelled) "HOST_DESTROYED" else "NATIVE_ERROR",
         error.message ?: "Android 原生调用失败")
+
+    /** 返回调用方上下文对应的存活 Activity，或当前已附着的前台 Activity。 */
+    fun activeActivity(context: Context? = null): Activity? {
+        val fromContext = context?.let { activityForContext(it) }
+        if (fromContext != null) return fromContext
+        return currentActivity.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+    }
 
     private fun activityForContext(context: Context): Activity? {
         var current = context

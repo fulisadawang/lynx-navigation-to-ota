@@ -67,7 +67,12 @@ def config(path):
         raise ReleaseError("sdkApi必须为明确的目标SDK整数")
     if not isinstance(harmony.get("gfxVersion"), str) or not SEMVER.fullmatch(harmony["gfxVersion"]):
         raise ReleaseError("gfxVersion必须为有效版本")
-    if harmony["gfxVersion"] != value["lynxVersion"]:
+    # 旧发行包三端共用顶层版本，新发行包按鸿蒙实际发布的 OHPM 版本校验。
+    for field in ("lynxVersion", "primjsVersion"):
+        harmony.setdefault(field, value[field])
+        if not isinstance(harmony[field], str) or not SEMVER.fullmatch(harmony[field]):
+            raise ReleaseError(f"鸿蒙发行描述的{field}必须为有效版本")
+    if harmony["gfxVersion"] != harmony["lynxVersion"]:
         raise ReleaseError("Gfx ABI版本必须与冻结Lynx版本一致")
     frozen = harmony.get("gfxSha256")
     if not isinstance(frozen, dict) or set(frozen) != {"arm64-v8a", "x86_64"}:
@@ -148,16 +153,16 @@ def prepare(args):
                     raise ReleaseError("Shell源码Gfx依赖与冻结ABI不一致")
                 metadata["dependencies"][key] = value["harmony"]["gfxVersion"]
             elif key.startswith("@lynx/"):
-                if dependency != value["lynxVersion"]:
+                if dependency != value["harmony"]["lynxVersion"]:
                     raise ReleaseError(f"不能隐式升级源码SDK依赖：{key}")
-                metadata["dependencies"][key] = value["lynxVersion"]
+                metadata["dependencies"][key] = value["harmony"]["lynxVersion"]
             elif isinstance(dependency, str) and "@param:" in dependency:
                 raise ReleaseError(f"未解析的依赖参数：{key}")
         metadata["devDependencies"] = {}
         write_object(target / "oh-package.json5", metadata)
 
     parameters = read_object(repo / "harmony" / "parameter.json")
-    if parameters.get("dependencies", {}).get("primjs_version") != value["primjsVersion"]:
+    if parameters.get("dependencies", {}).get("primjs_version") != value["harmony"]["primjsVersion"]:
         raise ReleaseError("PrimJS源码参数与冻结发行SDK不一致")
 
     source_profile = read_object(repo / "harmony" / "build-profile.json5")
@@ -175,7 +180,7 @@ def prepare(args):
     write_object(output / "build-profile.json5", profile)
     write_object(output / "oh-package.json5", {
         "name": "lynx-native-har-release-stage", "version": value["version"], "modelVersion": "5.0.0",
-        "dependencies": {"@lynx/primjs": value["primjsVersion"]},
+        "dependencies": {"@lynx/primjs": value["harmony"]["primjsVersion"]},
         "overrides": {"@lynx/gfx": "file:./lynx_gfx"}, "devDependencies": {},
     })
     copy_source(repo / "harmony" / "hvigorfile.ts", output / "hvigorfile.ts")
@@ -294,7 +299,7 @@ def validate_har(path, module, value):
                         raise ReleaseError(f"{module}内部file依赖未进入HAR：{key}")
                 if key == "@lynx/gfx" and dependency != value["harmony"]["gfxVersion"]:
                     raise ReleaseError("Shell Gfx依赖必须为发行ABI固定版本")
-                if key.startswith("@lynx/") and key != "@lynx/gfx" and dependency != value["lynxVersion"]:
+                if key.startswith("@lynx/") and key != "@lynx/gfx" and dependency != value["harmony"]["lynxVersion"]:
                     raise ReleaseError(f"{module} Lynx依赖未固定SDK版本：{key}")
         if module == "lynx_gfx":
             for abi in ("arm64-v8a", "x86_64"):

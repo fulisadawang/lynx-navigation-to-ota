@@ -28,7 +28,7 @@ def config():
         raise ValueError("原生发布 tag 前缀必须为 native-v")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", data["repository"]):
         raise ValueError("GitHub repository 必须为 owner/repo")
-    if data["harmony"]["gfxVersion"] != data["lynxVersion"]:
+    if data["harmony"]["gfxVersion"] != data["harmony"]["lynxVersion"]:
         raise ValueError("gfx 与 Lynx Core 必须为同一 ABI 版本")
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+", data["android"]["groupId"]):
         raise ValueError("Maven groupId 必须为合法小写命名空间")
@@ -63,7 +63,7 @@ def check_versions(data):
         if package["version"] != data["version"]:
             raise ValueError(f"{module} 未同步到 {data['version']}")
     parameter = json.loads((ROOT / "harmony/parameter.json").read_text())
-    if parameter["dependencies"] != {"lynx_version": data["lynxVersion"], "primjs_version": data["primjsVersion"]}:
+    if parameter["dependencies"] != {"lynx_version": data["harmony"]["lynxVersion"], "primjs_version": data["harmony"]["primjsVersion"]}:
         raise ValueError("发布配置与已安装的 Harmony 引擎版本不一致")
 
 

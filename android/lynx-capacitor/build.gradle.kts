@@ -31,10 +31,14 @@ android {
 dependencies {
     // 宿主 LynxShell 提供 Lynx 运行时；本 Module 只使用 Android framework 和自有 dispatcher。
     // 宿主 LynxShell 提供 4.1 Runtime；此 Module 继续只编译引用，不打包第二份 Runtime。
-    compileOnly("org.lynxsdk.lynx:lynx:4.1.0")
+    compileOnly("org.lynxsdk.lynx:lynx:4.3.0")
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.camera:camera-camera2:1.5.1")
     implementation("androidx.camera:camera-lifecycle:1.5.1")
     implementation("androidx.camera:camera-view:1.5.1")

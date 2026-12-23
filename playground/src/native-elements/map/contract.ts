@@ -1,3 +1,5 @@
+import type { ReactNode } from '@lynx-js/react'
+
 export interface LynxMapCoordinate {
   latitude: number
   longitude: number
@@ -218,6 +220,7 @@ export interface LynxMapNativeElementProps {
   bindmasspointtap?: (event: LynxMapEvent<LynxMapMassPointTapDetail>) => void
   bindlongpress?: (event: LynxMapEvent<LynxMapLongPressDetail>) => void
   bindregionchange?: (event: LynxMapEvent<LynxMapRegionChangeDetail>) => void
+  children?: ReactNode
 }
 
 declare global {

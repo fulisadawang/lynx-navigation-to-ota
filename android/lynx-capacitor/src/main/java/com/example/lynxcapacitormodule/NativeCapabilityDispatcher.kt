@@ -55,6 +55,8 @@ object NativeCapabilityDispatcher {
         return runCatching {
             when (pluginId) {
                 "Device" -> device(activity, methodName)
+                "Biometrics" -> NativeBiometricsCapabilities.dispatchSync(activity, methodName)
+                    ?: failure("UNSUPPORTED", "$pluginId.$methodName 需要异步调用入口")
                 "App" -> app(activity, methodName)
                 "AppLauncher" -> appLauncher(activity, methodName, options)
                 "Preferences" -> preferences(activity, methodName, options)

@@ -70,6 +70,33 @@ public final class ShellTemplateProvider: NSObject, LynxTemplateProvider {
         session.invalidateAndCancel()
     }
 
+    /**
+     * 普通页面也必须给 Lynx 配置本地资源 Fetcher。
+     * `fetchBundle/loadScript` 的 external section 不会复用主模板 Provider，
+     * 没有 GenericResourceFetcher 时，Bundle 资源会在 LazyBundleLoader 处丢失。
+     */
+    func makeResourceFetcher() -> LynxLocalResourceFetcher {
+        LynxLocalResourceFetcher(
+            provider: self,
+            resolver: { [weak self] url, completion in
+                guard let self else {
+                    completion(nil, NSError(
+                        domain: "LynxShellResource",
+                        code: 499,
+                        userInfo: [NSLocalizedDescriptionKey: "资源 Provider 已销毁"]
+                    ))
+                    return
+                }
+                self.loadTemplate(withUrl: url) { data, error in
+                    completion(data as? Data, error)
+                }
+            },
+            localURL: { [weak self] url in
+                self?.localResourceURL(url)
+            }
+        )
+    }
+
     public func loadTemplate(
         withUrl url: String!,
         onComplete callback: LynxTemplateLoadBlock!
@@ -301,7 +328,7 @@ public final class ShellTemplateProvider: NSObject, LynxTemplateProvider {
     }
 
     private func normalizedAssetPath(_ rawURL: String) throws -> String {
-        let prefixes = ["assets://", "file://lynx?local://"]
+        let prefixes = ["asset:///", "assets://", "file://lynx?local://"]
         var path = rawURL
         for prefix in prefixes where path.lowercased().hasPrefix(prefix) {
             path.removeFirst(prefix.count)
@@ -323,6 +350,15 @@ public final class ShellTemplateProvider: NSObject, LynxTemplateProvider {
         return path
     }
 
+    private func localResourceURL(_ rawURL: String) -> URL? {
+        guard !RemoteBundlePolicy.isRemote(rawURL) else { return nil }
+        do {
+            return try resolveLocalBundle(try normalizedAssetPath(rawURL))
+        } catch {
+            return nil
+        }
+    }
+
     private func resolveLocalBundle(_ path: String) throws -> URL {
         if let exact = bundleURL(for: path) { return exact }
         // 兼容 Explorer 常见的 local://main.lynx.bundle 根路径写法。
@@ -340,7 +376,24 @@ public final class ShellTemplateProvider: NSObject, LynxTemplateProvider {
         let filename = nsPath.lastPathComponent as NSString
         let name = filename.deletingPathExtension
         let ext = filename.pathExtension.isEmpty ? nil : filename.pathExtension
-        return Bundle.main.url(forResource: name, withExtension: ext, subdirectory: directory)
+        if let bundled = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: directory) {
+            return bundled
+        }
+        // LynxShellE2EHost can run with a bundle resource directory whose
+        // generated Bundle resource index does not expose nested files to
+        // Bundle.url(forResource:subdirectory:). The path has already passed
+        // the traversal check in normalizedAssetPath, so resolving from the
+        // app root is an equivalent local-resource lookup.
+        let directCandidates = [
+            Bundle.main.bundleURL.appendingPathComponent(path),
+            Bundle(for: ShellTemplateProvider.self).bundleURL.appendingPathComponent(path)
+        ]
+        if let direct = directCandidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
+            return direct
+        }
+        NSLog("[LynxShell] local bundle lookup failed path=%@ main=%@ provider=%@", path,
+              Bundle.main.bundlePath, Bundle(for: ShellTemplateProvider.self).bundlePath)
+        return nil
     }
 
     private func completeSuccess(_ data: Data, url: String, callback: @escaping LynxTemplateLoadBlock) {

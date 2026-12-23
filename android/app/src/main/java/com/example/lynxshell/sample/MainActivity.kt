@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     "本机 TEST · template / 10020000；主 Bundle 与 Async Bundle 经 OTA 下载，中英文随各自 Bundle。"
                 }
+            findViewById<View>(R.id.canvas_demo_card).visibility = View.GONE
             findViewById<MaterialButton>(R.id.open_playground_button).visibility = View.GONE
             findViewById<MaterialButton>(R.id.open_native_tab_demo_button).visibility = View.GONE
             findViewById<MaterialButton>(R.id.open_monitoring_acceptance_button).visibility = View.GONE
@@ -69,6 +70,42 @@ class MainActivity : AppCompatActivity() {
                 findViewById<MaterialButton>(R.id.manual_sync_all_ota_button).visibility = View.GONE
                 findViewById<MaterialButton>(R.id.clear_ota_button).visibility = View.GONE
             }
+        }
+
+        findViewById<MaterialButton>(R.id.open_canvas_solar_system_button).setOnClickListener {
+            openDirectCanvasDemo("canvas-solar-system.lynx.bundle", "Solar System", immersive = true)
+        }
+
+        findViewById<MaterialButton>(R.id.open_canvas_element_button).setOnClickListener {
+            openDirectCanvasDemo("canvas-element.lynx.bundle", "Canvas Element")
+        }
+
+        findViewById<MaterialButton>(R.id.open_canvas_2d_button).setOnClickListener {
+            openDirectCanvasDemo("canvas-2d.lynx.bundle", "Canvas 2D")
+        }
+
+        findViewById<MaterialButton>(R.id.open_canvas_e2e_button).setOnClickListener {
+            openDirectCanvasDemo("canvas-e2e.lynx.bundle", "Canvas E2E")
+        }
+
+        findViewById<MaterialButton>(R.id.open_web_native_capabilities_button).setOnClickListener {
+            openDirectCanvasDemo("web-native-capabilities.lynx.bundle", "Web 标准 & 30+ 原生能力验收")
+        }
+
+        findViewById<MaterialButton>(R.id.open_svg_charts_button).setOnClickListener {
+            openDirectCanvasDemo("svg-charts.lynx.bundle", "SVG 图表 & Glass / XElement 增强")
+        }
+
+        findViewById<MaterialButton>(R.id.open_map_custom_marker_button).setOnClickListener {
+            openDirectCanvasDemo("map-custom-marker.lynx.bundle", "高德地图 <LynxMapMarker>（JSX 自定义气泡大头针）")
+        }
+
+        findViewById<MaterialButton>(R.id.open_ai_markdown_stream_button).setOnClickListener {
+            openDirectCanvasDemo("ai-markdown-stream.lynx.bundle", "AI 流式助手（原生 <markdown> + SSE 打字机）")
+        }
+
+        findViewById<MaterialButton>(R.id.open_local_playground_button).setOnClickListener {
+            openLocalPlaygroundHome()
         }
 
         findViewById<MaterialButton>(R.id.open_playground_button).setOnClickListener {
@@ -144,9 +181,6 @@ class MainActivity : AppCompatActivity() {
             openSidecarDevicePage()
             return
         }
-        if (!intent.getBooleanExtra("lynx_shell.show_native_launcher", false) && savedInstanceState == null) {
-            openOtaAcceptanceHome()
-        }
     }
 
     /** 冷启动只展示原生入口；等待 Application 的一次同步，不额外发起 latest。 */
@@ -181,6 +215,40 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { startActivity(Intent(this@MainActivity, NativeTabDemoActivity::class.java)) }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
+    }
+
+    private fun openDirectCanvasDemo(bundleName: String, title: String, immersive: Boolean = false) {
+        val result = LynxRouter.open(
+            context = this,
+            bundle = "assets://bundles/$bundleName",
+            params = mapOf("source" to "android-canvas-launcher"),
+            options = mapOf(
+                "title" to title,
+                "fullscreen" to immersive,
+                "showToolbar" to !immersive,
+                "backGestureEnabled" to true,
+            ),
+        )
+        if (!result.isSuccess) {
+            Toast.makeText(this, result.message ?: "无法打开 $title", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openLocalPlaygroundHome() {
+        val result = LynxRouter.open(
+            context = this,
+            bundle = "assets://bundles/main.lynx.bundle",
+            params = mapOf("source" to "android-local-playground-home"),
+            options = mapOf(
+                "title" to "Playground 本地首页",
+                "fullscreen" to true,
+                "showToolbar" to false,
+                "backGestureEnabled" to true,
+            ),
+        )
+        if (!result.isSuccess) {
+            Toast.makeText(this, result.message ?: "无法打开本地 Playground 首页", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun openOtaAcceptanceHome() {

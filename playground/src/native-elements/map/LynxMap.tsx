@@ -2,6 +2,7 @@ import {
   forwardRef,
   useImperativeHandle,
   useMemo,
+  type ReactNode,
 } from '@lynx-js/react'
 import {
   normalizeMarkers,
@@ -100,6 +101,7 @@ export interface LynxMapProps {
   onMassPointTap?: (detail: LynxMapMassPointTapDetail) => void
   onLongPress?: (detail: LynxMapLongPressDetail) => void
   onRegionChange?: (detail: LynxMapRegionChangeDetail) => void
+  children?: ReactNode
 }
 
 export type { LynxMapMarkerIcon, LynxMapMarkerView }
@@ -207,6 +209,8 @@ export const LynxMap = forwardRef<LynxMapRef, LynxMapProps>((props, ref) => {
       bindmasspointtap={(event: LynxMapEvent<LynxMapMassPointTapDetail>) => props.onMassPointTap?.(event.detail)}
       bindlongpress={(event: LynxMapEvent<LynxMapLongPressDetail>) => props.onLongPress?.(event.detail)}
       bindregionchange={(event: LynxMapEvent<LynxMapRegionChangeDetail>) => props.onRegionChange?.(event.detail)}
-    />
+    >
+      {props.children}
+    </lynx-map>
   )
 })

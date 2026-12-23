@@ -64,6 +64,7 @@ public struct OtaStoredSelection: Codable, Equatable, Sendable {
     public let minAppVersion: String?
     public let maxAppVersion: String?
     public let nativeProtocolVersionRange: OtaReleaseVersionRange?
+    public let canvasCapabilityVersionRange: OtaReleaseVersionRange?
 
     public init(latest: OtaLatestBundleList, context: OtaUserContext) throws {
         try self.init(validatingProtocol: latest, context: context)
@@ -84,6 +85,7 @@ public struct OtaStoredSelection: Codable, Equatable, Sendable {
         versionCodeRange = latest.versionCodeRange; lynxSdkRange = latest.lynxSdkRange
         minAppVersion = latest.minAppVersion; maxAppVersion = latest.maxAppVersion
         nativeProtocolVersionRange = latest.nativeProtocolVersionRange
+        canvasCapabilityVersionRange = latest.canvasCapabilityVersionRange
         try OtaSelectionValidation.validateCodeRange(versionCodeRange)
         try OtaSelectionValidation.validateSDKRange(lynxSdkRange)
     }
@@ -96,6 +98,7 @@ public struct OtaStoredSelection: Codable, Equatable, Sendable {
             && OtaSelectionValidation.matchesVersion(context.lynxSdkVersion, range: lynxSdkRange, strict: true)
             && OtaSelectionValidation.matchesVersion(context.appVersion, range: .init(min: minAppVersion, max: maxAppVersion))
             && OtaSelectionValidation.matchesVersion(context.nativeProtocolVersion, range: nativeProtocolVersionRange)
+            && OtaSelectionValidation.matchesVersion(context.canvasCapabilityVersion, range: canvasCapabilityVersionRange)
     }
 }
 
@@ -149,6 +152,7 @@ public struct OtaUserContext: Equatable, Sendable {
     public let lynxSdkVersion: String?
     public let appVersion: String
     public let nativeProtocolVersion: String?
+    public let canvasCapabilityVersion: String?
     public var selectionEnabled: Bool { versionCode != nil }
 }
 
@@ -291,10 +295,20 @@ final class OtaUserContextBox: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         if let initializationError { throw initializationError }
         let audience = OtaSelectionValidation.digest([installationSalt, configuration.environment.rawValue, configuration.app.rawValue, userId.map { "user:" + $0 } ?? "anonymous"])
-        let contextKey = OtaSelectionValidation.digest([audience, configuration.platform.rawValue, code ?? "legacy", sdk ?? "", configuration.appVersion, configuration.nativeProtocolVersion ?? ""])
+        let contextKey = OtaSelectionValidation.digest([
+            audience,
+            configuration.platform.rawValue,
+            code ?? "legacy",
+            sdk ?? "",
+            configuration.appVersion,
+            configuration.nativeProtocolVersion ?? "",
+            configuration.canvasCapabilityVersion ?? "",
+        ])
         return OtaUserContext(userId: userId, identityEpoch: epoch, audienceKey: audience, clientContextKey: contextKey,
                               env: configuration.environment, app: configuration.app, platform: configuration.platform,
-                              versionCode: code, lynxSdkVersion: sdk, appVersion: configuration.appVersion, nativeProtocolVersion: configuration.nativeProtocolVersion)
+                              versionCode: code, lynxSdkVersion: sdk, appVersion: configuration.appVersion,
+                              nativeProtocolVersion: configuration.nativeProtocolVersion,
+                              canvasCapabilityVersion: configuration.canvasCapabilityVersion)
     }
 
     private func loadSalt() throws -> String {

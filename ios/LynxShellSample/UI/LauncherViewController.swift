@@ -80,19 +80,23 @@ final class LauncherViewController: UIViewController {
         contentStack.addArrangedSubview(titleLabel)
 
         let introLabel = makeLabel(
-            text: "默认进入 OTA 验收首页；Playground 首页和原生 Tab Demo 也可从这里打开。",
+            text: "直接点击下方入口体验 Canvas / WebGL2 / Three.js 示例，或进入 OTA 验收与 Playground。",
             style: .body
         )
         introLabel.textColor = .secondaryLabel
         contentStack.setCustomSpacing(8, after: titleLabel)
         contentStack.addArrangedSubview(introLabel)
 
+        let canvasCard = makeCanvasDemoCard()
+        contentStack.setCustomSpacing(20, after: introLabel)
+        contentStack.addArrangedSubview(canvasCard)
+
         let otaHomeButton = makeButton(
             title: "打开 OTA 验收首页",
             filled: true,
             action: #selector(openOtaAcceptanceHome)
         )
-        contentStack.setCustomSpacing(28, after: introLabel)
+        contentStack.setCustomSpacing(20, after: canvasCard)
         contentStack.addArrangedSubview(otaHomeButton)
 
         let ecommerceTestButton = makeButton(
@@ -170,6 +174,123 @@ final class LauncherViewController: UIViewController {
         LynxDebugTool.present(from: self)
     }
 #endif
+
+    private func makeCanvasDemoCard() -> UIView {
+        let card = UIView()
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.backgroundColor = .secondarySystemGroupedBackground
+        card.layer.cornerRadius = 16
+        card.layer.cornerCurve = .continuous
+        card.layer.borderWidth = 2
+        card.layer.borderColor = UIColor.systemPurple.cgColor
+
+        let stack = UIStackView()
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.spacing = 0
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20),
+        ])
+
+        let titleLabel = makeLabel(text: "Canvas / WebGL2 / Three.js 演示", style: .title2, weight: .bold)
+        titleLabel.accessibilityTraits = .header
+        stack.addArrangedSubview(titleLabel)
+
+        let subtitleLabel = makeLabel(
+            text: "AngularLynx 1:1 移植示例，进入后可点左上角返回。",
+            style: .subheadline
+        )
+        subtitleLabel.textColor = .secondaryLabel
+        stack.setCustomSpacing(6, after: titleLabel)
+        stack.addArrangedSubview(subtitleLabel)
+
+        let solarButton = makeButton(
+            title: "Solar System（3D 太阳系浑天仪）",
+            filled: true,
+            action: #selector(openCanvasSolarSystem)
+        )
+        solarButton.accessibilityIdentifier = "open-canvas-solar-system"
+        stack.setCustomSpacing(16, after: subtitleLabel)
+        stack.addArrangedSubview(solarButton)
+
+        let elementButton = makeButton(
+            title: "Canvas Element（Three.js 光照软阴影）",
+            filled: false,
+            action: #selector(openCanvasElement)
+        )
+        elementButton.accessibilityIdentifier = "open-canvas-element"
+        stack.setCustomSpacing(10, after: solarButton)
+        stack.addArrangedSubview(elementButton)
+
+        let canvas2DButton = makeButton(
+            title: "Canvas 2D（渐变图表 · 签名 PNG · 2D 纹理）",
+            filled: false,
+            action: #selector(openCanvas2D)
+        )
+        canvas2DButton.accessibilityIdentifier = "open-canvas-2d"
+        stack.setCustomSpacing(10, after: elementButton)
+        stack.addArrangedSubview(canvas2DButton)
+
+        let canvasE2EButton = makeButton(
+            title: "Canvas E2E（WebGL2 / 2D / Bitmap 验收）",
+            filled: false,
+            action: #selector(openCanvasE2E)
+        )
+        canvasE2EButton.accessibilityIdentifier = "open-canvas-e2e"
+        stack.setCustomSpacing(10, after: canvas2DButton)
+        stack.addArrangedSubview(canvasE2EButton)
+
+        let webNativeCapabilitiesButton = makeButton(
+            title: "Web 标准 & 30+ 原生能力验收",
+            filled: false,
+            action: #selector(openWebNativeCapabilities)
+        )
+        webNativeCapabilitiesButton.accessibilityIdentifier = "open-web-native-capabilities"
+        stack.setCustomSpacing(10, after: canvasE2EButton)
+        stack.addArrangedSubview(webNativeCapabilitiesButton)
+
+        let svgChartsButton = makeButton(
+            title: "SVG 图表 & Glass / XElement 增强",
+            filled: false,
+            action: #selector(openSvgCharts)
+        )
+        svgChartsButton.accessibilityIdentifier = "open-svg-charts"
+        stack.setCustomSpacing(10, after: webNativeCapabilitiesButton)
+        stack.addArrangedSubview(svgChartsButton)
+
+        let mapCustomMarkerButton = makeButton(
+            title: "高德地图 <LynxMapMarker>（JSX 自定义气泡大头针）",
+            filled: false,
+            action: #selector(openMapCustomMarker)
+        )
+        mapCustomMarkerButton.accessibilityIdentifier = "open-map-custom-marker"
+        stack.setCustomSpacing(10, after: svgChartsButton)
+        stack.addArrangedSubview(mapCustomMarkerButton)
+
+        let aiMarkdownStreamButton = makeButton(
+            title: "AI 流式助手（原生 <markdown> + SSE 打字机）",
+            filled: false,
+            action: #selector(openAiMarkdownStream)
+        )
+        aiMarkdownStreamButton.accessibilityIdentifier = "open-ai-markdown-stream"
+        stack.setCustomSpacing(10, after: mapCustomMarkerButton)
+        stack.addArrangedSubview(aiMarkdownStreamButton)
+
+        let localPlaygroundButton = makeButton(
+            title: "打开本地 Playground 首页（含 Canvas 分类）",
+            filled: false,
+            action: #selector(openLocalPlaygroundHome)
+        )
+        localPlaygroundButton.accessibilityIdentifier = "open-local-playground"
+        stack.setCustomSpacing(10, after: aiMarkdownStreamButton)
+        stack.addArrangedSubview(localPlaygroundButton)
+
+        return card
+    }
 
     private func makeOtaCard() -> UIView {
         let card = UIView()
@@ -277,6 +398,10 @@ final class LauncherViewController: UIViewController {
         button.setTitle(title, for: .normal)
         button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.titleLabel?.numberOfLines = 2
+        button.titleLabel?.textAlignment = .center
+        button.titleLabel?.lineBreakMode = .byWordWrapping
+        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
         button.layer.cornerRadius = 12
         button.layer.cornerCurve = .continuous
         button.layer.borderWidth = filled ? 0 : 1.5
@@ -291,6 +416,87 @@ final class LauncherViewController: UIViewController {
         button.addTarget(self, action: action, for: .touchUpInside)
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: filled ? 56 : 52).isActive = true
         return button
+    }
+
+    private func openDirectCanvasDemo(bundleName: String, title: String, immersive: Bool = false) {
+        do {
+            _ = try LynxRouter.open(
+                bundle: "assets://bundles/\(bundleName)",
+                params: ["source": "ios-canvas-launcher"],
+                options: [
+                    "title": title,
+                    "fullscreen": immersive,
+                    "showNavigationBar": !immersive,
+                    "backGestureEnabled": true,
+                ]
+            )
+        } catch {
+            presentShellAlert(title: "无法打开 \(title)", message: error.localizedDescription)
+        }
+    }
+
+    @objc private func openCanvasSolarSystem() {
+        openDirectCanvasDemo(bundleName: "canvas-solar-system.lynx.bundle", title: "Solar System", immersive: true)
+    }
+
+    @objc private func openCanvasElement() {
+        openDirectCanvasDemo(bundleName: "canvas-element.lynx.bundle", title: "Canvas Element")
+    }
+
+    @objc private func openCanvas2D() {
+        openDirectCanvasDemo(bundleName: "canvas-2d.lynx.bundle", title: "Canvas 2D")
+    }
+
+    @objc private func openCanvasE2E() {
+        openDirectCanvasDemo(bundleName: "canvas-e2e.lynx.bundle", title: "Canvas E2E")
+    }
+
+    @objc private func openWebNativeCapabilities() {
+        openDirectCanvasDemo(
+            bundleName: "web-native-capabilities.lynx.bundle",
+            title: "Web 标准 & 30+ 原生能力验收"
+        )
+    }
+
+    @objc private func openSvgCharts() {
+        openDirectCanvasDemo(
+            bundleName: "svg-charts.lynx.bundle",
+            title: "SVG 图表 & Glass / XElement 增强"
+        )
+    }
+
+    @objc private func openMapCustomMarker() {
+        openDirectCanvasDemo(
+            bundleName: "map-custom-marker.lynx.bundle",
+            title: "高德地图 <LynxMapMarker>（JSX 自定义气泡大头针）"
+        )
+    }
+
+    @objc private func openAiMarkdownStream() {
+        openDirectCanvasDemo(
+            bundleName: "ai-markdown-stream.lynx.bundle",
+            title: "AI 流式助手（原生 <markdown> + SSE 打字机）"
+        )
+    }
+
+    @objc private func openLocalPlaygroundHome() {
+        do {
+            _ = try LynxRouter.open(
+                bundle: "assets://bundles/main.lynx.bundle",
+                params: ["source": "ios-local-playground-home"],
+                options: [
+                    "title": "Sparkling Go",
+                    "fullscreen": true,
+                    "showNavigationBar": false,
+                    "backGestureEnabled": true,
+                ]
+            )
+        } catch {
+            presentShellAlert(
+                title: "无法打开本地 Playground 首页",
+                message: error.localizedDescription
+            )
+        }
     }
 
     @objc private func openEmbeddedDemo() {

@@ -137,6 +137,30 @@ class OtaReleaseSecurityGateTest {
   }
 
   @Test
+  fun canvasCapabilityRangeSkipsOlderHostBeforeDownload() {
+    val source = repeatedFile("canvas-capability-source.lynx.bundle", 1024, 0x54)
+    val artifact = activeArtifact(URI.create("https://cdn.invalid/$BUNDLE_PATH"), source.readBytes())
+    val api = FakeLatestApi(
+      latest(
+        "canvas-r2",
+        OtaModels.ReleaseStatus.ACTIVE,
+        artifact,
+        canvasCapabilityRange = OtaModels.ReleaseVersionRange("4.3.0", null),
+      ),
+    )
+    val sdk = OtaSdk(
+      configuration(temporaryFolder.newFolder("canvas-capability-sdk"), canvasCapabilityVersion = "4.2.0"),
+      api,
+    )
+    sdk.initializeEmbeddedRelease(embeddedRelease("embedded-r1", source, artifact.bundleSha256))
+
+    val result = sdk.syncLatestBundleList(APP_ID)
+
+    assertEquals(OtaModels.UpdateResultType.SKIPPED, result.type)
+    assertEquals("embedded-r1", sdk.current(APP_ID)?.context?.releaseId)
+  }
+
+  @Test
   fun transactionRejectsNonActiveManifestAndPreservesCurrent() {
     val source = repeatedFile("direct-status-source.lynx.bundle", 1024, 0x53)
     val artifact = activeArtifact(URI.create("https://cdn.invalid/$BUNDLE_PATH"), source.readBytes())
@@ -168,7 +192,11 @@ class OtaReleaseSecurityGateTest {
     assertEquals(source.length(), transaction.ensureBundleReady(scope, BUNDLE_PATH).length())
   }
 
-  private fun configuration(storageDirectory: File, apiBaseUri: URI = URI.create("https://ota.invalid")): OtaModels.Configuration {
+  private fun configuration(
+    storageDirectory: File,
+    apiBaseUri: URI = URI.create("https://ota.invalid"),
+    canvasCapabilityVersion: String? = null,
+  ): OtaModels.Configuration {
     return OtaModels.Configuration(
       apiBaseUri = apiBaseUri,
       hostApp = OtaModels.HostApp.CAPP,
@@ -186,6 +214,8 @@ class OtaReleaseSecurityGateTest {
       nativeProtocolVersion = null,
       lynxSdkVersion = null,
       storageDirectory = storageDirectory,
+      otaClientToken = null,
+      canvasCapabilityVersion = canvasCapabilityVersion,
     )
   }
 
@@ -203,6 +233,7 @@ class OtaReleaseSecurityGateTest {
     releaseId: String,
     status: OtaModels.ReleaseStatus,
     artifact: OtaModels.BundleArtifact,
+    canvasCapabilityRange: OtaModels.ReleaseVersionRange? = null,
   ): OtaModels.LatestBundleList {
     return OtaModels.LatestBundleList(
       OtaModels.Environment.TEST,
@@ -218,6 +249,7 @@ class OtaReleaseSecurityGateTest {
       null,
       null,
       listOf(artifact),
+      canvasCapabilityVersionRange = canvasCapabilityRange,
     )
   }
 

@@ -476,6 +476,39 @@ NSString *LynxMapProviderSafeErrorMessage(NSError *error) {
 
 @implementation LynxMapMarker
 
+- (instancetype)initWithIdentifier:(NSString *)identifier
+                        coordinate:(LynxMapCoordinate *)coordinate
+               customSnapshotImage:(nullable UIImage *)customSnapshotImage
+                      customAnchor:(CGPoint)customAnchor
+                   hasCustomAnchor:(BOOL)hasCustomAnchor
+                           visible:(BOOL)visible
+                          selected:(BOOL)selected
+                         draggable:(BOOL)draggable
+                      clickEnabled:(BOOL)clickEnabled
+                             alpha:(CGFloat)alpha
+                            zIndex:(NSInteger)zIndex {
+  self = [super init];
+  if (self != nil) {
+    _identifier = [identifier copy];
+    _coordinate = [coordinate copy];
+    _customSnapshotImage = customSnapshotImage;
+    _customAnchor = customAnchor;
+    _hasCustomAnchor = hasCustomAnchor;
+    _visible = visible;
+    _selected = selected;
+    _draggable = draggable;
+    _clickEnabled = clickEnabled;
+    double clampedAlpha = isfinite((double)alpha) ? MIN(MAX((double)alpha, 0.0), 1.0) : 1.0;
+    _opacity = clampedAlpha;
+    _zIndex = MIN(MAX(zIndex, -LynxMapMaximumZIndexMagnitude), LynxMapMaximumZIndexMagnitude);
+  }
+  return self;
+}
+
+- (CGFloat)alpha {
+  return (CGFloat)_opacity;
+}
+
 + (instancetype)markerWithObject:(id)object
                             index:(NSUInteger)index
                             error:(NSError * _Nullable * _Nullable)error {
@@ -546,9 +579,18 @@ NSString *LynxMapProviderSafeErrorMessage(NSError *error) {
     return nil;
   }
 
+  BOOL clickEnabled = YES;
+  id clickObject = dictionary[@"enableClick"] ?: dictionary[@"enable-click"];
+  if (LynxMapIsPresent(clickObject) && !LynxMapGetBoolean(clickObject, &clickEnabled)) {
+    LynxMapSetError(error, LynxMapProviderErrorInvalidConfiguration,
+                    @"marker.enableClick 必须是布尔值。");
+    return nil;
+  }
+
   double opacity = 1.0;
-  if (LynxMapIsPresent(dictionary[@"opacity"]) &&
-      (!LynxMapGetFiniteDouble(dictionary[@"opacity"], &opacity) || opacity < 0.0 || opacity > 1.0)) {
+  id opacityObject = dictionary[@"opacity"] ?: dictionary[@"alpha"];
+  if (LynxMapIsPresent(opacityObject) &&
+      (!LynxMapGetFiniteDouble(opacityObject, &opacity) || opacity < 0.0 || opacity > 1.0)) {
     LynxMapSetError(error, LynxMapProviderErrorInvalidConfiguration, @"marker.opacity 必须在 0 到 1 之间。");
     return nil;
   }
@@ -575,6 +617,10 @@ NSString *LynxMapProviderSafeErrorMessage(NSError *error) {
   marker->_subtitle = [subtitle copy];
   marker->_icon = [icon copy];
   marker->_viewConfiguration = [viewConfiguration copy];
+  marker->_customSnapshotImage = nil;
+  marker->_customAnchor = CGPointMake(0.5, 1.0);
+  marker->_hasCustomAnchor = NO;
+  marker->_clickEnabled = clickEnabled;
   marker->_visible = visible;
   marker->_selected = selected;
   marker->_draggable = draggable;
@@ -591,6 +637,10 @@ NSString *LynxMapProviderSafeErrorMessage(NSError *error) {
   copy->_subtitle = [_subtitle copy];
   copy->_icon = [_icon copy];
   copy->_viewConfiguration = [_viewConfiguration copy];
+  copy->_customSnapshotImage = _customSnapshotImage;
+  copy->_customAnchor = _customAnchor;
+  copy->_hasCustomAnchor = _hasCustomAnchor;
+  copy->_clickEnabled = _clickEnabled;
   copy->_visible = _visible;
   copy->_selected = _selected;
   copy->_draggable = _draggable;

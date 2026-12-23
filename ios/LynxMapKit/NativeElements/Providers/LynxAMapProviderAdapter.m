@@ -46,15 +46,54 @@
 @property(nonatomic, assign) BOOL lynxVisible;
 @property(nonatomic, assign) BOOL lynxSelected;
 @property(nonatomic, assign) BOOL lynxDraggable;
+@property(nonatomic, assign) BOOL lynxClickEnabled;
 @property(nonatomic, assign) CGFloat lynxOpacity;
 @property(nonatomic, assign) NSInteger lynxZIndex;
 @property(nonatomic, copy, nullable) NSDictionary<NSString *, id> *lynxIcon;
 @property(nonatomic, copy, nullable) NSDictionary<NSString *, id> *lynxViewConfiguration;
+@property(nonatomic, strong, nullable) UIImage *lynxCustomSnapshotImage;
+@property(nonatomic, assign) CGPoint lynxCustomAnchor;
+@property(nonatomic, assign) BOOL lynxHasCustomAnchor;
 
 @end
 
 @implementation LynxAMapAnnotation
+
+- (instancetype)init {
+  self = [super init];
+  if (self != nil) {
+    _lynxClickEnabled = YES;
+    _lynxCustomAnchor = CGPointMake(0.5, 1.0);
+  }
+  return self;
+}
+
 @end
+
+static void LynxAMapApplySnapshotAnnotationView(MAAnnotationView *view,
+                                                LynxAMapAnnotation *annotation) {
+  UIImage *snapshot = annotation.lynxCustomSnapshotImage;
+  CGSize size = snapshot != nil ? snapshot.size : CGSizeZero;
+  CGPoint anchor = annotation.lynxHasCustomAnchor ? annotation.lynxCustomAnchor
+                                                  : CGPointMake(0.5, 1.0);
+  view.backgroundColor = UIColor.clearColor;
+  view.opaque = NO;
+  view.canShowCallout = NO;
+  view.image = snapshot;
+  if (size.width > 0 && size.height > 0) {
+    view.bounds = CGRectMake(0, 0, size.width, size.height);
+    view.imageView.frame = view.bounds;
+    view.centerOffset = CGPointMake((0.5 - anchor.x) * size.width,
+                                    (0.5 - anchor.y) * size.height);
+  } else {
+    view.centerOffset = CGPointZero;
+  }
+  view.zIndex = annotation.lynxZIndex;
+  view.hidden = !annotation.lynxVisible;
+  view.alpha = annotation.lynxVisible ? annotation.lynxOpacity : 0;
+  view.draggable = annotation.lynxDraggable;
+  view.enabled = annotation.lynxClickEnabled;
+}
 
 @interface LynxAMapMarkerView : MAAnnotationView
 
@@ -660,13 +699,17 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
   for (LynxMapMarker *marker in markers) {
     [markerIDs addObject:marker.identifier];
     LynxAMapAnnotation *annotation = self.annotationsByID[marker.identifier];
-    BOOL hadCustomView = annotation.lynxIcon != nil || annotation.lynxViewConfiguration != nil;
-    BOOL hasCustomView = marker.icon != nil || marker.viewConfiguration != nil;
-    if (annotation == nil) {
+    BOOL isNewAnnotation = (annotation == nil);
+    BOOL hadSnapshot = annotation.lynxCustomSnapshotImage != nil;
+    BOOL hasSnapshot = marker.customSnapshotImage != nil;
+    BOOL hadCustomView = !hadSnapshot &&
+                         (annotation.lynxIcon != nil || annotation.lynxViewConfiguration != nil);
+    BOOL hasCustomView = !hasSnapshot &&
+                         (marker.icon != nil || marker.viewConfiguration != nil);
+    if (isNewAnnotation) {
       annotation = [[LynxAMapAnnotation alloc] init];
       annotation.lynxIdentifier = marker.identifier;
       self.annotationsByID[marker.identifier] = annotation;
-      [box.mapView addAnnotation:annotation];
     }
     annotation.coordinate = (CLLocationCoordinate2D){
         marker.coordinate.latitude,
@@ -675,28 +718,47 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
     annotation.subtitle = marker.subtitle;
     annotation.lynxIcon = marker.icon;
     annotation.lynxViewConfiguration = marker.viewConfiguration;
+    annotation.lynxCustomSnapshotImage = marker.customSnapshotImage;
+    annotation.lynxCustomAnchor = marker.customAnchor;
+    annotation.lynxHasCustomAnchor = marker.hasCustomAnchor;
+    annotation.lynxClickEnabled = marker.clickEnabled;
     BOOL selectionChanged = annotation.lynxSelected != marker.selected;
     annotation.lynxSelected = marker.selected;
     annotation.lynxDraggable = marker.draggable;
     annotation.lynxVisible = marker.visible && self.layerState.visible;
-    annotation.lynxOpacity = marker.opacity * self.layerState.opacity;
+    annotation.lynxOpacity = marker.alpha * self.layerState.opacity;
     annotation.lynxZIndex = marker.zIndex + self.layerState.zIndex;
-    MAAnnotationView *view = [box.mapView viewForAnnotation:annotation];
-    if (view != nil) {
-      view.hidden = !annotation.lynxVisible;
-      view.alpha = annotation.lynxVisible ? annotation.lynxOpacity : 0;
-      view.zIndex = annotation.lynxZIndex;
-      view.draggable = annotation.lynxDraggable;
-      view.selected = annotation.lynxSelected;
-      if ([view isKindOfClass:[LynxAMapMarkerView class]]) {
-        [(LynxAMapMarkerView *)view applyIcon:annotation.lynxIcon
-                                          view:annotation.lynxViewConfiguration
-                                      selected:annotation.lynxSelected];
-      }
-    }
-    if (annotation != nil && hadCustomView != hasCustomView) {
-      [box.mapView removeAnnotation:annotation];
+
+    if (isNewAnnotation) {
+      // 先写完整标注属性再 addAnnotation，确保 viewForAnnotation 首次回调即拿到快照与锚点。
       [box.mapView addAnnotation:annotation];
+    } else {
+      BOOL viewKindChanged = (hadSnapshot != hasSnapshot) || (hadCustomView != hasCustomView);
+      if (viewKindChanged) {
+        [box.mapView removeAnnotation:annotation];
+        [box.mapView addAnnotation:annotation];
+      } else {
+        MAAnnotationView *view = [box.mapView viewForAnnotation:annotation];
+        if (view != nil) {
+          if (hasSnapshot) {
+            // 原地刷新已有 MAAnnotationView 的 image/centerOffset/alpha/zIndex，避免移除重建闪屏。
+            LynxAMapApplySnapshotAnnotationView(view, annotation);
+            view.selected = annotation.lynxSelected;
+          } else {
+            view.hidden = !annotation.lynxVisible;
+            view.alpha = annotation.lynxVisible ? annotation.lynxOpacity : 0;
+            view.zIndex = annotation.lynxZIndex;
+            view.draggable = annotation.lynxDraggable;
+            view.enabled = annotation.lynxClickEnabled;
+            view.selected = annotation.lynxSelected;
+            if ([view isKindOfClass:[LynxAMapMarkerView class]]) {
+              [(LynxAMapMarkerView *)view applyIcon:annotation.lynxIcon
+                                                view:annotation.lynxViewConfiguration
+                                            selected:annotation.lynxSelected];
+            }
+          }
+        }
+      }
     }
     if (selectionChanged) {
       if (annotation.lynxSelected) {
@@ -1189,6 +1251,19 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
 - (MAAnnotationView *)mapView:(MAMapView *)mapView viewForAnnotation:(id<MAAnnotation>)annotation {
   if (![annotation isKindOfClass:[LynxAMapAnnotation class]]) return nil;
   LynxAMapAnnotation *lynxAnnotation = (LynxAMapAnnotation *)annotation;
+  if (lynxAnnotation.lynxCustomSnapshotImage != nil) {
+    static NSString *const snapshotReuseIdentifier = @"lynx-map-snapshot-marker";
+    MAAnnotationView *view =
+        [mapView dequeueReusableAnnotationViewWithIdentifier:snapshotReuseIdentifier];
+    if (view == nil) {
+      view = [[MAAnnotationView alloc] initWithAnnotation:annotation
+                                          reuseIdentifier:snapshotReuseIdentifier];
+    } else {
+      view.annotation = annotation;
+    }
+    LynxAMapApplySnapshotAnnotationView(view, lynxAnnotation);
+    return view;
+  }
   if (lynxAnnotation.lynxIcon != nil || lynxAnnotation.lynxViewConfiguration != nil) {
     static NSString *const customReuseIdentifier = @"lynx-map-custom-marker";
     LynxAMapMarkerView *view = (LynxAMapMarkerView *)[mapView dequeueReusableAnnotationViewWithIdentifier:customReuseIdentifier];
@@ -1202,6 +1277,7 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
     view.hidden = !lynxAnnotation.lynxVisible;
     view.alpha = lynxAnnotation.lynxVisible ? lynxAnnotation.lynxOpacity : 0;
     view.draggable = lynxAnnotation.lynxDraggable;
+    view.enabled = lynxAnnotation.lynxClickEnabled;
     [view applyIcon:lynxAnnotation.lynxIcon
                view:lynxAnnotation.lynxViewConfiguration
            selected:lynxAnnotation.lynxSelected];
@@ -1220,6 +1296,7 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
   view.hidden = !lynxAnnotation.lynxVisible;
   view.alpha = lynxAnnotation.lynxVisible ? lynxAnnotation.lynxOpacity : 0;
   view.draggable = lynxAnnotation.lynxDraggable;
+  view.enabled = lynxAnnotation.lynxClickEnabled;
   return view;
 }
 
@@ -1228,10 +1305,15 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
   for (MAAnnotationView *view in views) {
     if (![view.annotation isKindOfClass:[LynxAMapAnnotation class]]) continue;
     LynxAMapAnnotation *annotation = (LynxAMapAnnotation *)view.annotation;
+    if (annotation.lynxCustomSnapshotImage != nil) {
+      LynxAMapApplySnapshotAnnotationView(view, annotation);
+      continue;
+    }
     view.zIndex = annotation.lynxZIndex;
     view.hidden = !annotation.lynxVisible;
     view.alpha = annotation.lynxVisible ? annotation.lynxOpacity : 0;
     view.draggable = annotation.lynxDraggable;
+    view.enabled = annotation.lynxClickEnabled;
     if ([view isKindOfClass:[LynxAMapMarkerView class]]) {
       [(LynxAMapMarkerView *)view applyIcon:annotation.lynxIcon
                                         view:annotation.lynxViewConfiguration
@@ -1244,6 +1326,7 @@ static void LynxAMapSendRegionEvent(LynxAMapProviderAdapter *adapter,
   if (![view.annotation isKindOfClass:[LynxAMapAnnotation class]]) return;
   LynxAMapMapViewBox *box = self.activeBox;
   LynxAMapAnnotation *annotation = (LynxAMapAnnotation *)view.annotation;
+  if (!annotation.lynxClickEnabled) return;
   LynxMapCoordinate *coordinate = LynxAMapCoordinateFromCLLocation(annotation.coordinate);
   if (!LynxAMapIsCurrentBox(self, box, mapView) || coordinate == nil) return;
   [self.eventSink mapProvider:box

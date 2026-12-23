@@ -5,8 +5,15 @@ extension OtaPreparedResources {
     func makeFetcher(provider: ShellTemplateProvider) -> LynxLocalResourceFetcher {
         LynxLocalResourceFetcher(provider: provider, resolver: { [self] url, completion in
             Task {
-                do { completion(try await resolve(url), nil) }
-                catch { completion(nil, error as NSError) }
+                do {
+                    completion(try await resolve(url), nil)
+                } catch {
+                    // Async OTA resources only own their prepared namespace.
+                    // Lazy external bundles belong to the host Bundle provider.
+                    provider.loadTemplate(withUrl: url) { data, providerError in
+                        completion(data as? Data, providerError)
+                    }
+                }
             }
         }, localURL: { [self] url in localURL(url) })
     }

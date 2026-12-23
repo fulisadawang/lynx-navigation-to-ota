@@ -875,7 +875,15 @@ class OtaSdk {
     if (lynxBaselineMessage != null) {
       return lynxBaselineMessage
     }
-    return mismatchMessage("Native 协议版本", configuration.nativeProtocolVersion, latest.nativeProtocolVersionRange)
+    val nativeMessage = mismatchMessage("Native 协议版本", configuration.nativeProtocolVersion, latest.nativeProtocolVersionRange)
+    if (nativeMessage != null) {
+      return nativeMessage
+    }
+    return mismatchMessage(
+      "Canvas capability 版本",
+      configuration.canvasCapabilityVersion,
+      latest.canvasCapabilityVersionRange,
+    )
   }
 
   private fun mismatchMessage(label: String, version: String?, range: OtaModels.ReleaseVersionRange?): String? {

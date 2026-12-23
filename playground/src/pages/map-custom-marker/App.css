@@ -1,0 +1,385 @@
+.mcm-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  background-color: #f1f5f9;
+}
+
+.mcm-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 10px 14px;
+  background-color: #ffffff;
+  border-bottom-width: 1px;
+  border-bottom-color: #e2e8f0;
+}
+
+.mcm-header-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mcm-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mcm-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 0.6px;
+}
+
+.mcm-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mcm-ready-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background-color: #fef3c7;
+}
+
+.mcm-ready-pill--ok {
+  background-color: #dcfce7;
+}
+
+.mcm-ready-pill-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.mcm-diag-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mcm-diag-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.mcm-diag-chip--accent {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.mcm-event-line {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.mcm-map-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+}
+
+.mcm-map {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Pure JSX Custom Marker Bubble */
+.mcm-pin-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 138px;
+  height: 74px;
+  padding-top: 2px;
+}
+
+.mcm-pin-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 132px;
+  height: 58px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border-width: 2px;
+  border-style: solid;
+  background-color: #ffffff;
+}
+
+.mcm-pin-card--selected {
+  background-color: #0f172a;
+}
+
+.mcm-pin-top-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mcm-pin-status-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.mcm-pin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+}
+
+.mcm-pin-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.mcm-pin-status--selected {
+  color: #cbd5e1;
+}
+
+.mcm-pin-price-badge {
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.mcm-pin-price-text {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mcm-pin-bottom-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mcm-pin-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mcm-pin-title--selected {
+  color: #ffffff;
+}
+
+.mcm-pin-rating {
+  font-size: 10px;
+  font-weight: 700;
+  color: #d97706;
+}
+
+.mcm-pin-rating--selected {
+  color: #fbbf24;
+}
+
+.mcm-pin-anchor {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 7px;
+  background-color: #ffffff;
+  border-width: 2px;
+  border-style: solid;
+}
+
+.mcm-pin-anchor--selected {
+  background-color: #0f172a;
+}
+
+.mcm-pin-anchor-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* Bottom Detail Card & Controls */
+.mcm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px 14px 14px;
+  background-color: #ffffff;
+  border-top-width: 1px;
+  border-top-color: #e2e8f0;
+}
+
+.mcm-stop-strip {
+  width: 100%;
+  height: 34px;
+}
+
+.mcm-stop-strip-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcm-stop-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  border-width: 1px;
+  border-color: #e2e8f0;
+}
+
+.mcm-stop-chip--active {
+  background-color: #0f172a;
+  border-color: #0f172a;
+}
+
+.mcm-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.mcm-stop-chip-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.mcm-stop-chip-text--active {
+  color: #ffffff;
+}
+
+.mcm-detail-card {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: #f8fafc;
+  border-width: 1px;
+  border-color: #e2e8f0;
+}
+
+.mcm-detail-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mcm-detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mcm-detail-title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.mcm-detail-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mcm-detail-badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.mcm-detail-badge-text {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mcm-detail-sub {
+  font-size: 12px;
+  color: #475569;
+}
+
+.mcm-detail-vehicle {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.mcm-detail-price-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.mcm-detail-price {
+  font-size: 22px;
+  font-weight: 900;
+  color: #1d4ed8;
+}
+
+.mcm-detail-price-hint {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.mcm-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcm-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 11px;
+}
+
+.mcm-btn--primary {
+  background-color: #2563eb;
+}
+
+.mcm-btn--secondary {
+  background-color: #e2e8f0;
+}
+
+.mcm-btn-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.mcm-btn-text--secondary {
+  color: #0f172a;
+}

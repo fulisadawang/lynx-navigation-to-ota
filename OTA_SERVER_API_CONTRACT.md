@@ -3,6 +3,30 @@
 本文给服务端、CI/CD 和客户端开发者使用。字段和路径以当前三端 Router/OTA 客户端以及
 `LynxOtaServer` 的实际实现为准，不把 Admin API 当成移动端 API。
 
+## P0-2 Bundle / Runtime / Shell / OTA 边界
+
+服务端只发布 Release 元数据和 CDN Bundle 字节。它不创建原生容器，也不执行 Lynx Runtime。
+Shell 只在宿主完成初始化后承载页面，Runtime 只解析已交付的 Bundle，OTA Client/Store 负责
+选择、完整性校验、原子激活和回滚。`route lazy` 只表示打开或预取延迟，不能当作 OTA
+分包、Release 或独立 current。
+
+| 层 | 负责 | 不负责 |
+|---|---|---|
+| Bundle | `*.lynx.bundle` 构建产物和 SHA-256/size | 不声明宿主版本兼容或发布状态 |
+| Runtime | Lynx/PrimJS/Service 解析、执行 Bundle | 不选择 Release，不提交 OTA State |
+| Shell | 原生容器、Bridge、生命周期、页面栈 | 不调用 Admin API，不猜 `lynxAppId` |
+| OTA Client/Store | selection、Manifest、下载、校验、current/previous、回滚 | 不替代页面导航和业务 TabBar |
+| Server/CI/Admin | 发布 ACTIVE/禁用/灰度/回滚元数据和 CDN 字节 | 不把后台 token 放进 App 或 Bundle |
+
+版本与身份字段严格分工。`version`/`appVersion`/`versionName` 是展示与诊断，`versioncode`
+是原生构建兼容范围，`lynxSdkVersion` 是实际 Runtime 兼容范围，`appId`/`lynxAppId` 是
+Bundle/Release 的业务隔离键，`bundleName` 是 Manifest 内逻辑资源地址。`bundleName` 不是
+URL 或手机绝对路径，`versioncode` 也不能由 `buildNumber` 或版本名称推导。
+
+发布与回滚必须分层留证。构建日志只能证明生成产物，CDN 回读只能证明字节可下载，latest/
+Manifest 回读才能证明 Server 选择，客户端 State 回读才能证明 current/previous 已提交，
+页面首屏和 `release/report` 才能证明运行结果。任意单层成功都不能替代其余层的证据。
+
 ## 1. 端到端职责
 
 ```text

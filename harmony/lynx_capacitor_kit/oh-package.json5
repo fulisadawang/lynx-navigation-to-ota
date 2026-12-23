@@ -5,9 +5,9 @@
   "main": "src/main/ets/Index.ets",
   "license": "Apache-2.0",
   "dependencies": {
-    "@lynx/lynx": "4.1.0",
-    "@lynx/lynx_base": "4.1.0",
-    "@lynx/lynx_log_service": "4.1.0"
+    "@lynx/lynx": "4.2.0",
+    "@lynx/lynx_base": "4.2.0",
+    "@lynx/lynx_log_service": "4.2.0"
   },
   "devDependencies": {
     "@ohos/hypium": "1.0.25"

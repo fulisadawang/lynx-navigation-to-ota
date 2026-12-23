@@ -964,6 +964,9 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
     public let maxAppVersion: String?
     public let lynxSdkRange: OtaReleaseVersionRange?
     public let nativeProtocolVersionRange: OtaReleaseVersionRange?
+    /// Optional capability-specific gate for Canvas 2D/WebGL2/OffscreenCanvas.
+    /// Older release JSON omits this field and keeps the existing protocol gate.
+    public let canvasCapabilityVersionRange: OtaReleaseVersionRange?
     public let selectionSchemaVersion: Int?
     public let releaseSequence: String?
     public let selection: OtaSelectionMetadata?
@@ -985,6 +988,7 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
         case maxAppVersion
         case lynxSdkRange
         case nativeProtocolVersionRange
+        case canvasCapabilityVersionRange
         case selectionSchemaVersion
         case releaseSequence
         case selection
@@ -1007,6 +1011,7 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
         maxAppVersion: String? = nil,
         lynxSdkRange: OtaReleaseVersionRange? = nil,
         nativeProtocolVersionRange: OtaReleaseVersionRange? = nil,
+        canvasCapabilityVersionRange: OtaReleaseVersionRange? = nil,
         selectionSchemaVersion: Int? = nil,
         releaseSequence: String? = nil,
         selection: OtaSelectionMetadata? = nil,
@@ -1026,6 +1031,7 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
         self.maxAppVersion = maxAppVersion
         self.lynxSdkRange = lynxSdkRange
         self.nativeProtocolVersionRange = nativeProtocolVersionRange
+        self.canvasCapabilityVersionRange = canvasCapabilityVersionRange
         self.selectionSchemaVersion = selectionSchemaVersion
         self.releaseSequence = releaseSequence
         self.selection = selection
@@ -1052,6 +1058,7 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
         maxAppVersion = try container.decodeIfPresent(String.self, forKey: .maxAppVersion)
         lynxSdkRange = try container.decodeIfPresent(OtaReleaseVersionRange.self, forKey: .lynxSdkRange)
         nativeProtocolVersionRange = try container.decodeIfPresent(OtaReleaseVersionRange.self, forKey: .nativeProtocolVersionRange)
+        canvasCapabilityVersionRange = try container.decodeIfPresent(OtaReleaseVersionRange.self, forKey: .canvasCapabilityVersionRange)
         selectionSchemaVersion = try container.decodeIfPresent(Int.self, forKey: .selectionSchemaVersion)
         releaseSequence = try container.decodeIfPresent(String.self, forKey: .releaseSequence)
         selection = try container.decodeIfPresent(OtaSelectionMetadata.self, forKey: .selection)
@@ -1078,6 +1085,7 @@ public struct OtaLatestBundleList: Codable, Equatable, Sendable {
         try container.encodeIfPresent(maxAppVersion, forKey: .maxAppVersion)
         try container.encodeIfPresent(lynxSdkRange, forKey: .lynxSdkRange)
         try container.encodeIfPresent(nativeProtocolVersionRange, forKey: .nativeProtocolVersionRange)
+        try container.encodeIfPresent(canvasCapabilityVersionRange, forKey: .canvasCapabilityVersionRange)
         try container.encodeIfPresent(selectionSchemaVersion, forKey: .selectionSchemaVersion)
         try container.encodeIfPresent(releaseSequence, forKey: .releaseSequence)
         try container.encodeIfPresent(selection, forKey: .selection)
@@ -1131,6 +1139,8 @@ public struct OtaSDKConfiguration: Sendable {
     public let channel: String?
     public let region: String?
     public let nativeProtocolVersion: String?
+    /// Host capability version used by Canvas-specific OTA gates.
+    public let canvasCapabilityVersion: String?
     public let lynxSdkVersion: String?
     public let otaClientToken: String
     public let storageDirectory: URL
@@ -1157,6 +1167,7 @@ public struct OtaSDKConfiguration: Sendable {
         channel: String? = nil,
         region: String? = nil,
         nativeProtocolVersion: String? = nil,
+        canvasCapabilityVersion: String? = nil,
         lynxSdkVersion: String? = nil,
         otaClientToken: String = OtaDefaults.otaClientToken,
         storageDirectory: URL? = nil,
@@ -1179,6 +1190,7 @@ public struct OtaSDKConfiguration: Sendable {
         self.channel = channel
         self.region = region
         self.nativeProtocolVersion = nativeProtocolVersion
+        self.canvasCapabilityVersion = canvasCapabilityVersion
         self.lynxSdkVersion = lynxSdkVersion
         self.otaClientToken = otaClientToken
         self.storageDirectory = storageDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
