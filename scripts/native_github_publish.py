@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -118,11 +119,19 @@ def verify_release(output):
 def release_info(data, tag):
     result = subprocess.run(["gh", "api", f"repos/{data['repository']}/releases/tags/{tag}"],
                             cwd=ROOT, text=True, capture_output=True)
-    if result.returncode:
-        if "HTTP 404" in result.stderr:
-            return None
+    if result.returncode == 0:
+        return json.loads(result.stdout)
+    if "HTTP 404" not in result.stderr:
         raise ValueError("读取 GitHub Release 失败；请核对权限和网络")
-    return json.loads(result.stdout)
+    # GitHub /releases/tags/{tag} 端点不返回 draft Release，需通过 releases 列表按 tag_name 查回草稿。
+    listing = subprocess.run(["gh", "api", f"repos/{data['repository']}/releases?per_page=100"],
+                             cwd=ROOT, text=True, capture_output=True)
+    if listing.returncode != 0:
+        raise ValueError("列举 GitHub Release/Draft 失败；请核对权限和网络")
+    matches = [item for item in json.loads(listing.stdout) if item.get("tag_name") == tag]
+    if len(matches) > 1:
+        raise ValueError(f"发现多个同名 Release/Draft：{tag}")
+    return matches[0] if matches else None
 
 
 def assert_remote_tag(tag, sha, allow_missing=False):
@@ -258,9 +267,13 @@ def draft(output):
             gh("release", "create", tag, "--repo", data["repository"], "--target", sha, "--draft",
                "--title", f"{tag} · Aloka Lynx 原生 SDK ({platform_label})", "--notes-file", str(notes))
         existing = release_info(data, tag)
-    assert_remote_tag(tag, sha)
+    if existing is None:
+        raise ValueError("创建或读取 Draft Release 失败")
     if not existing["draft"]:
         raise ValueError("该版本已经公开发布，禁止覆盖；请使用新版本")
+    if existing.get("target_commitish") and existing["target_commitish"] != sha:
+        raise ValueError("已有 Draft Release 指向另一提交，禁止覆盖")
+    assert_remote_tag(tag, sha, allow_missing=True)
     uploaded = {asset["name"] for asset in existing["assets"]}
     expected = {path.name for path in output.iterdir()}
     if uploaded - expected:
@@ -361,7 +374,7 @@ def maven_digest(opener, url, credential):
     raise ValueError("Maven 重定向次数超过上限")
 
 
-def maven_status(output, status_file):
+def maven_status(output, status_file, require_complete=False):
     data, sha, tag, published_platforms = verify_release(output)
     if "android" not in published_platforms:
         write_json(status_file, {"sourceSHA": sha, "tag": tag, "publishedPlatforms": published_platforms, "completeModules": []})
@@ -372,6 +385,7 @@ def maven_status(output, status_file):
     credential = base64.b64encode((os.environ["GITHUB_ACTOR"] + ":" + os.environ["GH_TOKEN"]).encode()).decode()
     opener = urllib.request.build_opener(NoRedirect())
     complete = []
+    max_attempts = 4 if require_complete else 1
     with tempfile.TemporaryDirectory(prefix="native-maven-") as folder:
         directory = Path(folder)
         safe_extract(output / f"lynx-android-maven-{data['version']}.zip", directory)
@@ -383,20 +397,29 @@ def maven_status(output, status_file):
             observed = []
             for path in files:
                 url = f"https://maven.pkg.github.com/{data['repository']}/{path.relative_to(directory).as_posix()}"
-                try:
-                    if maven_digest(opener, url, credential) != digest(path):
-                        raise ValueError(f"Maven 已有不同字节版本：{artifact}/{path.name}；禁止覆盖")
-                    observed.append(True)
-                except urllib.error.HTTPError as error:
-                    if error.code != 404:
-                        raise ValueError(f"Maven 读取失败（HTTP {error.code}），未上传") from None
-                    observed.append(False)
+                found = False
+                for attempt in range(max_attempts):
+                    try:
+                        if maven_digest(opener, url, credential) != digest(path):
+                            raise ValueError(f"Maven 已有不同字节版本：{artifact}/{path.name}；禁止覆盖")
+                        found = True
+                        break
+                    except urllib.error.HTTPError as error:
+                        if error.code != 404:
+                            raise ValueError(f"Maven 读取失败（HTTP {error.code}），未上传") from None
+                        if attempt + 1 < max_attempts:
+                            time.sleep(3)
+                observed.append(found)
             if any(observed) and not all(observed):
                 raise ValueError(f"Maven {artifact} 已部分写入，须人工核对或使用新版本，禁止覆盖")
             if all(observed):
                 complete.append(module)
     write_json(status_file, {"sourceSHA": sha, "tag": tag, "publishedPlatforms": published_platforms, "completeModules": complete})
     remaining = [name for name in data["android"]["modules"] if name not in complete]
+    if require_complete:
+        if remaining:
+            raise ValueError(f"Maven 模块发布后复核未全部就绪：{', '.join(remaining)}")
+        return
     if remaining:
         input_dir = ROOT / "dist/native/maven-input"
         if input_dir.exists() and any(input_dir.iterdir()):
@@ -413,6 +436,8 @@ def finalize(output):
     remote = release_info(data, tag)
     if remote is None or not remote["draft"]:
         raise ValueError("只允许完成当前 Draft Release")
+    if remote.get("target_commitish") and remote["target_commitish"] != sha:
+        raise ValueError("Draft Release target_commitish 与构建源码不一致")
     if {asset["name"] for asset in remote["assets"]} != {path.name for path in output.iterdir()}:
         raise ValueError("Draft Release 资产数量不完整")
     # Draft可能在后续registry写入期间被修改，公开前重新核对实际远端字节。
@@ -421,8 +446,9 @@ def finalize(output):
             gh("release", "download", tag, "--repo", data["repository"], "--pattern", path.name, "--dir", folder)
             if digest(Path(folder) / path.name) != digest(path):
                 raise ValueError(f"Draft 远端字节发生变化：{path.name}，未公开")
-    assert_remote_tag(tag, sha)
+    assert_remote_tag(tag, sha, allow_missing=True)
     gh("release", "edit", tag, "--repo", data["repository"], "--draft=false")
+    assert_remote_tag(tag, sha, allow_missing=False)
 
 
 def main():
@@ -432,6 +458,7 @@ def main():
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--status-file", type=Path)
     parser.add_argument("--platforms", default="android,ios", help="发布目标平台：android,ios（默认）或 all")
+    parser.add_argument("--require-complete", action="store_true", help="复核全部 Maven 模块均已生效")
     args = parser.parse_args()
     if args.command == "assemble":
         if args.inputs is None:
@@ -440,7 +467,7 @@ def main():
     elif args.command == "maven-status":
         if args.status_file is None:
             parser.error("maven-status 需要 --status-file")
-        maven_status(args.assets, args.status_file)
+        maven_status(args.assets, args.status_file, require_complete=args.require_complete)
     else:
         {"draft": draft, "specs": specs, "finalize": finalize}[args.command](args.assets)
 

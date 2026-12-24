@@ -166,7 +166,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
-          python3 scripts/check_debug_tool_release.py --ios "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphoneos/LynxShell.app"
+          python3 scripts/check_debug_tool_release.py --ios-app "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphoneos/LynxShell.app"
           (cd ios/OtaIOSSDK && swift test --no-parallel)
           python3 scripts/build_ios_xcframeworks.py --dry-run
           python3 scripts/native_release.py package --platform ios --output dist/native/ios
@@ -310,7 +310,7 @@ jobs:
       - name: 复核已上传的 GitHub Packages Maven 实际字节
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/native_github_publish.py maven-status --assets dist/native/release --status-file dist/native/maven-final-status.json
+        run: python3 scripts/native_github_publish.py maven-status --assets dist/native/release --status-file dist/native/maven-final-status.json --require-complete
       - name: 可选同步发布到自定义标准 Maven 源（AlokaCustomMaven）
         if: vars.ALOKA_MAVEN_URL != ''
         env:

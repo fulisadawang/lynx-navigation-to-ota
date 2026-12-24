@@ -11,6 +11,19 @@ final class LynxGlassTransitions {
     private static let morphDuration: TimeInterval = 0.5
     private static let morphBounce: CGFloat = 0.15
 
+    private static let glassEffectClass: AnyClass? = NSClassFromString("UIGlassEffect")
+    private static let glassContainerEffectClass: AnyClass? = NSClassFromString("UIGlassContainerEffect")
+
+    private static func isGlassEffect(_ effect: UIVisualEffect?) -> Bool {
+        guard let effect = effect, let cls = glassEffectClass else { return false }
+        return effect.isKind(of: cls)
+    }
+
+    private static func isGlassContainerEffect(_ effect: UIVisualEffect?) -> Bool {
+        guard let effect = effect, let cls = glassContainerEffectClass else { return false }
+        return effect.isKind(of: cls)
+    }
+
     private struct Departure {
         weak var container: LynxBlurEffectView?
         let effect: UIVisualEffect
@@ -85,7 +98,7 @@ final class LynxGlassTransitions {
     }
 
     private func departure(of view: LynxBlurEffectView) -> Departure? {
-        guard view.lynxEffect is UIGlassEffect, let effect = view.effect,
+        guard Self.isGlassEffect(view.lynxEffect), let effect = view.effect,
             let screen = view.window?.screen
         else { return nil }
         let container = container(of: view).flatMap { container in
@@ -132,7 +145,7 @@ final class LynxGlassTransitions {
             let shown = view.map { $0.window != nil && !$0.isHidden } ?? false
             if change.wasShown, !shown, let departure = change.departure {
                 departures.append(departure)
-            } else if !change.wasShown, shown, let view = view, view.lynxEffect is UIGlassEffect {
+            } else if !change.wasShown, shown, let view = view, Self.isGlassEffect(view.lynxEffect) {
                 let container = container(of: view).flatMap {
                     isSettled($0, in: changes) ? $0 : nil
                 }
@@ -300,7 +313,7 @@ final class LynxGlassTransitions {
         var ancestor = view.superview
         while let current = ancestor, !(current is UIScrollView) {
             if let blur = current as? LynxBlurEffectView {
-                return blur.lynxEffect is UIGlassContainerEffect ? blur : nil
+                return Self.isGlassContainerEffect(blur.lynxEffect) ? blur : nil
             }
             ancestor = current.superview
         }
