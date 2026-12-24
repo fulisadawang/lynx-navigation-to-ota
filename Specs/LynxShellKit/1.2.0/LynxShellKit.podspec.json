@@ -1,0 +1,164 @@
+{
+  "name": "LynxShellKit",
+  "version": "1.2.0",
+  "summary": "AlokaLynx iOS Router、LynxHost 门面、Runtime、OTA 与模块化转场/渲染套件",
+  "description": "AlokaLynx (v1.2.0) 核心 iOS CocoaPods Module。默认安装轻量 Core Subspec（含 LynxHost 两阶段隐私门面、\nLynx 4.3 容器、手写 NativeModules、XElement 全量注册、Canvas 2D 与内置 OTA Store v3，零 ANGLE / 零高德依赖）；\n可按需叠加 WebGL（ANGLE Metal WebGL2）与 Map（LynxMapKit）Subspec。",
+  "homepage": "https://github.com/fulisadawang/lynx-navigation-to-ota",
+  "license": {
+    "type": "Apache-2.0"
+  },
+  "authors": {
+    "AlokaLynx": "local-module@example.invalid"
+  },
+  "source": {
+    "git": "https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "tag": "native-v1.2.0"
+  },
+  "platforms": {
+    "ios": "14.0"
+  },
+  "swift_versions": "5.0",
+  "module_name": "LynxShellKit",
+  "static_framework": true,
+  "requires_arc": true,
+  "default_subspecs": "Core",
+  "subspecs": [
+    {
+      "name": "Core",
+      "resource_bundles": {
+        "LynxShellKitPrivacy": [
+          "ios/LynxShellKit/Resources/PrivacyInfo.xcprivacy"
+        ]
+      },
+      "source_files": [
+        "ios/LynxShellKit/**/*.{swift,h,m}",
+        "ios/OtaIOSSDK/Sources/OtaIOSSDK/**/*.swift"
+      ],
+      "exclude_files": [
+        "ios/LynxShellKit/Canvas/LynxWebGLContext.m",
+        "ios/LynxShellKit/Canvas/LynxAngleGLES3.h",
+        "ios/LynxShellKit/Canvas/LynxWebGLOps.h"
+      ],
+      "public_header_files": "ios/LynxShellKit/Native/LynxNativeRuntime.h",
+      "frameworks": [
+        "Foundation",
+        "UIKit",
+        "MobileCoreServices",
+        "CoreText",
+        "ImageIO",
+        "QuartzCore",
+        "Metal",
+        "Security",
+        "Network",
+        "AVFoundation",
+        "VideoToolbox",
+        "WebKit",
+        "AuthenticationServices"
+      ],
+      "pod_target_xcconfig": {
+        "DEFINES_MODULE": "YES",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO"
+      },
+      "dependencies": {
+        "Lynx/Framework": [
+          "4.3.0"
+        ],
+        "PrimJS/quickjs": [
+          "4.3.0"
+        ],
+        "PrimJS/napi": [
+          "4.3.0"
+        ],
+        "LynxService/Image": [
+          "4.3.0"
+        ],
+        "LynxService/Log": [
+          "4.3.0"
+        ],
+        "LynxService/Http": [
+          "4.3.0"
+        ],
+        "SDWebImage": [
+          "~> 5.15"
+        ],
+        "SDWebImageWebPCoder": [
+          "~> 0.11"
+        ],
+        "XElement/Input": [
+          "4.3.0"
+        ],
+        "XElement/BlurView": [
+          "4.3.0"
+        ],
+        "XElement/Overlay": [
+          "4.3.0"
+        ],
+        "XElement/ScrollCoordinator": [
+          "4.3.0"
+        ],
+        "XElement/ViewPager": [
+          "4.3.0"
+        ],
+        "XElement/WebView": [
+          "4.3.0"
+        ],
+        "XElement/SVG": [
+          "4.3.0"
+        ],
+        "XElement/Refresh": [
+          "4.3.0"
+        ],
+        "XElement/Markdown": [
+          "4.3.0"
+        ],
+        "XElement/Video": [
+          "4.3.0"
+        ],
+        "XElement/Behavior": [
+          "4.3.0"
+        ]
+      }
+    },
+    {
+      "name": "WebGL",
+      "dependencies": {
+        "LynxShellKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxShellKit/Canvas/LynxWebGLContext.m",
+        "ios/LynxShellKit/Canvas/LynxAngleGLES3.h",
+        "ios/LynxShellKit/Canvas/LynxWebGLOps.h"
+      ],
+      "private_header_files": [
+        "ios/LynxShellKit/Canvas/LynxAngleGLES3.h",
+        "ios/LynxShellKit/Canvas/LynxWebGLOps.h"
+      ],
+      "vendored_frameworks": [
+        "ios/Frameworks/libEGL.xcframework",
+        "ios/Frameworks/libGLESv2.xcframework"
+      ],
+      "preserve_paths": [
+        "ios/Frameworks/ANGLE/**"
+      ],
+      "pod_target_xcconfig": {
+        "HEADER_SEARCH_PATHS": "$(inherited) $(PODS_TARGET_SRCROOT)/ios/Frameworks/ANGLE/include",
+        "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) LYNX_SHELL_ENABLE_WEBGL=1",
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) LYNX_SHELL_ENABLE_WEBGL"
+      }
+    },
+    {
+      "name": "Map",
+      "dependencies": {
+        "LynxShellKit/Core": [],
+        "LynxMapKit": [
+          "1.2.0"
+        ]
+      },
+      "pod_target_xcconfig": {
+        "GCC_PREPROCESSOR_DEFINITIONS": "$(inherited) LYNX_SHELL_ENABLE_MAP=1",
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "$(inherited) LYNX_SHELL_ENABLE_MAP"
+      }
+    }
+  ],
+  "swift_version": "5.0"
+}

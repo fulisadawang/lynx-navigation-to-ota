@@ -1,0 +1,38 @@
+{
+  "name": "LynxShellDebugKit",
+  "version": "1.2.0",
+  "summary": "AlokaLynx 开发期端内调试面板（含 Doctor 体检 Tab）与只读诊断缓存",
+  "description": "仅 Debug configuration 使用的 AlokaLynx 诊断工具。复用 Shell 的诊断 SPI 与 LynxHost.diagnose()，\n在进程内提供 Console、Network、Props、Methods 与 Doctor 五大调试/体检面板，不上传数据且绝不进入 Release。",
+  "license": {
+    "type": "Apache-2.0"
+  },
+  "homepage": "https://github.com/fulisadawang/lynx-navigation-to-ota",
+  "authors": {
+    "AlokaLynx": "local-module@example.invalid"
+  },
+  "source": {
+    "git": "https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "tag": "native-v1.2.0"
+  },
+  "platforms": {
+    "ios": "14.0"
+  },
+  "swift_versions": "5.0",
+  "module_name": "LynxShellDebugKit",
+  "static_framework": true,
+  "source_files": "ios/LynxShellDebugKit/**/*.{swift,h,m}",
+  "public_header_files": "ios/LynxShellDebugKit/Network/LynxDebugHttpCapture.h",
+  "frameworks": [
+    "Foundation",
+    "UIKit"
+  ],
+  "dependencies": {
+    "LynxShellKit/Core": [
+      "1.2.0"
+    ],
+    "LynxService/Http": [
+      "4.3.0"
+    ]
+  },
+  "swift_version": "5.0"
+}

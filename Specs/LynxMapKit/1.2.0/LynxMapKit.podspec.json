@@ -1,0 +1,60 @@
+{
+  "name": "LynxMapKit",
+  "version": "1.2.0",
+  "summary": "AlokaLynx Native Map Element、AMap Provider、Search 与 Location 模块",
+  "description": "独立地图能力 Module（v1.2.0）。包含 LynxMap Native Element、AMap 10.1+ ~ 11.x Provider、\nAMapSearchKit 9.3.1+、AMapLocationKit 2.10.0+，以及严格两阶段隐私门控（未同意前零 apiKey 写入）。\n不依赖 LynxShellKit，Shell / LynxHost 只通过 LynxMapModuleRuntime 接入。",
+  "homepage": "https://github.com/fulisadawang/lynx-navigation-to-ota",
+  "license": {
+    "type": "Apache-2.0"
+  },
+  "authors": {
+    "AlokaLynx": "local-module@example.invalid"
+  },
+  "source": {
+    "git": "https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "tag": "native-v1.2.0"
+  },
+  "platforms": {
+    "ios": "14.0"
+  },
+  "swift_versions": "5.0",
+  "module_name": "LynxMapKit",
+  "static_framework": true,
+  "requires_arc": true,
+  "source_files": [
+    "ios/LynxMapKit/LynxMapModuleRuntime.{h,m}",
+    "ios/LynxMapKit/NativeElements/**/*.{h,m}",
+    "ios/LynxMapKit/Service/**/*.swift"
+  ],
+  "public_header_files": "ios/LynxMapKit/LynxMapModuleRuntime.h",
+  "frameworks": [
+    "Foundation",
+    "UIKit",
+    "CoreLocation"
+  ],
+  "pod_target_xcconfig": {
+    "DEFINES_MODULE": "YES",
+    "ENABLE_USER_SCRIPT_SANDBOXING": "NO"
+  },
+  "dependencies": {
+    "Lynx/Framework": [
+      "4.3.0"
+    ],
+    "AMap3DMap": [
+      ">= 10.1.0",
+      "< 12.0"
+    ],
+    "AMapLocation": [
+      ">= 2.10.0",
+      "< 3.0"
+    ],
+    "AMapSearch": [
+      ">= 9.3.1",
+      "< 10.0"
+    ],
+    "SDWebImage": [
+      "~> 5.15"
+    ]
+  },
+  "swift_version": "5.0"
+}

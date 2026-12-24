@@ -1,0 +1,32 @@
+{
+  "name": "AMapLocation",
+  "version": "2.12.3",
+  "summary": "AMapLocationKit for iOS.",
+  "homepage": "https://lbs.amap.com/api/location-sdk-for-ios/summary",
+  "license": {
+    "type": "Commercial"
+  },
+  "authors": {
+    "AMap": "lbs@amap.com"
+  },
+  "source": {
+    "http": "https://a.amap.com/lbs/static/opnavi_resources/AMap_iOS_Loc_Lib_V2.12.3.zip"
+  },
+  "platforms": {
+    "ios": "9.0"
+  },
+  "vendored_frameworks": "AMapLocationKit.framework",
+  "frameworks": [
+    "CoreLocation",
+    "CoreTelephony",
+    "SystemConfiguration",
+    "Security",
+    "ExternalAccessory"
+  ],
+  "libraries": "z",
+  "dependencies": {
+    "AMapFoundation": [
+      ">= 1.9.0"
+    ]
+  }
+}

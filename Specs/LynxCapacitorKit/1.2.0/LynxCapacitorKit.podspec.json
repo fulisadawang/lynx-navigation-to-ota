@@ -1,0 +1,204 @@
+{
+  "name": "LynxCapacitorKit",
+  "version": "1.2.0",
+  "summary": "AlokaLynx iOS 按权限隔离的模块化原生能力套件（防 ITMS-90683 拒审）",
+  "description": "AlokaLynx (v1.2.0) 原生能力套件。默认仅安装零敏感权限符号的 Core Subspec（含 AlokaLynxCapacitorPlugin 自动装配桥、\n默认 SystemUIAdapter、系统/存储/网络/剪贴板/震动/分享/深链/通知/SQLite）；相机相册、定位运动、生物识别、蓝牙、NFC、\n通讯录日历、账号内购与 ATT 追踪按需通过独立 Subspec 引入，100% 规避 App Store ITMS-90683 静态扫描拒审。",
+  "homepage": "https://github.com/fulisadawang/lynx-navigation-to-ota",
+  "license": {
+    "type": "Apache-2.0"
+  },
+  "authors": {
+    "AlokaLynx": "local-module@example.invalid"
+  },
+  "source": {
+    "git": "https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "tag": "native-v1.2.0"
+  },
+  "platforms": {
+    "ios": "14.0"
+  },
+  "swift_versions": "5.0",
+  "module_name": "LynxCapacitorKit",
+  "static_framework": true,
+  "requires_arc": true,
+  "default_subspecs": "Core",
+  "subspecs": [
+    {
+      "name": "Core",
+      "dependencies": {
+        "Lynx/Framework": [
+          "4.3.0"
+        ]
+      },
+      "resource_bundles": {
+        "LynxCapacitorKitPrivacy": [
+          "ios/LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy"
+        ]
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/Bridge/**/*.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeCoreFileCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeDatabaseCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeHTTPStream.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeInteractiveCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeKeepAwakeLeases.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeLegacyMediaCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeProviderCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeSystemCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxSupport.swift",
+        "ios/LynxCapacitorKit/AngularLynx/LynxAngularCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxStorageModules.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxDeviceModules.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxSharingModules.swift"
+      ],
+      "frameworks": [
+        "Foundation",
+        "UIKit",
+        "AudioToolbox",
+        "BackgroundTasks",
+        "CoreHaptics",
+        "ImageIO",
+        "Network",
+        "QuickLook",
+        "SafariServices",
+        "Security",
+        "UniformTypeIdentifiers",
+        "UserNotifications",
+        "WebKit"
+      ],
+      "libraries": "sqlite3"
+    },
+    {
+      "name": "Media",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeMediaCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeAudioCapabilities.swift",
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeBarcodeCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxAudioModules.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxMediaModules.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxBarcodeModule.swift"
+      ],
+      "frameworks": [
+        "AVFoundation",
+        "AVKit",
+        "ImageIO",
+        "MediaPlayer",
+        "Photos",
+        "PhotosUI",
+        "UniformTypeIdentifiers"
+      ]
+    },
+    {
+      "name": "Location",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeLocationCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxLocationMotionModules.swift"
+      ],
+      "frameworks": [
+        "CoreLocation",
+        "CoreMotion"
+      ]
+    },
+    {
+      "name": "Biometrics",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeBiometricsCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxBiometricsModule.swift"
+      ],
+      "frameworks": [
+        "LocalAuthentication",
+        "Security"
+      ]
+    },
+    {
+      "name": "Bluetooth",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxBluetoothModule.swift"
+      ],
+      "frameworks": "CoreBluetooth"
+    },
+    {
+      "name": "NFC",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxNfcWifiModules.swift"
+      ],
+      "frameworks": "CoreLocation",
+      "weak_frameworks": [
+        "CoreNFC",
+        "NetworkExtension"
+      ]
+    },
+    {
+      "name": "ContactsCalendar",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/Capabilities/LynxNativeContactsCalendarCapabilities.swift",
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxContactsCalendarModules.swift"
+      ],
+      "frameworks": [
+        "Contacts",
+        "ContactsUI",
+        "EventKit",
+        "EventKitUI"
+      ]
+    },
+    {
+      "name": "Accounts",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxAccountModules.swift"
+      ],
+      "frameworks": [
+        "AuthenticationServices",
+        "StoreKit"
+      ]
+    },
+    {
+      "name": "Tracking",
+      "dependencies": {
+        "LynxCapacitorKit/Core": []
+      },
+      "source_files": [
+        "ios/LynxCapacitorKit/AngularLynx/AngularLynxTrackingModule.swift"
+      ],
+      "frameworks": [
+        "AppTrackingTransparency",
+        "AdSupport"
+      ]
+    },
+    {
+      "name": "All",
+      "dependencies": {
+        "LynxCapacitorKit/Core": [],
+        "LynxCapacitorKit/Media": [],
+        "LynxCapacitorKit/Location": [],
+        "LynxCapacitorKit/Biometrics": [],
+        "LynxCapacitorKit/Bluetooth": [],
+        "LynxCapacitorKit/NFC": [],
+        "LynxCapacitorKit/ContactsCalendar": [],
+        "LynxCapacitorKit/Accounts": [],
+        "LynxCapacitorKit/Tracking": []
+      }
+    }
+  ],
+  "swift_version": "5.0"
+}
