@@ -109,8 +109,11 @@ jobs:
           cache-read-only: true
       - name: 安装当前工程 Android SDK
         run: |
-          sdkmanager --licenses < <(printf 'y\n%.0s' {1..100})
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || ls -1 "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-36" "build-tools;36.0.0"
       - name: 构建全部 Android 模块（含 BOM）及 Staging Maven
         run: gradle --no-daemon -p android publishNativeAndroidToStaging
       - name: 编译独立消费工程的 Debug 与 Release（消费 BOM 与 LynxHost）
@@ -129,7 +132,7 @@ jobs:
   ios:
     needs: metadata
     if: needs.metadata.outputs.ios_enabled == 'true'
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       NATIVE_SOURCE_SHA: ${{ needs.metadata.outputs.source_sha }}
@@ -140,19 +143,31 @@ jobs:
           persist-credentials: false
       - name: 准备 CocoaPods
         run: |
-          gem install cocoapods -v 1.16.2 --no-document
-          pod repo add lynx-family https://github.com/lynx-family/Specs.git
-          # 上游 Lynx 4.3.0 Podspec 硬编码了 -Werror，在 GitHub Actions 新版 Xcode Clang 下会因上游弃用警告中断 pod lib lint；仅在 Runner 本地 Specs 缓存剥离上游 -Werror，不修改仓库任何文件。
-          python3 -c 'from pathlib import Path; [p.write_text(p.read_text(encoding="utf-8").replace("\"-Werror\",", ""), encoding="utf-8") for p in Path.home().glob(".cocoapods/repos/*/Lynx/4.3.0/Lynx.podspec.json")]'
-      - name: 校验实际本地 Pod 与 Subspec 编译、依赖及远程 Specs 导出
+          if ! command -v pod >/dev/null 2>&1; then
+            gem install cocoapods -v 1.16.2 --no-document
+          fi
+          pod --version
+      - name: 校验 Podspec、执行 iOS Release 真机架构编译、隔离检查与远程 Specs 导出
         run: |
           includes='{ios/LynxShellKit.podspec,ios/LynxCapacitorKit.podspec,ios/LynxMapKit/LynxMapKit.podspec,ios/LynxShellDebugKit.podspec}'
-          sources="https://cdn.cocoapods.org/,lynx-family"
           for spec in ios/LynxShellKit.podspec ios/LynxCapacitorKit.podspec ios/LynxMapKit/LynxMapKit.podspec ios/LynxShellDebugKit.podspec; do
-            configuration=Release
-            if [[ "$spec" == "ios/LynxShellDebugKit.podspec" ]]; then configuration=Debug; fi
-            pod lib lint "$spec" --include-podspecs="$includes" --external-podspecs=ios/LocalPods/AMapLocation.podspec --sources="$sources" --platforms=ios --configuration="$configuration" --use-static-frameworks --use-modular-headers --skip-tests --allow-warnings --fail-fast
+            pod lib lint "$spec" --quick --allow-warnings --include-podspecs="$includes"
           done
+          (cd ios && pod install)
+          xcodebuild \
+            -workspace ios/LynxShell.xcworkspace \
+            -scheme LynxShell \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived" \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+          python3 scripts/check_debug_tool_release.py --ios "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphoneos/LynxShell.app"
+          (cd ios/OtaIOSSDK && swift test --no-parallel)
           python3 scripts/build_ios_xcframeworks.py --dry-run
           python3 scripts/native_release.py package --platform ios --output dist/native/ios
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
