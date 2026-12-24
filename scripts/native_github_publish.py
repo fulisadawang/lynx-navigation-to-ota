@@ -266,7 +266,12 @@ def draft(output):
             platform_label = " + ".join(published_platforms)
             gh("release", "create", tag, "--repo", data["repository"], "--target", sha, "--draft",
                "--title", f"{tag} · Aloka Lynx 原生 SDK ({platform_label})", "--notes-file", str(notes))
-        existing = release_info(data, tag)
+        for attempt in range(5):
+            existing = release_info(data, tag)
+            if existing is not None:
+                break
+            if attempt + 1 < 5:
+                time.sleep(2)
     if existing is None:
         raise ValueError("创建或读取 Draft Release 失败")
     if not existing["draft"]:

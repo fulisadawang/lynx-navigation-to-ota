@@ -267,7 +267,13 @@ jobs:
 
   maven:
     needs: [metadata, draft]
-    if: needs.metadata.outputs.mode == 'publish' && github.ref == 'refs/heads/main' && needs.metadata.outputs.android_enabled == 'true'
+    if: >-
+      always() &&
+      needs.metadata.outputs.mode == 'publish' &&
+      github.ref == 'refs/heads/main' &&
+      needs.metadata.result == 'success' &&
+      needs.draft.result == 'success' &&
+      needs.metadata.outputs.android_enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
