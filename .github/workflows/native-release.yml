@@ -1,7 +1,14 @@
 name: Native SDK verification and release
-run-name: Native SDK · ${{ inputs.mode }} · ${{ inputs.platforms }} · ${{ github.ref_name }}
+run-name: Native SDK · ${{ inputs.mode || 'auto' }} · ${{ inputs.platforms || 'auto' }} · ${{ github.ref_name }}
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'native-release.json'
+      - '.github/workflows/native-release.yml'
+      - 'scripts/native_release.py'
+      - 'scripts/native_github_publish.py'
   workflow_dispatch:
     inputs:
       mode:
@@ -33,6 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
+      mode: ${{ steps.release.outputs.mode }}
       version: ${{ steps.release.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       source_sha: ${{ steps.release.outputs.source_sha }}
@@ -59,7 +67,25 @@ jobs:
           HARMONY_RUNNER_READY: ${{ vars.HARMONY_RUNNER_READY }}
         run: |
           git fetch origin main
-          python3 scripts/native_release.py ci-metadata --mode "$RELEASE_MODE" --tag "$REQUESTED_TAG" --platforms "$RELEASE_PLATFORMS"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            AUTO_TAG=$(python3 -c 'import json; d = json.load(open("native-release.json", encoding="utf-8")); print(d["tagPrefix"] + d["version"])')
+            if [[ -z "$(git ls-remote --tags origin "refs/tags/${AUTO_TAG}")" ]]; then
+              EFFECTIVE_MODE="publish"
+            else
+              echo "Tag ${AUTO_TAG} 已存在，自动降级为 verify 模式避免重复发布。"
+              EFFECTIVE_MODE="verify"
+            fi
+            if [[ "$HARMONY_RUNNER_READY" == "true" ]]; then
+              EFFECTIVE_PLATFORMS="all"
+            else
+              EFFECTIVE_PLATFORMS="android,ios"
+            fi
+          else
+            EFFECTIVE_MODE="$RELEASE_MODE"
+            EFFECTIVE_PLATFORMS="$RELEASE_PLATFORMS"
+          fi
+          echo "mode=${EFFECTIVE_MODE}" >> "$GITHUB_OUTPUT"
+          python3 scripts/native_release.py ci-metadata --mode "$EFFECTIVE_MODE" --tag "$REQUESTED_TAG" --platforms "$EFFECTIVE_PLATFORMS"
 
   android:
     needs: metadata
@@ -113,11 +139,15 @@ jobs:
           ref: ${{ needs.metadata.outputs.source_sha }}
           persist-credentials: false
       - name: 准备 CocoaPods
-        run: gem install cocoapods -v 1.16.2 --no-document
+        run: |
+          gem install cocoapods -v 1.16.2 --no-document
+          pod repo add lynx-family https://github.com/lynx-family/Specs.git
+          # 上游 Lynx 4.3.0 Podspec 硬编码了 -Werror，在 GitHub Actions 新版 Xcode Clang 下会因上游弃用警告中断 pod lib lint；仅在 Runner 本地 Specs 缓存剥离上游 -Werror，不修改仓库任何文件。
+          python3 -c 'from pathlib import Path; [p.write_text(p.read_text(encoding="utf-8").replace("\"-Werror\",", ""), encoding="utf-8") for p in Path.home().glob(".cocoapods/repos/*/Lynx/4.3.0/Lynx.podspec.json")]'
       - name: 校验实际本地 Pod 与 Subspec 编译、依赖及远程 Specs 导出
         run: |
           includes='{ios/LynxShellKit.podspec,ios/LynxCapacitorKit.podspec,ios/LynxMapKit/LynxMapKit.podspec,ios/LynxShellDebugKit.podspec}'
-          sources="https://cdn.cocoapods.org/,https://github.com/lynx-family/Specs.git"
+          sources="https://cdn.cocoapods.org/,lynx-family"
           for spec in ios/LynxShellKit.podspec ios/LynxCapacitorKit.podspec ios/LynxMapKit/LynxMapKit.podspec ios/LynxShellDebugKit.podspec; do
             configuration=Release
             if [[ "$spec" == "ios/LynxShellDebugKit.podspec" ]]; then configuration=Debug; fi
@@ -136,7 +166,7 @@ jobs:
   harmony:
     needs: metadata
     # 自托管机器不接受分支或 Fork 代码；仅在 platforms 包含 harmony 且 Runner 就绪时运行。
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.metadata.outputs.trusted == 'true' && needs.metadata.outputs.harmony_enabled == 'true'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main' && needs.metadata.outputs.trusted == 'true' && needs.metadata.outputs.harmony_enabled == 'true'
     runs-on: [self-hosted, harmony-native]
     timeout-minutes: 60
     env:
@@ -174,7 +204,7 @@ jobs:
     needs: [metadata, android, ios, harmony]
     if: >-
       always() &&
-      inputs.mode == 'publish' &&
+      needs.metadata.outputs.mode == 'publish' &&
       github.ref == 'refs/heads/main' &&
       needs.metadata.result == 'success' &&
       (needs.metadata.outputs.android_enabled != 'true' || needs.android.result == 'success') &&
@@ -222,7 +252,7 @@ jobs:
 
   maven:
     needs: [metadata, draft]
-    if: inputs.mode == 'publish' && github.ref == 'refs/heads/main' && needs.metadata.outputs.android_enabled == 'true'
+    if: needs.metadata.outputs.mode == 'publish' && github.ref == 'refs/heads/main' && needs.metadata.outputs.android_enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -284,7 +314,7 @@ jobs:
     needs: [metadata, draft, maven]
     if: >-
       always() &&
-      inputs.mode == 'publish' &&
+      needs.metadata.outputs.mode == 'publish' &&
       github.ref == 'refs/heads/main' &&
       needs.metadata.result == 'success' &&
       needs.draft.result == 'success' &&
