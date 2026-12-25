@@ -1,0 +1,372 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.aloka.lynx",
+    "module": "lynx-bom",
+    "version": "1.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "platform",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencyConstraints": [
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-shell-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-capacitor-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-map-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-debug-tool-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-trace",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "primjs",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-image",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-log",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-http",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-input",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-overlay",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-viewpager",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-scroll-coordinator",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-svg",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-markdown",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-refresh",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-blur-view",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-webview",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-video",
+          "version": {
+            "requires": "4.3.0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "platform",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencyConstraints": [
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-shell-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-capacitor-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-map-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-debug-tool-android",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-trace",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "primjs",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-image",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-log",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-http",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-input",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-overlay",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-viewpager",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-scroll-coordinator",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-svg",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-markdown",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-refresh",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-blur-view",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-webview",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-video",
+          "version": {
+            "requires": "4.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}

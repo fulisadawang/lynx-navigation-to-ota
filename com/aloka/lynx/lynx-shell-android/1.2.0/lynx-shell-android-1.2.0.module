@@ -1,0 +1,698 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.aloka.lynx",
+    "module": "lynx-shell-android",
+    "version": "1.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "debugVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-debug.aar",
+          "url": "lynx-shell-android-1.2.0-debug.aar",
+          "size": 2055973,
+          "sha512": "9601c8cb6c15fb38c89378b84f1342ff8ad7debc5c180039b3f2a8db7119537837e0af50e8523b398bad0097b33e00b37bd4b73c4859417c8de9130bee3db6d5",
+          "sha256": "7f8fef1c3219e050ff435fb4d4fbc815822d441a03428c80cee65ab1451faa5a",
+          "sha1": "ab986a8e195b2a2411a527d3ff7d244f687dde62",
+          "md5": "429f753d88beebef90001e5e1a561397"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.15.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.0"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-ktx",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.fragment",
+          "module": "fragment-ktx",
+          "version": {
+            "requires": "1.8.5"
+          }
+        },
+        {
+          "group": "androidx.window",
+          "module": "window",
+          "version": {
+            "requires": "1.5.0"
+          }
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.12.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-trace",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "primjs",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-image",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-log",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-http",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-input",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-overlay",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-viewpager",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-scroll-coordinator",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-svg",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-markdown",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-refresh",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-blur-view",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-webview",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-video",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-ui",
+          "version": {
+            "requires": "1.0.2"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-common",
+          "version": {
+            "requires": "1.0.2"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynxtextra",
+          "version": {
+            "requires": "0.2.1"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "servalsvg",
+          "version": {
+            "requires": "0.0.2"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "serval_markdown",
+          "version": {
+            "requires": "0.2.9"
+          }
+        },
+        {
+          "group": "io.github.scwang90",
+          "module": "refresh-layout-kernel",
+          "version": {
+            "requires": "3.0.0-alpha"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "fresco",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-gif",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-webp",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "webpsupport",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-base",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.9.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-debug.aar",
+          "url": "lynx-shell-android-1.2.0-debug.aar",
+          "size": 2055973,
+          "sha512": "9601c8cb6c15fb38c89378b84f1342ff8ad7debc5c180039b3f2a8db7119537837e0af50e8523b398bad0097b33e00b37bd4b73c4859417c8de9130bee3db6d5",
+          "sha256": "7f8fef1c3219e050ff435fb4d4fbc815822d441a03428c80cee65ab1451faa5a",
+          "sha1": "ab986a8e195b2a2411a527d3ff7d244f687dde62",
+          "md5": "429f753d88beebef90001e5e1a561397"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-debug-sources.jar",
+          "url": "lynx-shell-android-1.2.0-debug-sources.jar",
+          "size": 381795,
+          "sha512": "0479e54f4b65cf3fad8703981ac235e4d0496f09c71e2e9ff95e51202655b35ec947c61d5fba3aa6f3787c8803e9977b271cb61b7813a7e593d4302a251ed6a6",
+          "sha256": "62d09b8dbeeaaa70f461a698867e248aefc4ea803cbe150671aeca830221e123",
+          "sha1": "8ac0c287f40668e6608a904cd5b09ff703f793ac",
+          "md5": "b9d38cfb078aab66780bcf69771c9bdf"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-release.aar",
+          "url": "lynx-shell-android-1.2.0-release.aar",
+          "size": 1933002,
+          "sha512": "9c3687e76a65c07faae6566e68237fa0bc989c113abd2d4798591be7ecf052ab2a240347ffea02bed15d709b7dd71cbda1fdcf9f84e1c5fe6c69f4ae9fdb3a6b",
+          "sha256": "6f6205ebf9d1fdb76c816112f8f8016003cd2d4b29de11692b364ea92c6dd945",
+          "sha1": "7198e7af8093b40419839fdf498efa887c0dad1d",
+          "md5": "f6631fffdee58be6511c612681ccc0e8"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.15.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.0"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-ktx",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.fragment",
+          "module": "fragment-ktx",
+          "version": {
+            "requires": "1.8.5"
+          }
+        },
+        {
+          "group": "androidx.window",
+          "module": "window",
+          "version": {
+            "requires": "1.5.0"
+          }
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.12.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-trace",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "primjs",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-image",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-log",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-http",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-input",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-overlay",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-viewpager",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-scroll-coordinator",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-svg",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-markdown",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-refresh",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-blur-view",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-webview",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "xelement-video",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-ui",
+          "version": {
+            "requires": "1.0.2"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-common",
+          "version": {
+            "requires": "1.0.2"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynxtextra",
+          "version": {
+            "requires": "0.2.1"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "servalsvg",
+          "version": {
+            "requires": "0.0.2"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "serval_markdown",
+          "version": {
+            "requires": "0.2.9"
+          }
+        },
+        {
+          "group": "io.github.scwang90",
+          "module": "refresh-layout-kernel",
+          "version": {
+            "requires": "3.0.0-alpha"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "fresco",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-gif",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-webp",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "webpsupport",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.facebook.fresco",
+          "module": "animated-base",
+          "version": {
+            "requires": "2.3.0"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.9.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-release.aar",
+          "url": "lynx-shell-android-1.2.0-release.aar",
+          "size": 1933002,
+          "sha512": "9c3687e76a65c07faae6566e68237fa0bc989c113abd2d4798591be7ecf052ab2a240347ffea02bed15d709b7dd71cbda1fdcf9f84e1c5fe6c69f4ae9fdb3a6b",
+          "sha256": "6f6205ebf9d1fdb76c816112f8f8016003cd2d4b29de11692b364ea92c6dd945",
+          "sha1": "7198e7af8093b40419839fdf498efa887c0dad1d",
+          "md5": "f6631fffdee58be6511c612681ccc0e8"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-shell-android-1.2.0-release-sources.jar",
+          "url": "lynx-shell-android-1.2.0-release-sources.jar",
+          "size": 381499,
+          "sha512": "0edb8ba16ddf4af2662395749ac7c3fde59813b980d9d64db41951761564c7942258e5291cb9b162ae5d82a52a1158727ed47f573b8df60bc3b385313e9abbfd",
+          "sha256": "df17c8b5bf290f4124ca43d7b81101a7bac05879954edaf6a702a2869b66eae7",
+          "sha1": "6d5d1f89f8667a7d0781511480355ee2767df5a3",
+          "md5": "e2998aa60c054ecee4dc3052a6da4262"
+        }
+      ]
+    }
+  ]
+}

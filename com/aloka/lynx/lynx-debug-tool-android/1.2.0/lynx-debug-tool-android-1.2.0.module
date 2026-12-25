@@ -1,0 +1,151 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.aloka.lynx",
+    "module": "lynx-debug-tool-android",
+    "version": "1.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "debugVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-debug-tool-android-1.2.0-debug.aar",
+          "url": "lynx-debug-tool-android-1.2.0-debug.aar",
+          "size": 118622,
+          "sha512": "cb66c22e2d06a2751f08e15688dea81d9cf1ef7554da9e7b2550b0543c51d25ab3975855402a82634de3e1e64959d09e77c1f8abe9477ccf74feda30ad8af88d",
+          "sha256": "2d18daa0e003c93f6cbb3fde63db4fe6aeb262db54d328955ef352d7a83a4b8a",
+          "sha1": "c33c44fe3a3d6e80612facddc732e6e238f5944f",
+          "md5": "16ee61ca7b23de1332275c8dac99fdeb"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.aloka.lynx",
+          "module": "lynx-shell-android",
+          "version": {
+            "requires": "1.2.0"
+          },
+          "attributes": {
+            "com.android.build.api.attributes.BuildTypeAttr": "debug"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-ktx",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.0"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.15.0"
+          }
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.12.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-service-devtool",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-debug-tool-android-1.2.0-debug.aar",
+          "url": "lynx-debug-tool-android-1.2.0-debug.aar",
+          "size": 118622,
+          "sha512": "cb66c22e2d06a2751f08e15688dea81d9cf1ef7554da9e7b2550b0543c51d25ab3975855402a82634de3e1e64959d09e77c1f8abe9477ccf74feda30ad8af88d",
+          "sha256": "2d18daa0e003c93f6cbb3fde63db4fe6aeb262db54d328955ef352d7a83a4b8a",
+          "sha1": "c33c44fe3a3d6e80612facddc732e6e238f5944f",
+          "md5": "16ee61ca7b23de1332275c8dac99fdeb"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-debug-tool-android-1.2.0-debug-sources.jar",
+          "url": "lynx-debug-tool-android-1.2.0-debug-sources.jar",
+          "size": 20934,
+          "sha512": "aa1efb9a0a0be1f8e9b85c369cc17edb80eedbefd7e88f34f67962e5cc2fe54b61a0e9b5eb50ff300c4f8b66d2dd5f38196f4975b6f4a38dad7b6f2b665d8874",
+          "sha256": "e50bad35f2f28977616e1861a4ab6950823212b9c4fcae99783f7f886d3880ee",
+          "sha1": "b4813125911f0075229db0ff30067153501ecf5a",
+          "md5": "c11857ff243a3363a8be690c57a5cc12"
+        }
+      ]
+    }
+  ]
+}

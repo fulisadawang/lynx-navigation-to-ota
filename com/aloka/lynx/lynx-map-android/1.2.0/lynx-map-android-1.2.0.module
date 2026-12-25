@@ -1,0 +1,222 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.aloka.lynx",
+    "module": "lynx-map-android",
+    "version": "1.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "debugVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-debug.aar",
+          "url": "lynx-map-android-1.2.0-debug.aar",
+          "size": 118808,
+          "sha512": "3c128dec921c174fc70b7c78a0a8bfa5f24d70c859acdfd2252f9e6693fd73ed4adb5c33b8a75fbc5c6601dc5393c6de99a163992a94ab9bdeb3813ca05b97fb",
+          "sha256": "554bd651169f9db6845690906b711d08b439648a77843f7c430cd087a3efd7a0",
+          "sha1": "a3019816eea83a8ca6817b9f9493cf3e6d984214",
+          "md5": "12df5dc109f21ce1bcde67ad9529dc44"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "com.amap.api",
+          "module": "3dmap-location-search",
+          "version": {
+            "requires": "11.2.100_loc11.2.100_sea9.8.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-debug.aar",
+          "url": "lynx-map-android-1.2.0-debug.aar",
+          "size": 118808,
+          "sha512": "3c128dec921c174fc70b7c78a0a8bfa5f24d70c859acdfd2252f9e6693fd73ed4adb5c33b8a75fbc5c6601dc5393c6de99a163992a94ab9bdeb3813ca05b97fb",
+          "sha256": "554bd651169f9db6845690906b711d08b439648a77843f7c430cd087a3efd7a0",
+          "sha1": "a3019816eea83a8ca6817b9f9493cf3e6d984214",
+          "md5": "12df5dc109f21ce1bcde67ad9529dc44"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-debug-sources.jar",
+          "url": "lynx-map-android-1.2.0-debug-sources.jar",
+          "size": 30207,
+          "sha512": "ae47986c6962b2434db844cc9c65a2a287fd83a35a3fa0727852e7619622f1a79408d36864f12e16140634b55ccee15f6bbc254bc5dc8b4c6ae1a07cd78de4e6",
+          "sha256": "1472d0bd840e6483da9e1a42326d88c9813779d765775c549fd4cd87d20f8852",
+          "sha1": "f924a801497dbca487a344470cf71bd4ae7abaa2",
+          "md5": "afde59163b16beede3b7a2f6a0a328bf"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-release.aar",
+          "url": "lynx-map-android-1.2.0-release.aar",
+          "size": 112353,
+          "sha512": "f87a9a80b2820ffe5663875eb5f6b092d8a448944842358d4825fe684e2c73dc0d1537cb308effcd5563b679f09ff6838aa6bf51352e2f0b4e884dd45413b670",
+          "sha256": "ff63a039c07669eb8afa9a86a774af84006e32de169aec812143412d09ad7269",
+          "sha1": "78d614aeae1e844df95739759bbce6b2625bfb33",
+          "md5": "677bc0896f5d8eb03a23a713ca1bbb3b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.lynxsdk.lynx",
+          "module": "lynx-jssdk",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "com.amap.api",
+          "module": "3dmap-location-search",
+          "version": {
+            "requires": "11.2.100_loc11.2.100_sea9.8.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-release.aar",
+          "url": "lynx-map-android-1.2.0-release.aar",
+          "size": 112353,
+          "sha512": "f87a9a80b2820ffe5663875eb5f6b092d8a448944842358d4825fe684e2c73dc0d1537cb308effcd5563b679f09ff6838aa6bf51352e2f0b4e884dd45413b670",
+          "sha256": "ff63a039c07669eb8afa9a86a774af84006e32de169aec812143412d09ad7269",
+          "sha1": "78d614aeae1e844df95739759bbce6b2625bfb33",
+          "md5": "677bc0896f5d8eb03a23a713ca1bbb3b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-map-android-1.2.0-release-sources.jar",
+          "url": "lynx-map-android-1.2.0-release-sources.jar",
+          "size": 30207,
+          "sha512": "ae47986c6962b2434db844cc9c65a2a287fd83a35a3fa0727852e7619622f1a79408d36864f12e16140634b55ccee15f6bbc254bc5dc8b4c6ae1a07cd78de4e6",
+          "sha256": "1472d0bd840e6483da9e1a42326d88c9813779d765775c549fd4cd87d20f8852",
+          "sha1": "f924a801497dbca487a344470cf71bd4ae7abaa2",
+          "md5": "afde59163b16beede3b7a2f6a0a328bf"
+        }
+      ]
+    }
+  ]
+}

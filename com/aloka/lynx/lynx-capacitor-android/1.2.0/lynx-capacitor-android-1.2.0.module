@@ -1,0 +1,334 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.aloka.lynx",
+    "module": "lynx-capacitor-android",
+    "version": "1.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "debugVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-debug.aar",
+          "url": "lynx-capacitor-android-1.2.0-debug.aar",
+          "size": 1210136,
+          "sha512": "c7806be290c6322ff67880b400cee5a035ee2e283a5f77f2556a26cf3474e38a2ebde316160fef442d3d18c4aa02a558ab6add7ba4bfda60cf4b985c30c83e32",
+          "sha256": "6d001ca1e84a2d80ea70c8c297bcb4d42fdd65b8421d67336b84ce3fec1cc431",
+          "sha1": "528db638758fa303fcb7156c53c58f705ae236cb",
+          "md5": "267b35ea53ea92b1b9e8be30e0a106df"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.15.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          }
+        },
+        {
+          "group": "androidx.biometric",
+          "module": "biometric",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.browser",
+          "module": "browser",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.exifinterface",
+          "module": "exifinterface",
+          "version": {
+            "requires": "1.3.7"
+          }
+        },
+        {
+          "group": "androidx.fragment",
+          "module": "fragment-ktx",
+          "version": {
+            "requires": "1.8.5"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-camera2",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-lifecycle",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-view",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-video",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "com.google.mlkit",
+          "module": "barcode-scanning",
+          "version": {
+            "requires": "17.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-debug.aar",
+          "url": "lynx-capacitor-android-1.2.0-debug.aar",
+          "size": 1210136,
+          "sha512": "c7806be290c6322ff67880b400cee5a035ee2e283a5f77f2556a26cf3474e38a2ebde316160fef442d3d18c4aa02a558ab6add7ba4bfda60cf4b985c30c83e32",
+          "sha256": "6d001ca1e84a2d80ea70c8c297bcb4d42fdd65b8421d67336b84ce3fec1cc431",
+          "sha1": "528db638758fa303fcb7156c53c58f705ae236cb",
+          "md5": "267b35ea53ea92b1b9e8be30e0a106df"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "debug",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-debug-sources.jar",
+          "url": "lynx-capacitor-android-1.2.0-debug-sources.jar",
+          "size": 215908,
+          "sha512": "8ca4ee773533bca2dd71ae86c538223fc740bead04274925b505988b3d65afc31958e0342cc00127273c0af32a4bd9f025fb643b9b40080d7ea6a164bd4553fd",
+          "sha256": "702fdf919324daed520131d8c9e1f8ecbf22133b7041ca19bcb6e8125bb39bab",
+          "sha1": "6f5b2faad61049837f9b9275d0d666c97d6b7b73",
+          "md5": "18d0adee51c800ad6d7923011ddf6175"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeApiPublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-release.aar",
+          "url": "lynx-capacitor-android-1.2.0-release.aar",
+          "size": 1151548,
+          "sha512": "52c491f31e509b0da7c0abc0c75d5b9e533617fe3915b0640d16e100da6c18f1b569cf05cfc70bcfb7b6518dadad9f79e23999c58f0c48b2262f5bafa776b746",
+          "sha256": "154e3e5147f9a0d721981ee802b2044d8f09432eedc3f779e7dc8e300d0aa283",
+          "sha1": "0c3b6abbc078366c16defc2425488c883671542b",
+          "md5": "4cd73706dcf9ab05d77681950a737b64"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeRuntimePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.15.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          }
+        },
+        {
+          "group": "androidx.biometric",
+          "module": "biometric",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.browser",
+          "module": "browser",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.exifinterface",
+          "module": "exifinterface",
+          "version": {
+            "requires": "1.3.7"
+          }
+        },
+        {
+          "group": "androidx.fragment",
+          "module": "fragment-ktx",
+          "version": {
+            "requires": "1.8.5"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-camera2",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-lifecycle",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-view",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-video",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "com.google.mlkit",
+          "module": "barcode-scanning",
+          "version": {
+            "requires": "17.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-release.aar",
+          "url": "lynx-capacitor-android-1.2.0-release.aar",
+          "size": 1151548,
+          "sha512": "52c491f31e509b0da7c0abc0c75d5b9e533617fe3915b0640d16e100da6c18f1b569cf05cfc70bcfb7b6518dadad9f79e23999c58f0c48b2262f5bafa776b746",
+          "sha256": "154e3e5147f9a0d721981ee802b2044d8f09432eedc3f779e7dc8e300d0aa283",
+          "sha1": "0c3b6abbc078366c16defc2425488c883671542b",
+          "md5": "4cd73706dcf9ab05d77681950a737b64"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantNativeSourcePublication",
+      "attributes": {
+        "com.android.build.api.attributes.BuildTypeAttr": "release",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "lynx-capacitor-android-1.2.0-release-sources.jar",
+          "url": "lynx-capacitor-android-1.2.0-release-sources.jar",
+          "size": 215908,
+          "sha512": "8ca4ee773533bca2dd71ae86c538223fc740bead04274925b505988b3d65afc31958e0342cc00127273c0af32a4bd9f025fb643b9b40080d7ea6a164bd4553fd",
+          "sha256": "702fdf919324daed520131d8c9e1f8ecbf22133b7041ca19bcb6e8125bb39bab",
+          "sha1": "6f5b2faad61049837f9b9275d0d666c97d6b7b73",
+          "md5": "18d0adee51c800ad6d7923011ddf6175"
+        }
+      ]
+    }
+  ]
+}
