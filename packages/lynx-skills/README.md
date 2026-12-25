@@ -1,4 +1,4 @@
-# `@aloka-lynx/skills` (`v1.2.0`)
+# `@aloka-lynx/skills` (`v1.2.1`)
 
 Zero-dependency installer CLI for the 4 official **Aloka Lynx (`com.aloka.lynx` `v1.2.0`)** Agent Skills, Cursor rules, and `@aloka-lynx/mcp` server configuration.
 

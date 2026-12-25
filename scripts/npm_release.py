@@ -40,7 +40,7 @@ FORBIDDEN_PACK_PATTERNS = (
 
 def native_version():
     data = json.loads((ROOT / "native-release.json").read_text(encoding="utf-8"))
-    return data["version"]
+    return data.get("npmVersion", data["version"])
 
 
 def load_packages():
@@ -83,6 +83,9 @@ def check_packages():
             raise ValueError(f"{rel}: version={version} 与 native-release.json ({expected_version}) 不一致")
         if meta.get("publishConfig", {}).get("access") != "public":
             raise ValueError(f"{rel}: 必须声明 publishConfig.access = 'public'")
+        readme_path = pkg_dir / "README.md"
+        if not readme_path.is_file() or readme_path.stat().st_size < 200:
+            raise ValueError(f"{rel}: 缺少有效的 README.md（至少 200 字节），防止 npmjs.com 首页无文档")
         for entry in collect_entry_paths(meta):
             target = pkg_dir / entry
             if not target.is_file():
@@ -98,6 +101,8 @@ def check_packages():
         files = [entry["path"] for entry in payload[0].get("files", [])]
         if not files:
             raise ValueError(f"{rel}: npm pack 产物为空")
+        if "README.md" not in files:
+            raise ValueError(f"{rel}: npm pack 未包含 README.md")
         for packed in files:
             lower = packed.lower()
             if any(pat in lower for pat in FORBIDDEN_PACK_PATTERNS):
@@ -119,7 +124,7 @@ def registry_version_exists(name, version, registry="https://registry.npmjs.org"
 
 
 def status(registry="https://registry.npmjs.org", require_complete=False):
-    max_attempts = 4 if require_complete else 1
+    max_attempts = 24 if require_complete else 1
     published = []
     pending = []
     for _, _, meta in load_packages():
@@ -130,7 +135,7 @@ def status(registry="https://registry.npmjs.org", require_complete=False):
                 found = True
                 break
             if attempt + 1 < max_attempts:
-                time.sleep(3)
+                time.sleep(5)
         if found:
             published.append(f"{name}@{version}")
         else:

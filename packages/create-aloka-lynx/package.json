@@ -1,6 +1,6 @@
 {
   "name": "create-aloka-lynx",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "One-command zero-dependency scaffold CLI for new Aloka Lynx Android + iOS + Web projects (v1.2.0).",
   "type": "module",
   "bin": {
@@ -12,7 +12,8 @@
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "README.md"
   ],
   "publishConfig": {
     "access": "public"

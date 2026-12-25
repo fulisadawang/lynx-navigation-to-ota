@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const DOCTOR_VERSION = '1.2.0'
+export const DOCTOR_VERSION = '1.2.1'
+export const NATIVE_SDK_VERSION = '1.2.0'
 export const REQUIRED_SDK_RANGE = '>=1.2.0 <2.0.0'
 
 const IGNORED_DIRS = new Set([
@@ -293,7 +294,7 @@ function checkAndroid(rootDir) {
         detail: '未检测到 android/ 目录，跳过 Android 合规与构建检查。',
         targetFile: 'android/app/build.gradle.kts',
         fix: '如集成 Android 宿主，请创建 android/ 工程并引入 com.aloka.lynx:lynx-bom:1.2.0。',
-        fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:${DOCTOR_VERSION}"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
+        fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
       }),
     ]
   }
@@ -385,8 +386,8 @@ function checkAndroid(rootDir) {
         title: 'Android com.aloka.lynx 依赖检查',
         detail: '未在 android/**/build.gradle* 中检测到 com.aloka.lynx:* 坐标。',
         targetFile: preferredGradle,
-        fix: `引入 com.aloka.lynx:lynx-bom:${DOCTOR_VERSION} 与 com.aloka.lynx:lynx-shell-android。`,
-        fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:${DOCTOR_VERSION}"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
+        fix: `引入 com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION} 与 com.aloka.lynx:lynx-shell-android。`,
+        fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION}"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
       }),
     )
   } else {
@@ -406,8 +407,8 @@ function checkAndroid(rootDir) {
           title: 'Android SDK 版本与契约不对齐',
           detail: `以下 Android 坐标不满足 ${REQUIRED_SDK_RANGE}: ${badList.join(', ')}`,
           targetFile: targetGradle,
-          fix: `使用 com.aloka.lynx:lynx-bom:${DOCTOR_VERSION} 统一锁定所有模块版本。`,
-          fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:${DOCTOR_VERSION}"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
+          fix: `使用 com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION} 统一锁定所有模块版本。`,
+          fixSnippet: `dependencies {\n    implementation(platform("com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION}"))\n    implementation("com.aloka.lynx:lynx-shell-android")\n}`,
         }),
       )
     } else if (bomMatches.length === 0) {
@@ -419,8 +420,8 @@ function checkAndroid(rootDir) {
           title: 'Android 建议使用 lynx-bom 统一版本',
           detail: `检测到直接版本声明 (${directCoords.map((c) => `${c.artifact}:${c.version ?? 'unspecified'}`).join(', ')})，未使用 com.aloka.lynx:lynx-bom。`,
           targetFile: directCoords[0].file,
-          fix: `推荐改用 implementation(platform("com.aloka.lynx:lynx-bom:${DOCTOR_VERSION}")) 管理所有模块版本。`,
-          fixSnippet: `implementation(platform("com.aloka.lynx:lynx-bom:${DOCTOR_VERSION}"))\nimplementation("com.aloka.lynx:lynx-shell-android")`,
+          fix: `推荐改用 implementation(platform("com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION}")) 管理所有模块版本。`,
+          fixSnippet: `implementation(platform("com.aloka.lynx:lynx-bom:${NATIVE_SDK_VERSION}"))\nimplementation("com.aloka.lynx:lynx-shell-android")`,
         }),
       )
     } else {
@@ -610,8 +611,8 @@ function checkIos(rootDir) {
         title: 'iOS 工程目录检查',
         detail: '未检测到 ios/ 目录或 Package.swift，跳过 iOS 合规检查。',
         targetFile: 'ios/Podfile',
-        fix: `如集成 iOS 宿主，请创建 ios/Podfile 并声明 LynxShellKit (~> ${DOCTOR_VERSION})。`,
-        fixSnippet: `platform :ios, '14.0'\nuse_frameworks! :linkage => :static\n\npod 'LynxShellKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']`,
+        fix: `如集成 iOS 宿主，请创建 ios/Podfile 并声明 LynxShellKit (~> ${NATIVE_SDK_VERSION})。`,
+        fixSnippet: `platform :ios, '14.0'\nuse_frameworks! :linkage => :static\n\npod 'LynxShellKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']`,
       }),
     ]
   }
@@ -637,8 +638,8 @@ function checkIos(rootDir) {
           title: 'iOS Podfile 依赖检查',
           detail: 'ios/Podfile 中未找到 LynxShellKit / LynxCapacitorKit 依赖声明。',
           targetFile: 'ios/Podfile',
-          fix: `在 Podfile 中添加 pod 'LynxShellKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']。`,
-          fixSnippet: `pod 'LynxShellKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']`,
+          fix: `在 Podfile 中添加 pod 'LynxShellKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']。`,
+          fixSnippet: `pod 'LynxShellKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']`,
         }),
       )
     } else {
@@ -664,8 +665,8 @@ function checkIos(rootDir) {
             title: 'iOS Pod 版本与契约不对齐',
             detail: `以下 Pod 版本不满足 ${REQUIRED_SDK_RANGE}: ${badVersions.join(', ')}`,
             targetFile: 'ios/Podfile',
-            fix: `请将 LynxShellKit / LynxCapacitorKit / LynxShellDebugKit 版本锁定至 '~> ${DOCTOR_VERSION}'。`,
-            fixSnippet: `pod 'LynxShellKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']\npod 'LynxCapacitorKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']`,
+            fix: `请将 LynxShellKit / LynxCapacitorKit / LynxShellDebugKit 版本锁定至 '~> ${NATIVE_SDK_VERSION}'。`,
+            fixSnippet: `pod 'LynxShellKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']\npod 'LynxCapacitorKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']`,
           }),
         )
       } else {
@@ -730,8 +731,8 @@ function checkIos(rootDir) {
           title: 'SwiftPM AlokaLynx 版本不对齐',
           detail: `${pkgSwiftRel} 中版本 "${verMatch[1]}" 不满足 ${REQUIRED_SDK_RANGE}。`,
           targetFile: pkgSwiftRel,
-          fix: `将 Package.swift 中 AlokaLynx 依赖版本更新为 from: "${DOCTOR_VERSION}"。`,
-          fixSnippet: `.package(url: "...", from: "${DOCTOR_VERSION}")`,
+          fix: `将 Package.swift 中 AlokaLynx 依赖版本更新为 from: "${NATIVE_SDK_VERSION}"。`,
+          fixSnippet: `.package(url: "...", from: "${NATIVE_SDK_VERSION}")`,
         }),
       )
     } else {
@@ -755,8 +756,8 @@ function checkIos(rootDir) {
         title: 'iOS 依赖清单缺失',
         detail: '未找到 ios/Podfile 或 Package.swift。',
         targetFile: 'ios/Podfile',
-        fix: `创建 ios/Podfile 并声明 LynxShellKit (~> ${DOCTOR_VERSION})。`,
-        fixSnippet: `platform :ios, '14.0'\nuse_frameworks! :linkage => :static\n\npod 'LynxShellKit', '~> ${DOCTOR_VERSION}', :subspecs => ['Core']`,
+        fix: `创建 ios/Podfile 并声明 LynxShellKit (~> ${NATIVE_SDK_VERSION})。`,
+        fixSnippet: `platform :ios, '14.0'\nuse_frameworks! :linkage => :static\n\npod 'LynxShellKit', '~> ${NATIVE_SDK_VERSION}', :subspecs => ['Core']`,
       }),
     )
   }
@@ -1272,9 +1273,8 @@ function checkAiReadiness(rootDir) {
         for (const ver of rec.versions) {
           const matchesActual =
             actualSet.size > 0
-              ? actualSet.size === 1
-                ? actualSet.has(ver)
-                : ver === expectedVersion
+              ? actualSet.has(ver) ||
+                (actualSet.size > 1 && satisfiesSdkRange(ver))
               : satisfiesSdkRange(ver)
           if (!matchesActual) {
             mismatched.push({ file: rec.rel, version: ver })

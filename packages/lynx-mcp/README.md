@@ -1,4 +1,4 @@
-# `@aloka-lynx/mcp` (`v1.2.0`)
+# `@aloka-lynx/mcp` (`v1.2.1`)
 
 Official **zero-dependency local Stdio Model Context Protocol (MCP) Server** for **Aloka Lynx SDK `v1.2.0`** (`peerNativeSdk: ">=1.2.0 <2.0.0"`).
 

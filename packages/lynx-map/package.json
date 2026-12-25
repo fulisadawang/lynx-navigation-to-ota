@@ -1,6 +1,6 @@
 {
   "name": "@aloka-lynx/map",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Aloka Lynx Map package: <LynxMap>, <LynxMapMarker>, map-elements.d.ts, and AMap location & search typed clients.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
@@ -29,7 +29,8 @@
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "README.md"
   ],
   "publishConfig": {
     "access": "public"

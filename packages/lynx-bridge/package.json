@@ -1,6 +1,6 @@
 {
   "name": "@aloka-lynx/bridge",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media), LynxCapacitorModule (40 domains / 146 methods), and native SDK compatibility checks.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
@@ -56,7 +56,8 @@
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "README.md"
   ],
   "publishConfig": {
     "access": "public"

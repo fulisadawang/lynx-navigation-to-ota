@@ -212,7 +212,7 @@ test('detects cross-platform SDK version mismatches (<1.2.0) with targetFile and
 
     assert.equal(webCheck?.status, 'FAIL')
     assert.equal(webCheck?.targetFile, 'web/package.json')
-    assert.match(webCheck?.fixSnippet ?? '', /"@aloka-lynx\/bridge": "\^1\.2\.0"/)
+    assert.match(webCheck?.fixSnippet ?? '', /"@aloka-lynx\/bridge": "\^1\.2\.\d+"/)
 
     assert.equal(androidCheck?.status, 'FAIL')
     assert.equal(androidCheck?.targetFile, 'android/app/build.gradle.kts')

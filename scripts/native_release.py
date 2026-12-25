@@ -83,10 +83,11 @@ def digest(path):
 
 def check_versions(data, platforms=("android", "ios")):
     selected = set(parse_platforms(platforms))
+    expected_npm_version = data.get("npmVersion", data["version"])
     for pkg_json in sorted((ROOT / "packages").glob("*/package.json")):
         pkg = json.loads(pkg_json.read_text(encoding="utf-8"))
-        if pkg.get("version") != data["version"]:
-            raise ValueError(f"{pkg_json.relative_to(ROOT)} 未同步到 {data['version']}")
+        if pkg.get("version") != expected_npm_version:
+            raise ValueError(f"{pkg_json.relative_to(ROOT)} 未同步到 {expected_npm_version}")
     if "ios" in selected:
         for relative in data["ios"]["podspecs"]:
             text = (ROOT / relative).read_text(encoding="utf-8")
@@ -129,6 +130,7 @@ def set_version(value):
         pkg["version"] = value
         changes[pkg_json] = json.dumps(pkg, ensure_ascii=False, indent=2) + "\n"
     data["version"] = value
+    data["npmVersion"] = value
     changes[ROOT / "native-release.json"] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     for path, text in changes.items():
         path.write_text(text, encoding="utf-8")
