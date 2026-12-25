@@ -7,6 +7,7 @@
   "primjsVersion": "4.3.0",
   "android": {
     "groupId": "com.aloka.lynx",
+    "mavenBranch": "native-maven",
     "gradleVersion": "8.11.1",
     "javaVersion": "21",
     "modules": {

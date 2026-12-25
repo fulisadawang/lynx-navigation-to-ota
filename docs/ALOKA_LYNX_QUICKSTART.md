@@ -66,7 +66,7 @@ npx @aloka/lynx-doctor --dir my-app --strict --check-ai
 
 #### 步骤 1：配置仓库与依赖
 
-支持任意标准免 PAT 私有/公有 Maven 源（如通过 `ALOKA_MAVEN_URL` 发布的 Maven Central / Nexus / 阿里云效源）或 GitHub Packages：
+支持**开箱即用的免 Token 公网仓库**（`native-maven` 分支）、任意标准私有/公有 Maven 源（如通过 `ALOKA_MAVEN_URL` 发布的 Maven Central / Nexus / 阿里云效源）或 GitHub Packages：
 
 ```kotlin
 // settings.gradle.kts
@@ -74,9 +74,14 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // 方式 A：企业私有或公共标准 Maven（免个人 GitHub PAT）
-        maven { url = uri("https://maven.your-company.example/releases") }
-        // 方式 B：GitHub Packages（需提供只读 Token）
+        // 方式 A（推荐，免任何 GitHub Token / 全球 CDN 零配置直连）：
+        maven {
+            url = uri("https://cdn.jsdelivr.net/gh/fulisadawang/lynx-navigation-to-ota@native-maven")
+            content { includeGroup("com.aloka.lynx") }
+        }
+        // 方式 B：企业私有或自定义标准 Maven（通过 ALOKA_MAVEN_URL 发布）
+        // maven { url = uri("https://maven.your-company.example/releases") }
+        // 方式 C：GitHub Packages（需提供只读 Token）
         // maven {
         //     url = uri("https://maven.pkg.github.com/fulisadawang/lynx-navigation-to-ota")
         //     credentials {

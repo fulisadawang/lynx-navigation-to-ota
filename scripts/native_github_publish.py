@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 import urllib.parse
+import xml.etree.ElementTree as ET
 import zipfile
 
 from native_release import ROOT, config, digest, parse_platforms, write_json
@@ -116,6 +117,34 @@ def verify_release(output):
     return data, sha, tag, published_platforms
 
 
+def verify_published_tag_bundle(output):
+    data = config()
+    descriptor = json.loads((output / "native-release.json").read_text(encoding="utf-8"))
+    sha = descriptor["sourceSHA"]
+    tag = descriptor["tag"]
+    version = descriptor["version"]
+    if tag != data["tagPrefix"] + version:
+        raise ValueError("已发布 Release 描述的 tag 与版本不一致")
+    published_platforms = parse_platforms(descriptor.get("publishedPlatforms") or ["android", "ios", "harmony"])
+    expected = set().union(*expected_assets(descriptor, published_platforms).values()) | {"native-release.json"}
+    if "harmony" in published_platforms:
+        expected.add("native_harmony_release.py")
+    actual = {}
+    for line in (output / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        checksum, name = line.split("  ", 1)
+        if name in actual or name not in expected or len(checksum) != 64:
+            raise ValueError("SHA256SUMS 含重复或清单外文件")
+        actual[name] = checksum
+    if set(actual) != expected or {path.name for path in output.iterdir()} != expected | {"SHA256SUMS"}:
+        raise ValueError("已发布资产缺失或超出清单")
+    for name, checksum in actual.items():
+        path = output / name
+        if path.is_symlink() or digest(path) != checksum:
+            raise ValueError(f"已发布资产校验失败：{name}")
+    assert_remote_tag(tag, sha, allow_missing=False)
+    return descriptor, sha, tag, published_platforms
+
+
 def release_info(data, tag):
     result = subprocess.run(["gh", "api", f"repos/{data['repository']}/releases/tags/{tag}"],
                             cwd=ROOT, text=True, capture_output=True)
@@ -177,7 +206,21 @@ def release_notes(data, sha, tag, published_platforms):
     if "android" in published_platforms:
         sections.append(f'''## Android：BOM + 按需模块化接入（`{group}`）
 
-支持 GitHub Packages（`https://maven.pkg.github.com/{repository}`）或任意标准免 PAT 私有/公有 Maven 仓（通过 `ALOKA_MAVEN_URL` 发布）：
+支持**免 Token 公网仓库**（`https://cdn.jsdelivr.net/gh/{repository}@{data['android'].get('mavenBranch', 'native-maven')}`）、GitHub Packages（`https://maven.pkg.github.com/{repository}`）或任意标准免 PAT 私有/公有 Maven 仓（通过 `ALOKA_MAVEN_URL` 发布）：
+
+```kotlin
+// settings.gradle.kts（无需任何 GitHub Token）
+dependencyResolutionManagement {{
+    repositories {{
+        google()
+        mavenCentral()
+        maven {{
+            url = uri("https://cdn.jsdelivr.net/gh/{repository}@{data['android'].get('mavenBranch', 'native-maven')}")
+            content {{ includeGroup("{group}") }}
+        }}
+    }}
+}}
+```
 
 ```kotlin
 dependencies {{
@@ -348,6 +391,101 @@ def specs(output):
             command("git", "-c", "credential.helper=!gh auth git-credential", "push", "origin", f"HEAD:refs/heads/{branch}", cwd=directory)
 
 
+def _write_checksum_sidecars(path):
+    raw = path.read_bytes()
+    for algo in ("md5", "sha1", "sha256", "sha512"):
+        h = hashlib.new(algo, raw).hexdigest()
+        path.with_name(f"{path.name}.{algo}").write_text(h, encoding="utf-8")
+
+
+def _merge_maven_metadata(existing_path, incoming_path):
+    old_root = ET.parse(existing_path).getroot()
+    new_root = ET.parse(incoming_path).getroot()
+    old_versions = [el.text.strip() for el in old_root.findall("./versioning/versions/version") if el.text]
+    new_versions = [el.text.strip() for el in new_root.findall("./versioning/versions/version") if el.text]
+    merged = list(old_versions)
+    for ver in new_versions:
+        if ver not in merged:
+            merged.append(ver)
+    versioning = new_root.find("versioning")
+    if versioning is None:
+        versioning = ET.SubElement(new_root, "versioning")
+    versions_el = versioning.find("versions")
+    if versions_el is None:
+        versions_el = ET.SubElement(versioning, "versions")
+    versions_el.clear()
+    for ver in merged:
+        el = ET.SubElement(versions_el, "version")
+        el.text = ver
+    ET.indent(new_root, space="  ")
+    existing_path.write_bytes(b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(new_root, encoding="utf-8") + b"\n")
+    _write_checksum_sidecars(existing_path)
+
+
+def maven_branch(output, from_published_tag=False):
+    if from_published_tag:
+        data, sha, tag, published_platforms = verify_published_tag_bundle(output)
+    else:
+        data, sha, tag, published_platforms = verify_release(output)
+    if "android" not in published_platforms:
+        print("本次发布不含 android 平台，跳过 native-maven 分支更新")
+        return
+    branch = data["android"].get("mavenBranch", "native-maven")
+    if branch != "native-maven":
+        raise ValueError("只允许写 native-maven 分支")
+    group_root = data["android"]["groupId"].split(".")[0] + "/"
+    url = f"https://github.com/{data['repository']}.git"
+    with tempfile.TemporaryDirectory(prefix="native-maven-branch-") as folder:
+        directory = Path(folder)
+        command("git", "init", str(directory))
+        command("git", "remote", "add", "origin", url, cwd=directory)
+        remote = command("git", "ls-remote", "origin", f"refs/heads/{branch}", cwd=directory)
+        if remote:
+            command("git", "fetch", "--depth=1", "origin", f"refs/heads/{branch}", cwd=directory)
+            command("git", "checkout", "-b", branch, "FETCH_HEAD", cwd=directory)
+            tracked = command("git", "ls-files", cwd=directory).splitlines()
+            if any(not name.startswith(group_root) for name in tracked):
+                raise ValueError(f"已有 {branch} 分支包含非 {group_root} 文件，拒绝自动修改")
+        else:
+            command("git", "checkout", "--orphan", branch, cwd=directory)
+        with tempfile.TemporaryDirectory(prefix="native-maven-unpack-") as unpack:
+            safe_extract(output / f"lynx-android-maven-{data['version']}.zip", Path(unpack))
+            metadata_files = []
+            for source in sorted(Path(unpack).rglob("*")):
+                if not source.is_file():
+                    continue
+                relative = source.relative_to(unpack)
+                rel_posix = relative.as_posix()
+                if not rel_posix.startswith(group_root):
+                    raise ValueError(f"Maven ZIP 含越界路径：{rel_posix}")
+                if len(relative.parts) == 4 and source.name == "maven-metadata.xml":
+                    metadata_files.append((source, directory / relative))
+                    continue
+                if len(relative.parts) == 4 and source.name.startswith("maven-metadata.xml."):
+                    continue
+                target = directory / relative
+                if target.exists() and target.read_bytes() != source.read_bytes():
+                    raise ValueError(f"{branch} 已有不同字节文件：{rel_posix}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
+            for source, target in metadata_files:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.exists():
+                    _merge_maven_metadata(target, source)
+                else:
+                    shutil.copyfile(source, target)
+                    _write_checksum_sidecars(target)
+        command("git", "add", "--", group_root.rstrip("/"), cwd=directory)
+        changed = command("git", "diff", "--cached", "--name-only", cwd=directory)
+        if changed:
+            if any(not line.startswith(group_root) for line in changed.splitlines()):
+                raise ValueError("Maven 分支提交含许可范围外文件")
+            command("git", "-c", "user.name=Codex GitHub Actions", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                    "commit", "-m", f"chore(release): 发布 Android 原生 {data['version']} 免 Token Maven 产物",
+                    "-m", f"同步 {data['android']['groupId']} 全部模块及校验和。\n源码：{sha}\n发布tag：{tag}\n不修改main或已有不同版本。", cwd=directory)
+            command("git", "-c", "credential.helper=!gh auth git-credential", "push", "origin", f"HEAD:refs/heads/{branch}", cwd=directory)
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, file, code, message, headers, new_url):
         return None
@@ -458,12 +596,13 @@ def finalize(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("assemble", "draft", "specs", "maven-status", "finalize"))
+    parser.add_argument("command", choices=("assemble", "draft", "specs", "maven-branch", "maven-status", "finalize"))
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--status-file", type=Path)
     parser.add_argument("--platforms", default="android,ios", help="发布目标平台：android,ios（默认）或 all")
     parser.add_argument("--require-complete", action="store_true", help="复核全部 Maven 模块均已生效")
+    parser.add_argument("--from-published-tag", action="store_true", help="从已公开 Release 资产校验并补推独立分支")
     args = parser.parse_args()
     if args.command == "assemble":
         if args.inputs is None:
@@ -473,6 +612,8 @@ def main():
         if args.status_file is None:
             parser.error("maven-status 需要 --status-file")
         maven_status(args.assets, args.status_file, require_complete=args.require_complete)
+    elif args.command == "maven-branch":
+        maven_branch(args.assets, from_published_tag=args.from_published_tag)
     else:
         {"draft": draft, "specs": specs, "finalize": finalize}[args.command](args.assets)
 

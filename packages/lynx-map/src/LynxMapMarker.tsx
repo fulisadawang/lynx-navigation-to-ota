@@ -3,7 +3,9 @@ import {
   useCallback,
   useImperativeHandle,
   useMemo,
+  type ForwardRefExoticComponent,
   type ReactNode,
+  type RefAttributes,
 } from '@lynx-js/react'
 import './map-elements.d.ts'
 import type { LynxMapMarkerClickDetail } from './map-elements.d.ts'
@@ -59,7 +61,7 @@ export type {
   NormalizedLynxMapMarkerProps,
 }
 
-export const LynxMapMarker = forwardRef<LynxMapMarkerHandle, LynxMapMarkerProps>(
+export const LynxMapMarker: ForwardRefExoticComponent<LynxMapMarkerProps & RefAttributes<LynxMapMarkerHandle>> = forwardRef<LynxMapMarkerHandle, LynxMapMarkerProps>(
   (props, ref) => {
     const normalized = useMemo(
       () =>

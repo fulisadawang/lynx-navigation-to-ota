@@ -15,6 +15,14 @@
     "bin",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-doctor"
+  },
   "engines": {
     "node": ">=18.0.0"
   },

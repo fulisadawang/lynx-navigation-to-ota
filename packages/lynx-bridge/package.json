@@ -4,50 +4,68 @@
   "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media), LynxCapacitorModule (40 domains / 146 methods), and native SDK compatibility checks.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./types": {
-      "types": "./src/types.ts",
-      "import": "./src/types.ts"
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js",
+      "default": "./dist/types.js"
     },
     "./shell": {
-      "types": "./src/shell.ts",
-      "import": "./src/shell.ts"
+      "types": "./dist/shell.d.ts",
+      "import": "./dist/shell.js",
+      "default": "./dist/shell.js"
     },
     "./capacitor": {
-      "types": "./src/capacitor.ts",
-      "import": "./src/capacitor.ts"
+      "types": "./dist/capacitor.d.ts",
+      "import": "./dist/capacitor.js",
+      "default": "./dist/capacitor.js"
     },
     "./storage": {
-      "types": "./src/storage.ts",
-      "import": "./src/storage.ts"
+      "types": "./dist/storage.d.ts",
+      "import": "./dist/storage.js",
+      "default": "./dist/storage.js"
     },
     "./media": {
-      "types": "./src/media.ts",
-      "import": "./src/media.ts"
+      "types": "./dist/media.d.ts",
+      "import": "./dist/media.js",
+      "default": "./dist/media.js"
     },
     "./locale": {
-      "types": "./src/locale.ts",
-      "import": "./src/locale.ts"
+      "types": "./dist/locale.d.ts",
+      "import": "./dist/locale.js",
+      "default": "./dist/locale.js"
     },
     "./layout": {
-      "types": "./src/layout.ts",
-      "import": "./src/layout.ts"
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js",
+      "default": "./dist/layout.js"
     },
     "./compatibility": {
-      "types": "./src/compatibility.ts",
-      "import": "./src/compatibility.ts"
+      "types": "./dist/compatibility.d.ts",
+      "import": "./dist/compatibility.js",
+      "default": "./dist/compatibility.js"
     }
   },
   "files": [
+    "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-bridge"
+  },
   "peerDependencies": {
     "@lynx-js/types": ">=4.0.0"
   },
@@ -61,6 +79,8 @@
     "typescript": "5.9.3"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"

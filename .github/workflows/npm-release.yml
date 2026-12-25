@@ -1,0 +1,106 @@
+name: NPM SDK verification and release
+run-name: NPM SDK · ${{ inputs.mode || 'auto' }} · ${{ github.ref_name }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'native-release.json'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'scripts/npm_release.py'
+      - '.github/workflows/npm-release.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: verify 仅编译测试与打包装配校验；publish 发布全部未上线包到 npmjs.org（缺 NPM_TOKEN 时报错）；auto 在有 NPM_TOKEN 时自动发布
+        type: choice
+        options: [publish, verify, auto]
+        default: publish
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-sdk-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: 安装工作区依赖
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck 并编译 6 个 TypeScript 运行时包（生成 dist ESM + d.ts）
+        run: |
+          pnpm -r --filter './packages/*' run typecheck
+          pnpm -r --filter './packages/*' run build
+      - name: 运行 CLI / Doctor / MCP / Skills 单元测试
+        run: |
+          node --test \
+            packages/create-aloka-lynx/test/cli.test.mjs \
+            packages/lynx-doctor/test/doctor.test.mjs \
+            packages/lynx-mcp/test/mcp.test.mjs \
+            packages/lynx-skills/test/skills.test.mjs
+      - name: 校验 10 个包版本对齐、入口文件与 npm pack 产物
+        run: python3 scripts/npm_release.py check
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.mode != 'verify')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+      - name: 安装依赖并构建全部 10 个包
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -r --filter './packages/*' run build
+      - name: 幂等发布未上线的 @aloka/* 与 create-aloka-lynx 到 npmjs.org
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          EFFECTIVE_MODE: ${{ inputs.mode || 'auto' }}
+        run: |
+          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
+            if [[ "$EFFECTIVE_MODE" == "publish" ]]; then
+              echo "::error::未配置仓库 Secret NPM_TOKEN，无法发布到 npmjs.org。请在 Settings -> Secrets and variables -> Actions 中添加 NPM_TOKEN 后重试。"
+              exit 1
+            fi
+            {
+              echo "### NPM 自动发布待配置 Secret"
+              echo "- 全部 10 个包已完成编译、单测与 \`npm pack\` 校验。"
+              echo "- 当前尚未配置仓库 Secret \`NPM_TOKEN\`，本次 \`auto\` 模式已安全跳过上传；配置后推送 \`main\` 或手动触发 \`mode=publish\` 即可自动发上 \`npmjs.org\`。"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 scripts/npm_release.py publish
+          python3 scripts/npm_release.py status --require-complete
+          {
+            echo "### NPM 自动发布完成"
+            echo "- 全部 10 个包（\`create-aloka-lynx\` 与 9 个 \`@aloka/lynx-*\`）已在 \`https://registry.npmjs.org\` 生效。"
+          } >> "$GITHUB_STEP_SUMMARY"

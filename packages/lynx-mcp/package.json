@@ -18,6 +18,14 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-mcp"
+  },
   "engines": {
     "node": ">=20.0.0"
   },

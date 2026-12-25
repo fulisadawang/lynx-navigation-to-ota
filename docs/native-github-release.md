@@ -22,7 +22,7 @@ python3 scripts/native_release.py check --platforms all
 
 | 平台 | 渠道 | 产物内容 |
 | --- | --- | --- |
-| Android | GitHub Packages Maven + 可选 `AlokaCustomMaven`（Maven Central / Nexus / 任意免 PAT 源） | `com.aloka.lynx:lynx-bom`（`java-platform` POM + `.module`）、`lynx-shell-android`、`lynx-capacitor-android`、`lynx-map-android`（Debug/Release AAR + sources）、`lynx-debug-tool-android`（仅 Debug，含 `Doctor` Tab） |
+| Android | 免 Token 公网分支（`native-maven`）+ GitHub Packages Maven + 可选 `AlokaCustomMaven`（Maven Central / Nexus / 任意免 PAT 源） | `com.aloka.lynx:lynx-bom`（`java-platform` POM + `.module`）、`lynx-shell-android`、`lynx-capacitor-android`、`lynx-map-android`（Debug/Release AAR + sources）、`lynx-debug-tool-android`（仅 Debug，含 `Doctor` Tab） |
 | iOS | 本仓 `native-specs` 分支 + 原生 tag 源码 + 可选预编译 XCFramework / SwiftPM | `LynxShellKit`（`Core`/`WebGL`/`Map`，`WebGL` 含 `libEGL`/`libGLESv2` 与 `Frameworks/ANGLE/**` `preserve_paths`）、`LynxCapacitorKit`（`Core` + 权限隔离 Subspecs + `All`）、`LynxMapKit`、`LynxShellDebugKit`、根 `Package.swift` 与 `scripts/build_ios_xcframeworks.py` |
 | HarmonyOS | GitHub Release HAR（`platforms=all` 且自托管 Runner 就绪时） | `lynx-shell-kit`、`lynx-capacitor-kit`、`lynx-gfx-4.2.0` 及 `native_harmony_release.py` |
 

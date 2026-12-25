@@ -4,29 +4,41 @@
   "description": "Aloka Lynx Map package: <LynxMap>, <LynxMapMarker>, map-elements.d.ts, and AMap location & search typed clients.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./location": {
-      "types": "./src/location.ts",
-      "import": "./src/location.ts"
+      "types": "./dist/location.d.ts",
+      "import": "./dist/location.js",
+      "default": "./dist/location.js"
     },
     "./search": {
-      "types": "./src/search.ts",
-      "import": "./src/search.ts"
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js",
+      "default": "./dist/search.js"
     },
     "./elements": {
-      "types": "./src/map-elements.d.ts"
+      "types": "./dist/map-elements.d.ts"
     }
   },
   "files": [
+    "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-map"
+  },
   "peerDependencies": {
     "@lynx-js/react": ">=0.100.0",
     "@lynx-js/types": ">=4.0.0"
@@ -45,6 +57,8 @@
     "typescript": "5.9.3"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src && cp src/map-elements.d.ts dist/map-elements.d.ts",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"

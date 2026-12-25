@@ -306,8 +306,16 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Configure your Aloka / internal Maven repository here if not using Maven Central:
-        // maven { url = uri(providers.environmentVariable("ALOKA_MAVEN_URL").orElse("https://maven.pkg.github.com/aloka/lynx").get()) }
+        maven {
+            url = uri(
+                providers.environmentVariable("ALOKA_MAVEN_URL")
+                    .orElse("https://cdn.jsdelivr.net/gh/fulisadawang/lynx-navigation-to-ota@native-maven")
+                    .get(),
+            )
+            content {
+                includeGroup("com.aloka.lynx")
+            }
+        }
     }
 }
 
@@ -504,7 +512,14 @@ function buildIosPodfile({ appName, features, hasCapabilities }) {
     ? `  pod 'LynxCapacitorKit', '~> ${SDK_VERSION}', :subspecs => [${capSubspecs.map((s) => `'${s}'`).join(', ')}]\n`
     : ''
 
-  return `platform :ios, '14.0'
+  return `# First-time setup (once per machine, no GitHub token required):
+#   pod repo add aloka-lynx-specs https://github.com/fulisadawang/lynx-navigation-to-ota.git native-specs
+source 'https://github.com/fulisadawang/lynx-navigation-to-ota.git'
+source 'https://github.com/lynx-family/Specs.git'
+source 'https://cdn.cocoapods.org/'
+
+platform :ios, '14.0'
+use_modular_headers!
 use_frameworks! :linkage => :static
 
 target '${appName}' do
@@ -661,6 +676,14 @@ function buildWebPackageJson({ slug, hasMap, hasWebgl, hasCapabilities }) {
         '@lynx-js/rspeedy': '0.19.3',
         '@lynx-js/types': '4.4.2',
         typescript: '5.9.3',
+      },
+      overrides: {
+        '@lynx-js/tasm': '0.0.55',
+      },
+      pnpm: {
+        overrides: {
+          '@lynx-js/tasm': '0.0.55',
+        },
       },
     },
     null,

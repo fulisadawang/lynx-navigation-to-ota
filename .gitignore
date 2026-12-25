@@ -14,6 +14,7 @@
 **/oh_modules/
 **/.hvigor/
 **/.preview/
+packages/*/dist/
 
 # Lynx 监控调试材料只保留在本地或 CI artifact，不进入源码仓库。
 playground/.artifacts/

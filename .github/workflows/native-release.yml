@@ -355,11 +355,12 @@ jobs:
         with:
           name: native-release-${{ needs.metadata.outputs.artifact_suffix }}
           path: dist/native/release
-      - name: 更新独立 Specs 分支并公开完整 Release
+      - name: 更新独立 Specs / Maven 分支并公开完整 Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/native_github_publish.py specs --assets dist/native/release
+          python3 scripts/native_github_publish.py maven-branch --assets dist/native/release
           python3 scripts/native_github_publish.py finalize --assets dist/native/release
 
   summary:

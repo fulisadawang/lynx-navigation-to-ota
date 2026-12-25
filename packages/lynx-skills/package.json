@@ -16,6 +16,14 @@
     "src",
     "skills"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-skills"
+  },
   "engines": {
     "node": ">=18.0.0"
   },

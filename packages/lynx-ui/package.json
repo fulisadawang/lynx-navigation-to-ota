@@ -4,30 +4,43 @@
   "description": "Aloka Lynx UI components: pure-SVG vector charts (Area/Line/Bar/Candlestick/Scatter/Pie + primjs-compat) and adaptive Liquid Glass surfaces (GlassSurface/GlassContainer).",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./charts": {
-      "types": "./src/charts/index.ts",
-      "import": "./src/charts/index.ts"
+      "types": "./dist/charts/index.d.ts",
+      "import": "./dist/charts/index.js",
+      "default": "./dist/charts/index.js"
     },
     "./glass": {
-      "types": "./src/glass/index.ts",
-      "import": "./src/glass/index.ts"
+      "types": "./dist/glass/index.d.ts",
+      "import": "./dist/glass/index.js",
+      "default": "./dist/glass/index.js"
     },
     "./primjs-compat": {
-      "types": "./src/charts/primjs-compat.ts",
-      "import": "./src/charts/primjs-compat.ts"
+      "types": "./dist/charts/primjs-compat.d.ts",
+      "import": "./dist/charts/primjs-compat.js",
+      "default": "./dist/charts/primjs-compat.js"
     }
   },
   "files": [
+    "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-ui"
+  },
   "dependencies": {
     "@tanstack/charts": "^1.6.1",
     "d3-shape": "^3.2.1"
@@ -51,6 +64,8 @@
     }
   },
   "scripts": {
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"

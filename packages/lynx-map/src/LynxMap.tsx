@@ -2,7 +2,9 @@ import {
   forwardRef,
   useImperativeHandle,
   useMemo,
+  type ForwardRefExoticComponent,
   type ReactNode,
+  type RefAttributes,
 } from '@lynx-js/react'
 import {
   normalizeMarkers,
@@ -137,7 +139,7 @@ function readData<T>(result: NativeMethodResult): T {
   return result as T
 }
 
-export const LynxMap = forwardRef<LynxMapRef, LynxMapProps>((props, ref) => {
+export const LynxMap: ForwardRefExoticComponent<LynxMapProps & RefAttributes<LynxMapRef>> = forwardRef<LynxMapRef, LynxMapProps>((props, ref) => {
   const id = useMemo(() => props.id || `lynx-map-${Math.random().toString(36).slice(2)}`, [props.id])
   const zoom = normalizeZoom(props.zoom)
   const cluster = normalizeClusterOptions(props.cluster)

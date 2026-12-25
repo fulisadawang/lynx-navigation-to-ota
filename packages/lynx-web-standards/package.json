@@ -4,46 +4,64 @@
   "description": "Web Standards runtime gap-fill for Aloka Lynx: crypto, WebSocket, TextEncoder/TextDecoder (streaming), ReadableStream, streamFetch, and EventSource.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./crypto": {
-      "types": "./src/crypto.ts",
-      "import": "./src/crypto.ts"
+      "types": "./dist/crypto.d.ts",
+      "import": "./dist/crypto.js",
+      "default": "./dist/crypto.js"
     },
     "./websocket": {
-      "types": "./src/websocket.ts",
-      "import": "./src/websocket.ts"
+      "types": "./dist/websocket.d.ts",
+      "import": "./dist/websocket.js",
+      "default": "./dist/websocket.js"
     },
     "./text-codec": {
-      "types": "./src/text-codec.ts",
-      "import": "./src/text-codec.ts"
+      "types": "./dist/text-codec.d.ts",
+      "import": "./dist/text-codec.js",
+      "default": "./dist/text-codec.js"
     },
     "./readable-stream": {
-      "types": "./src/readable-stream.ts",
-      "import": "./src/readable-stream.ts"
+      "types": "./dist/readable-stream.d.ts",
+      "import": "./dist/readable-stream.js",
+      "default": "./dist/readable-stream.js"
     },
     "./stream-fetch": {
-      "types": "./src/stream-fetch.ts",
-      "import": "./src/stream-fetch.ts"
+      "types": "./dist/stream-fetch.d.ts",
+      "import": "./dist/stream-fetch.js",
+      "default": "./dist/stream-fetch.js"
     },
     "./event-source": {
-      "types": "./src/event-source.ts",
-      "import": "./src/event-source.ts"
+      "types": "./dist/event-source.d.ts",
+      "import": "./dist/event-source.js",
+      "default": "./dist/event-source.js"
     }
   },
   "files": [
+    "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-web-standards"
+  },
   "devDependencies": {
     "typescript": "5.9.3"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"
