@@ -1,6 +1,6 @@
 # LynxCapacitorModule 三端接入与装配（`com.aloka.lynx` `v1.2.0`）
 
-Android、iOS、HarmonyOS 继续保持独立的 `LynxCapacitorModule` AAR / Pod / HAR，Shell 核心不强耦合具体能力实现。页面推荐使用 **`@aloka/lynx-bridge`** 与 **`@aloka/lynx-capabilities`**（`^1.2.0`，兼容旧 `@cclx/lynx-native-bridge/capacitor` 协议）；四个 transport 和 40 域 / 146 方法目录保持不变。
+Android、iOS、HarmonyOS 继续保持独立的 `LynxCapacitorModule` AAR / Pod / HAR，Shell 核心不强耦合具体能力实现。页面推荐使用 **`@aloka-lynx/bridge`** 与 **`@aloka-lynx/capabilities`**（`^1.2.0`，兼容旧 `@cclx/lynx-native-bridge/capacitor` 协议）；四个 transport 和 40 域 / 146 方法目录保持不变。
 
 > 在 `v1.2.0` 中，Android 与 iOS 已升级为 **`LynxHost.prepare/activate` 自动插件发现**，不再需要宿主手写上百行 `DemoHost` 胶水代码；详见 [Aloka Lynx 快速上手指南](docs/ALOKA_LYNX_QUICKSTART.md)。
 
@@ -18,7 +18,7 @@ Android、iOS、HarmonyOS 继续保持独立的 `LynxCapacitorModule` AAR / Pod 
   - `Core`（核心系统/存储/剪贴板/震动/网络/分享/深链等，零敏感权限框架）
   - 按需权限 Subspec：`Media`、`Location`、`Biometrics`、`Bluetooth`、`NFC`、`ContactsCalendar`、`Accounts`、`Tracking`
   - `All`（包含全部 Subspec，供 Sample 或全能力宿主使用）
-- 配套补齐 `ios/LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy`，并可使用 `npx @aloka/lynx-doctor --dir . --strict` 自动核对已选 Subspec 与 `Info.plist` `NS*UsageDescription` 是否一一匹配。
+- 配套补齐 `ios/LynxCapacitorKit/Resources/PrivacyInfo.xcprivacy`，并可使用 `npx @aloka-lynx/doctor --dir . --strict` 自动核对已选 Subspec 与 `Info.plist` `NS*UsageDescription` 是否一一匹配。
 - **零胶水自动装配**：`AlokaLynxCapacitorPlugin` 由 `LynxHost.activate(consent:)` 通过运行时反射自动发现并挂载，统一接管 `LynxCapacitorModule` 与已编译 `AngularLynx*` 注册、默认 `SystemUIAdapter`、`handleLegacyMedia`、URL/APNs 转发及 `destroy(for:)`，不再需要手工维护 `LynxCapacitorSampleHost` 注册循环。
 - 宿主在 `AppDelegate` / `SceneDelegate` 只需一行透传 `LynxHost.handleOpenURL(_:)`、`LynxHost.handleDeviceToken(_:)` 与 `LynxHost.handleRemoteNotification(_:)`。
 

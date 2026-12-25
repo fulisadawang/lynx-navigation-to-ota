@@ -132,7 +132,7 @@ test('E2E NDJSON Stdio MCP flow: initialize -> 7 tools -> 4 resources', async ()
       clientInfo: { name: 'mcp-e2e-test', version: '1.0.0' },
     })
     assert.equal(initRes.result.protocolVersion, '2024-11-05')
-    assert.equal(initRes.result.serverInfo.name, '@aloka/lynx-mcp')
+    assert.equal(initRes.result.serverInfo.name, '@aloka-lynx/mcp')
     assert.equal(initRes.result.serverInfo.version, '1.2.0')
 
     client.notify('notifications/initialized', {})
@@ -260,8 +260,8 @@ test('E2E NDJSON Stdio MCP flow: initialize -> 7 tools -> 4 resources', async ()
     // 8. Tool 7: aloka_check_primjs_code (detect all 8 PrimJS / ReactLynx pitfall classes!)
     const syntheticMockHex = Array.from({ length: 32 }, (_, i) => (i % 16).toString(16)).join('')
     const badTsx = [
-      "import { getSafeAreaInsetsFromGlobalProps } from '@aloka/lynx-bridge'",
-      "import { LynxMapMarker } from '@aloka/lynx-map'",
+      "import { getSafeAreaInsetsFromGlobalProps } from '@aloka-lynx/bridge'",
+      "import { LynxMapMarker } from '@aloka-lynx/map'",
       `const amapApiKey = "${syntheticMockHex}"`,
       'export function BrokenScreen({ items, rawUrl }: { items: string[]; rawUrl: string }) {',
       '  const insets = getSafeAreaInsetsFromGlobalProps()',
@@ -305,8 +305,8 @@ test('E2E NDJSON Stdio MCP flow: initialize -> 7 tools -> 4 resources', async ()
 
     // Verify clean ReactLynx TSX passes with 0 diagnostics
     const cleanTsx = [
-      "import { parseHttpUrl } from '@aloka/lynx-web-standards'",
-      "import { getSafeAreaInsetsFromGlobalProps } from '@aloka/lynx-bridge'",
+      "import { parseHttpUrl } from '@aloka-lynx/web-standards'",
+      "import { getSafeAreaInsetsFromGlobalProps } from '@aloka-lynx/bridge'",
       'export function CleanScreen({ url }: { url: string }) {',
       '  const gp = lynx.__globalProps ?? {}',
       '  const isAndroid = String(gp.os ?? "").toLowerCase() === "android"',

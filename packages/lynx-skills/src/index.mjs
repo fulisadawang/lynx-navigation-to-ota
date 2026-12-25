@@ -23,7 +23,7 @@ export const ALOKA_MCP_SERVER_NAME = 'aloka-lynx'
 
 export const ALOKA_MCP_SERVER_ENTRY = Object.freeze({
   command: 'npx',
-  args: ['-y', '@aloka/lynx-mcp'],
+  args: ['-y', '@aloka-lynx/mcp'],
 })
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -153,7 +153,7 @@ export function listSkills({ sourceDir } = {}) {
 
 export function formatSkillList(skills) {
   const lines = [
-    `@aloka/lynx-skills v${SKILLS_VERSION} — Official Agent Skills (${skills.length})`,
+    `@aloka-lynx/skills v${SKILLS_VERSION} — Official Agent Skills (${skills.length})`,
     '',
   ]
   for (const skill of skills) {
@@ -189,7 +189,7 @@ function copyDirRecursive(srcDir, destDir) {
  */
 export function buildCursorMdcRule() {
   return `---
-description: Aloka Lynx v1.2.0 SDK guardrails for Android/iOS LynxHost two-phase privacy initialization, modular iOS subspecs, ReactLynx 4.3 PrimJS pitfalls, and @aloka/lynx-doctor verification.
+description: Aloka Lynx v1.2.0 SDK guardrails for Android/iOS LynxHost two-phase privacy initialization, modular iOS subspecs, ReactLynx 4.3 PrimJS pitfalls, and @aloka-lynx/doctor verification.
 globs:
 alwaysApply: true
 ---
@@ -201,12 +201,12 @@ alwaysApply: true
    - Android (\`minSdk >= 26\`): \`implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))\` + \`lynx-shell-android\` / \`lynx-capacitor-android\`, optional \`lynx-map-android\`, and \`debugImplementation("com.aloka.lynx:lynx-debug-tool-android")\`. Never set \`LynxShellActivity\` to \`android:exported="true"\`.
    - iOS (\`14.0+\`): \`use_frameworks! :linkage => :static\`, \`OTHER_LDFLAGS = $(inherited) -ObjC\`, on-demand \`LynxShellKit\` (\`Core\`, \`WebGL\`, \`Map\`) and \`LynxCapacitorKit\` subspecs matched 1:1 with non-empty \`Info.plist\` \`NS*UsageDescription\` keys + \`PrivacyInfo.xcprivacy\`.
 3. **ReactLynx 4.3 & PrimJS**:
-   - Never call \`new URL(...)\`; use \`parseHttpUrl()\` from \`@aloka/lynx-web-standards\`.
+   - Never call \`new URL(...)\`; use \`parseHttpUrl()\` from \`@aloka-lynx/web-standards\`.
    - Never use inline \`style={{ flex: 1 }}\`; expand to \`{ flexGrow: 1, flexShrink: 1, flexBasis: '0%' }\` or use a CSS class.
    - Compute top safe area via \`topInset = isAndroid && hasNativeNavBar ? 0 : insets.top\` (\`getSafeAreaInsetsFromGlobalProps()\`).
-   - Look up \`lynx\` and \`NativeModules\` lazily inside functions via \`globalThis\`, or use \`@aloka/lynx-bridge\` / \`@aloka/lynx-capabilities\`.
+   - Look up \`lynx\` and \`NativeModules\` lazily inside functions via \`globalThis\`, or use \`@aloka-lynx/bridge\` / \`@aloka-lynx/capabilities\`.
    - For \`<LynxMapMarker>\`, keep \`flatten={false}\`, use a symmetric 4-border circular ring anchor (\`anchor={[0.5, 1]}\`), and call \`refreshMarker()\` on dynamic updates.
-4. **Doctor Gate**: Run \`npx @aloka/lynx-doctor --dir . --strict\` after host, dependency, manifest, or Podfile edits and resolve all FAIL/WARN items.
+4. **Doctor Gate**: Run \`npx @aloka-lynx/doctor --dir . --strict\` after host, dependency, manifest, or Podfile edits and resolve all FAIL/WARN items.
 `
 }
 

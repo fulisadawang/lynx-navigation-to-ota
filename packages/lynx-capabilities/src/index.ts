@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-capabilities
+ * @aloka-lynx/capabilities
  *
  * Typed TypeScript clients for all 38 `AngularLynx*` native modules and
  * `LynxCapacitorModule` capability probing. Zero Angular or playground dependencies.

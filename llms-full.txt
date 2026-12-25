@@ -14,7 +14,7 @@
 | Android Baseline | `minSdk = 26`, `compileSdk = 36`, Java/Kotlin JVM Target `17`, Gradle 8.11+ / AGP 8.9+ |
 | iOS Baseline | `iOS 14.0+`, Swift 5+, CocoaPods `use_frameworks! :linkage => :static`, `OTHER_LDFLAGS = $(inherited) -ObjC`, SwiftPM `swift-tools-version: 6.0` |
 | HarmonyOS Baseline | API `13`, Target SDK `24` (optional `platforms=all` HAR release) |
-| Frontend Packages | `@aloka/lynx-*` `^1.2.0`, all declare `"peerNativeSdk": ">=1.2.0 <2.0.0"` |
+| Frontend Packages | `@aloka-lynx/*` `^1.2.0`, all declare `"peerNativeSdk": ">=1.2.0 <2.0.0"` |
 | Privacy Error Code | `1403` / `PRIVACY_CONSENT_REQUIRED` (returned safely if `open(...)` is called before `activate(...)`) |
 
 ---
@@ -251,11 +251,11 @@ public final class LynxHost: NSObject {
 
 ---
 
-## 4. Frontend `@aloka/*` Packages (`^1.2.0`)
+## 4. Frontend `@aloka-lynx/*` Packages (`^1.2.0`)
 
 All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 
-### 4.1 `@aloka/lynx-bridge`
+### 4.1 `@aloka-lynx/bridge`
 - **Navigation & Transitions**: `navigate(req, cb?)`, `navigateWithPreset(req, cb?)` (presets: `'fade' | 'slide' | 'up' | 'upwards' | 'zoom' | 'modal' | 'bottomSheet' | 'heroSheet' | 'cupertinoModal' | 'cupertinoModalInside' | 'modalNavigation' | 'shared' | 'container' | 'none'`), `navigateSharedElement`, `navigateSharedElements`, `navigateOpenContainer`, `shareElementSelector(key)`, `open(req, cb?)`, `close(cb?)`, `back(delta?, opts?, cb?)`, `popTo(routeKey, opts?, cb?)`, `closeAll(opts?, cb?)`, `reLaunch(opts?, cb?)`, `redirect(req, cb?)`, `getNavigationState(cb)`, `setBackGestureEnabled(enabled, cb?)`, `closeWithResult(result, cb?)`, `consumeNavigationResult(cb)`, `prepareRoute(req, cb)`, `cancelPreparedRoute(token, cb?)`, `markTransitionReady(txId, cb?)`, `getTransitionState(cb)`, `onRouteDone(listener)`, `onTransitionSettled(listener)`.
 - **OTA & Host**: `configureBridgeOta({ otaAppId, directBundleNames })`, `markOtaHealthy()`, `deleteOtaBundles(lynxAppId)`, `deleteAllOtaBundles()`, `getAppInfo()`, `emitToNative(event, payload, cb?)`, `broadcast(event, payload, cb?)`, `sendToPage(pageId, event, payload, cb?)`, `reportBusinessEvent(group, name, attrs?)`.
 - **Storage**: `setItem({ key, data, biz? }, cb?)`, `getItem({ key, biz? }, cb)`, `removeItem(key, biz?)`, `clearStorage()`.
@@ -265,7 +265,7 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 - **Capacitor Bridge**: `LYNX_CAPACITOR_CATALOG`, `LYNX_CAPACITOR_DOMAIN_COUNT` (40), `LYNX_CAPACITOR_METHOD_COUNT` (146), `callCapacitor(pluginId, methodName, options?)`, `capacitor.<Domain>.<method>(options?)`, `getCapacitorPlatform()`, `getCapacitorPluginHeaders()`, `getCapacitorCapabilityStatus()`, `onCapacitorEvent(listener)`.
 - **SDK Compatibility Guard**: `assertNativeSdkCompatibility({ nativeSdkVersion?, globalProps?, minVersion?, maxExclusiveMajor?, strict?, throwOnMismatch? })`, `satisfiesNativeSdkRange(version)`, `readHostSdkVersionFromGlobalProps(gp?)`, `NativeSdkCompatibilityError`.
 
-### 4.2 `@aloka/lynx-web-standards`
+### 4.2 `@aloka-lynx/web-standards`
 - One-call installer: `installWebStandards(target = globalThis, { force?: boolean })`.
 - Individual exports & installers:
   - Crypto: `crypto` (`getRandomValues`, `randomUUID`), `installCrypto`, `seedRandomPool`, `CRYPTO_MODULE` (`'AngularLynxCrypto'`).
@@ -274,23 +274,23 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
   - Streams & SSE: `LynxReadableStream`, `installReadableStream`, `streamFetch` (backed by `AngularLynxHttpStream`), `StreamHeaders`, `LynxEventSource`, `installEventSource`, `HTTP_STREAM_MODULE`, `HTTP_STREAM_EVENT`.
   - Misc: `LynxBlob`, `LynxDOMException`, `createDOMException`, `lynxAtob`, `lynxBtoa`, `installBase64Globals`, `lynxStructuredClone`, `installStructuredClone`.
 
-### 4.3 `@aloka/lynx-capabilities`
+### 4.3 `@aloka-lynx/capabilities`
 - `ANGULAR_LYNX_MODULE_NAMES` (38 names), `ANGULAR_LYNX_MODULE_CATALOG`, `probeRegisteredModules()`, `getLynxCapacitorCapabilitySummary()`.
 - 38 typed module clients (see Section 6).
 
-### 4.4 `@aloka/lynx-canvas`
+### 4.4 `@aloka-lynx/canvas`
 - `<Canvas>` component + `ensureCanvasRuntime()` (auto-called on import) + `isCanvas2DAvailable()`.
 - Canvas 2D: `LynxCanvasRenderingContext2D`, `LynxPath2D`, `LynxCanvasGradient`, `LynxCanvasPattern`, `LynxDOMMatrix`, `LynxImageData`, `LynxTextMetrics`.
 - WebGL2 & Offscreen: `LynxWebGL2RenderingContext`, `OffscreenCanvas` (`LynxOffscreenCanvas`), `LynxDetachedCanvas`, `LynxImageBitmap`, `createImageBitmap`, `imageBitmapOfCanvas`.
 - Video-to-Canvas & Layout: `LynxVideoElement`, `wrapCanvas`, `wrapVideo`, `notifyLayout`, `releaseCanvas`.
 - Three.js Main-Thread External Bundle helper: `createThreeExternalBundleConfig({ id?, entryPath?, entryName?, engineVersion?, mainThreadLayer?, extraPlugins? })`.
 
-### 4.5 `@aloka/lynx-map`
+### 4.5 `@aloka-lynx/map`
 - Components: `<LynxMap ref={mapRef} ...>` and `<LynxMapMarker ref={markerRef} ...>`.
 - Marker helpers: `DEFAULT_MARKER_ANCHOR` (`[0.5, 1]`), `buildMarkerDomId`, `invokeRefreshMarker(domId)`, `normalizeMarkerProps`.
 - AMap Services: `search` (POI / keyword / around / regeocode / route planning) & `location` clients.
 
-### 4.6 `@aloka/lynx-ui`
+### 4.6 `@aloka-lynx/ui`
 - Auto-imports `primjs-compat` (`installPrimJsChartCompat()` polyfilling `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll`).
 - 6 Pure-SVG Charts: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`, plus `ChartSurface`, `tooltip`, `createChartTheme`, `resolveChartColorScheme`, `createChartFocusModel`, `zoomWindow`, `panWindow`.
 - Adaptive Liquid Glass UI: `GlassCard` (alias `GlassSurface`), `GlassContainer`, `GlassPillBar`, `concentricRadius`, `resolveGlassDesign`, `readLynxPlatformSnapshot`.
@@ -299,11 +299,11 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 
 ## 5. Native Elements: Exact Props, Events & UIMethods
 
-### 5.1 `<Canvas>` (`@aloka/lynx-canvas`, MTS `AngularLynxWebGL`)
+### 5.1 `<Canvas>` (`@aloka-lynx/canvas`, MTS `AngularLynxWebGL`)
 - **Props**: `canvas-id` / `canvasId?: string`, `width?: number | string`, `height?: number | string`, `main-thread:bindlayoutchange`, `main-thread:bindtouchstart`, `main-thread:bindtouchmove`, `main-thread:bindtouchend`, `main-thread:bindtouchcancel`.
 - **Usage rule**: Drawing runs on Main Thread (`'main thread'`) using `wrapCanvas(el)` + `el.getContext('2d' | 'webgl2')`; sync size via `notifyLayout(el, width, height)` in `main-thread:bindlayoutchange` and release via `releaseCanvas(el)` on unmount.
 
-### 5.2 `<LynxMap>` (`@aloka/lynx-map`, native `<lynx-map>`)
+### 5.2 `<LynxMap>` (`@aloka-lynx/map`, native `<lynx-map>`)
 - **Props**: `id`, `className`, `style`, `center` (`{ latitude, longitude }`), `zoom`, `bearing`, `pitch`, `anchor` (`{ x, y }`), `markers`, `polylines`, `massPoints`, `cluster`, `layerVisible`, `layerOpacity`, `layerZIndex`, `mapType`, `trafficEnabled`, `zoomEnabled`, `scrollEnabled`, `rotateEnabled`, `rotateCameraEnabled`, `touchBlockTopRatio` (for BottomSheet touch pass-through), `showsCompass`, `showsScale`, `showsLabels`, `showsBuildings`, `touchPOIEnabled`, `children` (`<LynxMapMarker>` nodes).
 - **Events**: `onReady`, `onError`, `onMapTap`, `onMarkerTap`, `onMarkerSelected`, `onMarkerDeselected`, `onMarkerDrag`, `onMassPointTap`, `onLongPress`, `onRegionChange`.
 - **Ref UIMethods (`LynxMapRef`)**:
@@ -315,7 +315,7 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
   - `fitBounds({ bounds: { southwest, northeast }, padding?, animated? })`
   - `getCapabilities()` / `getPerformanceSnapshot()`
 
-### 5.3 `<LynxMapMarker>` (`@aloka/lynx-map`, native `<lynx-map-marker>`)
+### 5.3 `<LynxMapMarker>` (`@aloka-lynx/map`, native `<lynx-map-marker>`)
 - **Props**: `id: string` (required), `position: { latitude: number, longitude: number }` (required), `anchor?: [number, number]` (default `[0.5, 1]`, range `0..1`), `zIndex?: number`, `alpha?: number`, `enableClick?: boolean`, `draggable?: boolean`, `selected?: boolean`, `onClickMarker?: (detail) => void`, `children?: ReactNode`, `className`, `style`. Always renders with `flatten={false}`.
 - **UIMethod**: `markerRef.current?.refreshMarker()` or `invokeRefreshMarker(buildMarkerDomId(id))` — call after dynamic JSX child content/state changes so native re-snapshots the marker view.
 - **Rendering rule**: Avoid CSS `transform: rotate(45deg)` + asymmetric border triangles inside `<LynxMapMarker>` (causes Android offscreen software canvas artifacts). Use symmetric pill/circle badges with `flatten={false}`.
@@ -337,7 +337,7 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
   - `pauseAnimation`
   - `resumeAnimation` (optional `params: { animationStep?: number }`)
 
-### 5.5 SVG Charts & Glass UI (`@aloka/lynx-ui`)
+### 5.5 SVG Charts & Glass UI (`@aloka-lynx/ui`)
 - **Charts**: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`. Powered by pure SVG (`<svg>` XElement) with `ChartSurface`, `createChartTheme`, zoom/pan windows, and `primjs-compat`.
 - **Glass UI**:
   - `<GlassCard>` / `<GlassSurface>`: `blurMaterial?: 'ultra-thin' | 'thin' | 'regular' | 'thick' | 'chrome'`, `blurRadius?: string` (default `'24px'`), `variant?: 'regular' | 'clear'`, `borderRadius?: number`, `padding?: number`, `glassEffectId?: string`, `interactive?: boolean`, `tintColor?: string`, `appearance?: 'light' | 'dark'`, `glassOptions?: { android?: 'material' | 'glass' }`, `children?: ReactNode | (({ innerRadius }) => ReactNode)`.
@@ -348,9 +348,9 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 
 ## 6. All 38 `AngularLynx*` Modules & 40-Domain / 146-Method Capacitor Catalog
 
-### 6.1 38 `AngularLynx*` Native Modules (`@aloka/lynx-capabilities`)
+### 6.1 38 `AngularLynx*` Native Modules (`@aloka-lynx/capabilities`)
 
-| Category | Module Name | TS Export (`@aloka/lynx-capabilities`) | iOS `LynxCapacitorKit` Subspec |
+| Category | Module Name | TS Export (`@aloka-lynx/capabilities`) | iOS `LynxCapacitorKit` Subspec |
 | --- | --- | --- | --- |
 | Web Standards & Host (4) | `AngularLynxCrypto` | `cryptoBridge` | `Core` (Shell) |
 | | `AngularLynxWebSocket` | `webSocketBridge` | `Core` (Shell) |
@@ -391,7 +391,7 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 | | `AngularLynxStoreReview` | `storeReview` | `Accounts` |
 | | `AngularLynxTracking` | `tracking` | `Tracking` |
 
-### 6.2 Canonical 40-Domain / 146-Method `LynxCapacitorModule` (`@aloka/lynx-bridge`)
+### 6.2 Canonical 40-Domain / 146-Method `LynxCapacitorModule` (`@aloka-lynx/bridge`)
 
 Exact domain order and method list (immutable contract across Android/iOS/HarmonyOS):
 1. `Device` (5): `getInfo`, `getId`, `getBatteryInfo`, `getLanguageCode`, `getLanguageTag`
@@ -441,7 +441,7 @@ Exact domain order and method list (immutable contract across Android/iOS/Harmon
 
 - **Bundle identities**: Direct (`assets://bundles/foo.lynx.bundle` or `https://...`) vs OTA (`lynxAppId` + `bundleName`).
 - **Store v3**: App-ID scoped SHA-256 Content-Addressable Storage (CAS), atomic state commits, lease protection, automatic rollback on failed startup, Mark-and-Sweep GC, and full/gray user targeting with native build & Lynx runtime compatibility checks (compatible full V7 beats gray V6).
-- **Healthy confirmation**: Pages call `markOtaHealthy()` from `@aloka/lynx-bridge` after first meaningful render.
+- **Healthy confirmation**: Pages call `markOtaHealthy()` from `@aloka-lynx/bridge` after first meaningful render.
 - **Runtime diagnostics**: Call `LynxHost.diagnose()` on Android/iOS or open the floating **Lynx Debug** panel -> 5th **`Doctor`** tab (`sdkVersion`, `namespace`, `privacyStage`, `engineReady`, `xelementReady`, `webglEnabled`, `mapReady`, `otaReady`, `plugins`, `registeredModulesCount`, Android `frescoMaxBitmapMb = 16`).
 
 ---
@@ -459,31 +459,31 @@ npx create-aloka-lynx my-app \
 ```
 Supported `--features`: `core`, `map`, `webgl`, `media`, `location`, `biometrics`, `bluetooth`, `nfc`, `contacts`, `accounts`, `tracking`.
 
-### 8.2 `@aloka/lynx-doctor`
+### 8.2 `@aloka-lynx/doctor`
 ```bash
-npx @aloka/lynx-doctor --dir my-app --strict
-npx @aloka/lynx-doctor --dir my-app --strict --check-ai --json
+npx @aloka-lynx/doctor --dir my-app --strict
+npx @aloka-lynx/doctor --dir my-app --strict --check-ai --json
 ```
 - `--json`: returns structured checks including `targetFile` and `fixSnippet` for automated AI remediation.
 - `--check-ai`: verifies `AGENTS.md`, `.mcp.json`, `.agents/skills`, and SDK version consistency.
 
-### 8.3 `@aloka/lynx-skills`
+### 8.3 `@aloka-lynx/skills`
 ```bash
-npx @aloka/lynx-skills list
-npx @aloka/lynx-skills install --dir . --agent all --with-mcp
+npx @aloka-lynx/skills list
+npx @aloka-lynx/skills install --dir . --agent all --with-mcp
 # Or via universal skills CLI:
 npx skills add fulisadawang/lynx-navigation-to-ota
 ```
 - `--agent`: `all | cursor | claude | antigravity | codex`.
 - `--with-mcp`: installs/losslessly merges `.mcp.json` / `.cursor/mcp.json` without overwriting existing servers.
 
-### 8.4 `@aloka/lynx-mcp` (Stdio MCP Server, JSON-RPC 2.0 `2024-11-05`)
+### 8.4 `@aloka-lynx/mcp` (Stdio MCP Server, JSON-RPC 2.0 `2024-11-05`)
 ```json
 {
   "mcpServers": {
     "aloka-lynx": {
       "command": "npx",
-      "args": ["-y", "@aloka/lynx-mcp"]
+      "args": ["-y", "@aloka-lynx/mcp"]
     }
   }
 }
@@ -506,11 +506,11 @@ npx skills add fulisadawang/lynx-navigation-to-ota
 
 ## 9. PrimJS & ReactLynx 4.3 Mandatory Pitfalls Reference
 
-1. **No full `new URL(...)` in PrimJS**: `globalThis.URL` lacks full `.protocol`/`.host`/`.searchParams`. Use regex/string parsing or `parseHttpUrl()` from `@aloka/lynx-web-standards`.
+1. **No full `new URL(...)` in PrimJS**: `globalThis.URL` lacks full `.protocol`/`.host`/`.searchParams`. Use regex/string parsing or `parseHttpUrl()` from `@aloka-lynx/web-standards`.
 2. **Never use inline `style={{ flex: 1 }}`**: PrimJS/Lynx inline style objects reject or mis-expand the `flex` shorthand. Always expand to `{ flexGrow: 1, flexShrink: 1, flexBasis: '0%' }`.
 3. **Android safe-area top inset double-padding**: When a page is hosted under a native navigation bar on Android, guard `topInset` as `isAndroid && hasNativeNavBar ? 0 : insets.top` (read `insets` via `getSafeAreaInsetsFromGlobalProps()`).
 4. **Native `<markdown animation-velocity={...}>` is chars/second**: `ServalMarkdown` measures velocity in `chars/s` (`1.0` = 1 char/sec), NOT a multiplier. Always pass e.g. `120`–`260` (never `<= 10`).
-5. **No browser DOM (`window` / `document`)**: ReactLynx has no DOM. Never access `window.location`, `document.getElementById`, or `localStorage` directly; use `@aloka/lynx-bridge`, `@aloka/lynx-capabilities`, and `lynx.createSelectorQuery()`.
+5. **No browser DOM (`window` / `document`)**: ReactLynx has no DOM. Never access `window.location`, `document.getElementById`, or `localStorage` directly; use `@aloka-lynx/bridge`, `@aloka-lynx/capabilities`, and `lynx.createSelectorQuery()`.
 6. **Never use `rotate(45deg)` triangle pointers inside `<LynxMapMarker>`**: Causes Android offscreen software Canvas clipping/tearing artifacts. Keep `<LynxMapMarker>` children symmetric (`flatten={false}`) and invoke `refreshMarker()` after async state updates.
-7. **ES2021/ES2022 built-ins in PrimJS/QuickJS**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, and `String.prototype.replaceAll` may be missing. Import `@aloka/lynx-ui` (auto-runs `installPrimJsChartCompat()`) or avoid unguarded usage.
+7. **ES2021/ES2022 built-ins in PrimJS/QuickJS**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, and `String.prototype.replaceAll` may be missing. Import `@aloka-lynx/ui` (auto-runs `installPrimJsChartCompat()`) or avoid unguarded usage.
 8. **Zero hardcoded secrets & thread isolation**: Never embed AMap keys, OTA tokens, or credentials in JSX/TS or native manifests. Mark background-only event handlers with `'background only'` and canvas/gesture handlers with `'main thread'` per `docs/lynx-threading-contract.md`.

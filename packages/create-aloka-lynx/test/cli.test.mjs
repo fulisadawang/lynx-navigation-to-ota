@@ -89,12 +89,12 @@ test('scaffolds minimal core-only project with zero redundant dependencies or se
 
     // Web assertions: core packages only, bundle sync configured
     const webPkg = JSON.parse(fs.readFileSync(path.join(targetDir, 'web/package.json'), 'utf8'))
-    assert.equal(webPkg.dependencies['@aloka/lynx-bridge'], '^1.2.0')
-    assert.equal(webPkg.dependencies['@aloka/lynx-web-standards'], '^1.2.0')
-    assert.equal(webPkg.dependencies['@aloka/lynx-ui'], '^1.2.0')
-    assert.equal(webPkg.dependencies['@aloka/lynx-map'], undefined)
-    assert.equal(webPkg.dependencies['@aloka/lynx-canvas'], undefined)
-    assert.equal(webPkg.dependencies['@aloka/lynx-capabilities'], undefined)
+    assert.equal(webPkg.dependencies['@aloka-lynx/bridge'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/web-standards'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/ui'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/map'], undefined)
+    assert.equal(webPkg.dependencies['@aloka-lynx/canvas'], undefined)
+    assert.equal(webPkg.dependencies['@aloka-lynx/capabilities'], undefined)
 
     const lynxConfig = fs.readFileSync(path.join(targetDir, 'web/lynx.config.ts'), 'utf8')
     assert.match(lynxConfig, /\.\.\/android\/app\/src\/main\/assets\/bundles/)
@@ -112,11 +112,11 @@ test('scaffolds minimal core-only project with zero redundant dependencies or se
     assert.match(agentsMd, /LynxHost\.prepare\(this\)/)
     assert.match(agentsMd, /LynxHost\.activate/)
     assert.match(agentsMd, /\['Core'\]/)
-    assert.match(agentsMd, /@aloka\/lynx-bridge/)
+    assert.match(agentsMd, /@aloka-lynx\/bridge/)
     assert.match(agentsMd, /PrimJS/)
-    assert.match(agentsMd, /npx @aloka\/lynx-doctor --dir \. --strict/)
+    assert.match(agentsMd, /npx @aloka-lynx\/doctor --dir \. --strict/)
     assert.doesNotMatch(agentsMd, /com\.aloka\.lynx:lynx-map-android/)
-    assert.doesNotMatch(agentsMd, /@aloka\/lynx-map/)
+    assert.doesNotMatch(agentsMd, /@aloka-lynx\/map/)
 
     const claudeMd = fs.readFileSync(path.join(targetDir, 'CLAUDE.md'), 'utf8')
     assert.match(claudeMd, /AGENTS\.md/)
@@ -133,7 +133,7 @@ test('scaffolds minimal core-only project with zero redundant dependencies or se
       mcpServers: {
         'aloka-lynx': {
           command: 'npx',
-          args: ['-y', '@aloka/lynx-mcp'],
+          args: ['-y', '@aloka-lynx/mcp'],
         },
       },
     })
@@ -235,9 +235,9 @@ test('scaffolds full multi-feature project with exact subspecs, 1-to-1 Info.plis
     )
 
     const webPkg = JSON.parse(fs.readFileSync(path.join(targetDir, 'web/package.json'), 'utf8'))
-    assert.equal(webPkg.dependencies['@aloka/lynx-map'], '^1.2.0')
-    assert.equal(webPkg.dependencies['@aloka/lynx-canvas'], '^1.2.0')
-    assert.equal(webPkg.dependencies['@aloka/lynx-capabilities'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/map'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/canvas'], '^1.2.0')
+    assert.equal(webPkg.dependencies['@aloka-lynx/capabilities'], '^1.2.0')
 
     // AI files reflect full enabled feature set
     const agentsMd = fs.readFileSync(path.join(targetDir, 'AGENTS.md'), 'utf8')
@@ -245,9 +245,9 @@ test('scaffolds full multi-feature project with exact subspecs, 1-to-1 Info.plis
     assert.match(agentsMd, /com\.aloka\.lynx:lynx-capacitor-android/)
     assert.match(agentsMd, /'Core', 'WebGL', 'Map'/)
     assert.match(agentsMd, /'ContactsCalendar'/)
-    assert.match(agentsMd, /@aloka\/lynx-map/)
-    assert.match(agentsMd, /@aloka\/lynx-canvas/)
-    assert.match(agentsMd, /@aloka\/lynx-capabilities/)
+    assert.match(agentsMd, /@aloka-lynx\/map/)
+    assert.match(agentsMd, /@aloka-lynx\/canvas/)
+    assert.match(agentsMd, /@aloka-lynx\/capabilities/)
     assert.match(agentsMd, /config\.amap\(apiKey: key\)/)
 
     const skillMd = fs.readFileSync(

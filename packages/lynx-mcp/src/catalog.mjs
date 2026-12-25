@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-mcp - Canonical v1.2.0 SDK Knowledge Base & Zero-Drift Catalog.
+ * @aloka-lynx/mcp - Canonical v1.2.0 SDK Knowledge Base & Zero-Drift Catalog.
  *
  * Mirrors:
  * - `packages/lynx-capabilities/src/index.ts` (38 `AngularLynx*` NativeModules)
@@ -39,8 +39,8 @@ export const CAPABILITY_FEATURES = [
 
 export const FEATURE_DESCRIPTIONS = {
   core: 'Core Lynx Shell runtime, Router, OTA Store v3, Storage & Locale (always enabled)',
-  map: 'AMap native map element (<LynxMap>, <LynxMapMarker>), POI/route search & location (@aloka/lynx-map)',
-  webgl: 'Canvas 2D & WebGL2 / ANGLE Metal runtime (@aloka/lynx-canvas)',
+  map: 'AMap native map element (<LynxMap>, <LynxMapMarker>), POI/route search & location (@aloka-lynx/map)',
+  webgl: 'Canvas 2D & WebGL2 / ANGLE Metal runtime (@aloka-lynx/canvas)',
   media: 'Camera, microphone, barcode scanner, photo library & file picker (LynxCapacitorKit/Media)',
   location: 'Geolocation & motion/pedometer sensors (LynxCapacitorKit/Location)',
   biometrics: 'Face ID / Touch ID / BiometricPrompt (LynxCapacitorKit/Biometrics)',
@@ -153,9 +153,9 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'cryptoBridge',
     category: 'Web Standards & Host',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { cryptoBridge } from '@aloka/lynx-capabilities'",
-    alternativeImport: "import { crypto } from '@aloka/lynx-web-standards'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { cryptoBridge } from '@aloka-lynx/capabilities'",
+    alternativeImport: "import { crypto } from '@aloka-lynx/web-standards'",
     methods: ['isAvailable', 'randomBytes'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -169,9 +169,9 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'webSocketBridge',
     category: 'Web Standards & Host',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { webSocketBridge } from '@aloka/lynx-capabilities'",
-    alternativeImport: "import { LynxWebSocket } from '@aloka/lynx-web-standards'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { webSocketBridge } from '@aloka-lynx/capabilities'",
+    alternativeImport: "import { LynxWebSocket } from '@aloka-lynx/web-standards'",
     methods: ['isAvailable', 'connect', 'send', 'close', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -185,9 +185,9 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'httpStreamBridge',
     category: 'Web Standards & Host',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { httpStreamBridge } from '@aloka/lynx-capabilities'",
-    alternativeImport: "import { streamFetch, LynxEventSource } from '@aloka/lynx-web-standards'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { httpStreamBridge } from '@aloka-lynx/capabilities'",
+    alternativeImport: "import { streamFetch, LynxEventSource } from '@aloka-lynx/web-standards'",
     methods: ['isAvailable', 'start', 'cancel', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -201,8 +201,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'angularShell',
     category: 'Web Standards & Host',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { angularShell } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { angularShell } from '@aloka-lynx/capabilities'",
     methods: [
       'isAvailable',
       'collectGarbage',
@@ -228,8 +228,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'secureStorage',
     category: 'Storage',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { secureStorage } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { secureStorage } from '@aloka-lynx/capabilities'",
     methods: ['getItem', 'setItem', 'removeItem', 'clear'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -243,8 +243,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'localStorageBridge',
     category: 'Storage',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { localStorageBridge } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { localStorageBridge } from '@aloka-lynx/capabilities'",
     methods: ['getItem', 'setItem', 'removeItem', 'clear'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -258,8 +258,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'sessionStorageBridge',
     category: 'Storage',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { sessionStorageBridge } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { sessionStorageBridge } from '@aloka-lynx/capabilities'",
     methods: ['getItem', 'setItem', 'removeItem', 'clear'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -275,8 +275,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'bluetooth',
     category: 'Hardware',
     feature: 'bluetooth',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { bluetooth } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { bluetooth } from '@aloka-lynx/capabilities'",
     methods: [
       'state',
       'requestPermission',
@@ -306,8 +306,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'nfc',
     category: 'Hardware',
     feature: 'nfc',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { nfc } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { nfc } from '@aloka-lynx/capabilities'",
     methods: ['state', 'start', 'next', 'stop'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/NFC',
@@ -321,8 +321,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'wifi',
     category: 'Hardware',
     feature: 'nfc',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { wifi } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { wifi } from '@aloka-lynx/capabilities'",
     methods: ['currentNetwork', 'join', 'leave'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/NFC',
@@ -336,8 +336,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'geolocation',
     category: 'Hardware',
     feature: 'location',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { geolocation } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { geolocation } from '@aloka-lynx/capabilities'",
     methods: [
       'permission',
       'requestPermission',
@@ -363,8 +363,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'motion',
     category: 'Hardware',
     feature: 'location',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { motion } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { motion } from '@aloka-lynx/capabilities'",
     methods: ['availability', 'start', 'stop', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Location',
@@ -378,8 +378,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'pedometer',
     category: 'Hardware',
     feature: 'location',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { pedometer } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { pedometer } from '@aloka-lynx/capabilities'",
     methods: [
       'availability',
       'permission',
@@ -402,8 +402,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'biometrics',
     category: 'Hardware',
     feature: 'biometrics',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { biometrics } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { biometrics } from '@aloka-lynx/capabilities'",
     methods: ['availability', 'authenticate'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Biometrics',
@@ -417,8 +417,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'barcodeScanner',
     category: 'Hardware',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { barcodeScanner } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { barcodeScanner } from '@aloka-lynx/capabilities'",
     methods: ['scan'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Media',
@@ -432,8 +432,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'audioPlayer',
     category: 'Hardware',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { audioPlayer } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { audioPlayer } from '@aloka-lynx/capabilities'",
     methods: [
       'load',
       'play',
@@ -458,8 +458,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'audioRecorder',
     category: 'Hardware',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { audioRecorder } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { audioRecorder } from '@aloka-lynx/capabilities'",
     methods: ['permission', 'requestPermission', 'start', 'pause', 'resume', 'stop', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Media',
@@ -475,8 +475,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'networkStatus',
     category: 'Device',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { networkStatus } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { networkStatus } from '@aloka-lynx/capabilities'",
     methods: ['status', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -490,8 +490,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'haptics',
     category: 'Device',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { haptics } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { haptics } from '@aloka-lynx/capabilities'",
     methods: ['impact', 'notification', 'selection'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -505,8 +505,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'clipboard',
     category: 'Device',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { clipboard } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { clipboard } from '@aloka-lynx/capabilities'",
     methods: ['getText', 'setText', 'hasText'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -520,8 +520,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'notifications',
     category: 'Device',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { notifications } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { notifications } from '@aloka-lynx/capabilities'",
     methods: [
       'permission',
       'requestPermission',
@@ -543,8 +543,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'pushNotifications',
     category: 'Device',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { pushNotifications } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { pushNotifications } from '@aloka-lynx/capabilities'",
     methods: ['permission', 'register', 'unregister', 'takeNotifications', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -560,8 +560,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'imagePicker',
     category: 'Media',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { imagePicker } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { imagePicker } from '@aloka-lynx/capabilities'",
     methods: ['pick', 'takePhoto', 'recover'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Media',
@@ -575,8 +575,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'photoLibrary',
     category: 'Media',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { photoLibrary } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { photoLibrary } from '@aloka-lynx/capabilities'",
     methods: ['permission', 'save'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Media',
@@ -593,8 +593,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'filePicker',
     category: 'Media',
     feature: 'media',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { filePicker } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { filePicker } from '@aloka-lynx/capabilities'",
     methods: ['pick', 'save', 'recover'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Media',
@@ -608,8 +608,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'contacts',
     category: 'Media',
     feature: 'contacts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { contacts } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { contacts } from '@aloka-lynx/capabilities'",
     methods: ['permission', 'requestPermission', 'getAll', 'save'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/ContactsCalendar',
@@ -626,8 +626,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'contactPicker',
     category: 'Media',
     feature: 'contacts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { contactPicker } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { contactPicker } from '@aloka-lynx/capabilities'",
     methods: ['pick'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/ContactsCalendar',
@@ -641,8 +641,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'calendar',
     category: 'Media',
     feature: 'contacts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { calendar } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { calendar } from '@aloka-lynx/capabilities'",
     methods: [
       'permission',
       'requestPermission',
@@ -671,8 +671,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'share',
     category: 'Sharing & Links',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { share } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { share } from '@aloka-lynx/capabilities'",
     methods: ['share'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -686,8 +686,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'shareTarget',
     category: 'Sharing & Links',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { shareTarget } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { shareTarget } from '@aloka-lynx/capabilities'",
     methods: ['take', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -701,8 +701,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'linking',
     category: 'Sharing & Links',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { linking } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { linking } from '@aloka-lynx/capabilities'",
     methods: [
       'openURL',
       'openInApp',
@@ -724,8 +724,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'shortcuts',
     category: 'Sharing & Links',
     feature: 'core',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { shortcuts } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { shortcuts } from '@aloka-lynx/capabilities'",
     methods: ['setDynamic', 'take', 'onShortcut'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -741,8 +741,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'webAuth',
     category: 'Accounts',
     feature: 'accounts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { webAuth } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { webAuth } from '@aloka-lynx/capabilities'",
     methods: ['start'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Accounts',
@@ -756,8 +756,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'appleSignIn',
     category: 'Accounts',
     feature: 'accounts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { appleSignIn } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { appleSignIn } from '@aloka-lynx/capabilities'",
     methods: ['signIn', 'credentialState'],
     platforms: ['ios', 'android'],
     iosSubspec: 'LynxCapacitorKit/Accounts',
@@ -771,8 +771,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'googleSignIn',
     category: 'Accounts',
     feature: 'accounts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { googleSignIn } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { googleSignIn } from '@aloka-lynx/capabilities'",
     methods: ['available', 'signIn', 'signOut'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Core',
@@ -786,8 +786,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'purchases',
     category: 'Accounts',
     feature: 'accounts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { purchases } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { purchases } from '@aloka-lynx/capabilities'",
     methods: ['products', 'purchase', 'entitlements', 'restore', 'finish', 'onEvent'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Accounts',
@@ -801,8 +801,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'storeReview',
     category: 'Accounts',
     feature: 'accounts',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { storeReview } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { storeReview } from '@aloka-lynx/capabilities'",
     methods: ['request'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Accounts',
@@ -816,8 +816,8 @@ export const ANGULAR_LYNX_CAPABILITIES = [
     exportName: 'tracking',
     category: 'Accounts',
     feature: 'tracking',
-    npmPackage: '@aloka/lynx-capabilities',
-    npmImport: "import { tracking } from '@aloka/lynx-capabilities'",
+    npmPackage: '@aloka-lynx/capabilities',
+    npmImport: "import { tracking } from '@aloka-lynx/capabilities'",
     methods: ['status', 'requestPermission', 'advertisingId'],
     platforms: ['android', 'ios'],
     iosSubspec: 'LynxCapacitorKit/Tracking',
@@ -998,8 +998,8 @@ export const CAPACITOR_DOMAINS = Object.entries(LYNX_CAPACITOR_CATALOG).map(
       domain,
       methodCount: methods.length,
       methods: [...methods],
-      npmPackage: '@aloka/lynx-bridge',
-      npmImport: "import { capacitor } from '@aloka/lynx-bridge'",
+      npmPackage: '@aloka-lynx/bridge',
+      npmImport: "import { capacitor } from '@aloka-lynx/bridge'",
       callExample: `await capacitor.${domain}.${methods[0]}({})`,
       iosSubspec: meta?.iosSubspec ?? 'LynxCapacitorKit/Core',
       iosInfoPlistKeys: plistEntries(meta?.iosKeys ?? []),
@@ -1052,8 +1052,8 @@ export const COMPONENT_SPECS = [
   {
     component: 'Canvas',
     aliases: ['canvas', '<canvas>', '<Canvas>', 'LynxCanvas'],
-    npmPackage: '@aloka/lynx-canvas',
-    npmImport: "import { Canvas, ensureCanvasRuntime, wrapCanvas, notifyLayout, releaseCanvas } from '@aloka/lynx-canvas'",
+    npmPackage: '@aloka-lynx/canvas',
+    npmImport: "import { Canvas, ensureCanvasRuntime, wrapCanvas, notifyLayout, releaseCanvas } from '@aloka-lynx/canvas'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android") (uses system GLES3, 0 extra binary size)',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] for Canvas 2D; add 'WebGL' subspec for WebGL2 / Three.js (ANGLE Metal)",
@@ -1097,7 +1097,7 @@ export const COMPONENT_SPECS = [
       'Always give `<Canvas>` explicit `width` and `height` in `style` (e.g. `width: "320px", height: "240px"`).',
     ],
     tsxExample: `import { useEffect } from '@lynx-js/react'
-import { Canvas, ensureCanvasRuntime, wrapCanvas, notifyLayout, releaseCanvas } from '@aloka/lynx-canvas'
+import { Canvas, ensureCanvasRuntime, wrapCanvas, notifyLayout, releaseCanvas } from '@aloka-lynx/canvas'
 
 ensureCanvasRuntime()
 
@@ -1129,8 +1129,8 @@ export function DemoCanvas() {
   {
     component: 'LynxMap',
     aliases: ['lynx-map', '<LynxMap>', '<lynx-map>', 'map'],
-    npmPackage: '@aloka/lynx-map',
-    npmImport: "import { LynxMap, type LynxMapRef } from '@aloka/lynx-map'",
+    npmPackage: '@aloka-lynx/map',
+    npmImport: "import { LynxMap, type LynxMapRef } from '@aloka-lynx/map'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-map-android") + LynxHost.prepare { amap(apiKey = BuildConfig.AMAP_API_KEY) } + LynxPrivacyConsent(map = true)',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core', 'Map'] + config.amap(apiKey:) + NSLocationWhenInUseUsageDescription",
@@ -1169,7 +1169,7 @@ export function DemoCanvas() {
       'Ensure `LynxHost.activate(LynxPrivacyConsent(map = true))` has been called after user privacy consent before mounting `<LynxMap>`.',
     ],
     tsxExample: `import { useRef } from '@lynx-js/react'
-import { LynxMap, LynxMapMarker, type LynxMapRef } from '@aloka/lynx-map'
+import { LynxMap, LynxMapMarker, type LynxMapRef } from '@aloka-lynx/map'
 
 export function StoreLocatorMap() {
   const mapRef = useRef<LynxMapRef>(null)
@@ -1214,8 +1214,8 @@ export function StoreLocatorMap() {
   {
     component: 'LynxMapMarker',
     aliases: ['lynx-map-marker', '<LynxMapMarker>', '<lynx-map-marker>', 'marker'],
-    npmPackage: '@aloka/lynx-map',
-    npmImport: "import { LynxMapMarker, type LynxMapMarkerHandle } from '@aloka/lynx-map'",
+    npmPackage: '@aloka-lynx/map',
+    npmImport: "import { LynxMapMarker, type LynxMapMarkerHandle } from '@aloka-lynx/map'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-map-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core', 'Map']",
@@ -1251,7 +1251,7 @@ export function StoreLocatorMap() {
       'Recommended design: set `flatten={false}` on styled child `<view>` nodes and use symmetric circular/ring bullseye markers (`borderRadius: "999px"`, `anchor={[0.5, 0.5]}`) or centered pill badges.',
     ],
     tsxExample: `import { useRef } from '@lynx-js/react'
-import { LynxMapMarker, type LynxMapMarkerHandle } from '@aloka/lynx-map'
+import { LynxMapMarker, type LynxMapMarkerHandle } from '@aloka-lynx/map'
 
 export function VehicleRingMarker({ lat, lng }: { lat: number; lng: number }) {
   const markerRef = useRef<LynxMapMarkerHandle>(null)
@@ -1298,8 +1298,8 @@ export function VehicleRingMarker({ lat, lng }: { lat: number; lng: number }) {
   {
     component: 'markdown',
     aliases: ['<markdown>', 'ServalMarkdown', 'LynxMarkdown'],
-    npmPackage: '@aloka/lynx-map (type declarations) / built-in XElement Markdown',
-    npmImport: "import '@aloka/lynx-map' // provides JSX.IntrinsicElements['markdown'] types",
+    npmPackage: '@aloka-lynx/map (type declarations) / built-in XElement Markdown',
+    npmImport: "import '@aloka-lynx/map' // provides JSX.IntrinsicElements['markdown'] types",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android") (bundles ServalMarkdown / XElement Markdown)',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (includes XElement/Markdown 4.3.0)",
@@ -1325,8 +1325,8 @@ export function VehicleRingMarker({ lat, lng }: { lat: number; lng: number }) {
       'CRITICAL PITFALL: `animation-velocity` in `ServalMarkdown` is measured in **`chars/s` (characters per second)**, NOT a `1x`/`2x` multiplier! Passing `animation-velocity={1.5}` or `2` will freeze output at 2 chars/sec. Always pass `120` to `260`.',
       'Always pair streaming `<markdown>` with `content-id={messageId}` and toggle `content-complete={isDone}` so cursor state settles cleanly.',
     ],
-    tsxExample: `import '@aloka/lynx-map'
-import { linking } from '@aloka/lynx-capabilities'
+    tsxExample: `import '@aloka-lynx/map'
+import { linking } from '@aloka-lynx/capabilities'
 
 export function AiStreamBubble({ id, text, done }: { id: string; text: string; done: boolean }) {
   return (
@@ -1354,8 +1354,8 @@ export function AiStreamBubble({ id, text, done }: { id: string; text: string; d
   {
     component: 'AreaChart',
     aliases: ['<AreaChart>', 'areachart'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { AreaChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { AreaChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android") (XElement SVG built-in)',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (XElement/SVG 4.3.0)",
@@ -1374,7 +1374,7 @@ export function AiStreamBubble({ id, text, done }: { id: string; text: string; d
     events: SHARED_CARTESIAN_CHART_EVENTS,
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { AreaChart } from '@aloka/lynx-ui'
+    tsxExample: `import { AreaChart } from '@aloka-lynx/ui'
 
 export function RevenueAreaChart() {
   return (
@@ -1398,8 +1398,8 @@ export function RevenueAreaChart() {
   {
     component: 'LineChart',
     aliases: ['<LineChart>', 'linechart'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { LineChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { LineChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core']",
@@ -1417,7 +1417,7 @@ export function RevenueAreaChart() {
     events: SHARED_CARTESIAN_CHART_EVENTS,
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { LineChart } from '@aloka/lynx-ui'
+    tsxExample: `import { LineChart } from '@aloka-lynx/ui'
 
 export function LatencyLineChart() {
   return (
@@ -1436,8 +1436,8 @@ export function LatencyLineChart() {
   {
     component: 'BarChart',
     aliases: ['<BarChart>', 'barchart'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { BarChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { BarChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core']",
@@ -1454,7 +1454,7 @@ export function LatencyLineChart() {
     events: SHARED_CARTESIAN_CHART_EVENTS,
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { BarChart } from '@aloka/lynx-ui'
+    tsxExample: `import { BarChart } from '@aloka-lynx/ui'
 
 export function OrdersBarChart() {
   return (
@@ -1475,8 +1475,8 @@ export function OrdersBarChart() {
   {
     component: 'CandlestickChart',
     aliases: ['<CandlestickChart>', 'candlestickchart', 'kline'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { CandlestickChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { CandlestickChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core']",
@@ -1492,7 +1492,7 @@ export function OrdersBarChart() {
     events: SHARED_CARTESIAN_CHART_EVENTS,
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { CandlestickChart } from '@aloka/lynx-ui'
+    tsxExample: `import { CandlestickChart } from '@aloka-lynx/ui'
 
 export function MarketKlineChart() {
   return (
@@ -1512,8 +1512,8 @@ export function MarketKlineChart() {
   {
     component: 'ScatterChart',
     aliases: ['<ScatterChart>', 'scatterchart'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { ScatterChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { ScatterChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core']",
@@ -1529,7 +1529,7 @@ export function MarketKlineChart() {
     events: SHARED_CARTESIAN_CHART_EVENTS,
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { ScatterChart } from '@aloka/lynx-ui'
+    tsxExample: `import { ScatterChart } from '@aloka-lynx/ui'
 
 export function ClusterScatterChart() {
   return (
@@ -1549,8 +1549,8 @@ export function ClusterScatterChart() {
   {
     component: 'PieChart',
     aliases: ['<PieChart>', 'piechart', 'donutchart', 'DonutChart'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { PieChart } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { PieChart } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android")',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core']",
@@ -1576,7 +1576,7 @@ export function ClusterScatterChart() {
     ],
     uiMethods: [],
     primjsNotes: SHARED_CHART_PRIMJS_NOTES,
-    tsxExample: `import { PieChart } from '@aloka/lynx-ui'
+    tsxExample: `import { PieChart } from '@aloka-lynx/ui'
 
 export function ChannelSharePie() {
   return (
@@ -1595,8 +1595,8 @@ export function ChannelSharePie() {
   {
     component: 'GlassCard',
     aliases: ['GlassSurface', '<GlassCard>', '<GlassSurface>', 'GlassContainer', '<GlassContainer>', 'GlassPillBar', 'glass'],
-    npmPackage: '@aloka/lynx-ui',
-    npmImport: "import { GlassCard, GlassSurface, GlassContainer, GlassPillBar } from '@aloka/lynx-ui'",
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { GlassCard, GlassSurface, GlassContainer, GlassPillBar } from '@aloka-lynx/ui'",
     nativeRequirements: {
       android: 'implementation("com.aloka.lynx:lynx-shell-android") (defaults to smooth translucent tonal Material surface; optional blurred glass via `glassOptions={{ android: "glass" }}`)',
       ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (iOS 26+ native Liquid Glass `blur-effect=\"glass\"`; iOS 15-25 `<blur-view>` frosted material)",
@@ -1621,7 +1621,7 @@ export function ChannelSharePie() {
       'Wrap adjacent `<GlassCard>` / `<GlassPillBar>` elements in `<GlassContainer spacing={12}>` so iOS 26+ merges them in a single Liquid Glass pass without stacked blur cost.',
       'On Android, default `design === "material"` intentionally avoids continuous real-time blur capture jank inside scrolling lists.',
     ],
-    tsxExample: `import { GlassContainer, GlassCard } from '@aloka/lynx-ui'
+    tsxExample: `import { GlassContainer, GlassCard } from '@aloka-lynx/ui'
 
 export function ProfileSummaryGlass() {
   return (
@@ -1657,7 +1657,7 @@ ReactLynx compiles TSX to dual-thread bundles running on **PrimJS 4.3 (QuickJS-b
 ## 1. Never call \`new URL(...)\` directly (\`primjs-no-new-url\`)
 PrimJS \`globalThis.URL\` does not implement the full WHATWG URL specification (\`.protocol\`, \`.host\`, \`.searchParams\` can be missing or throw).
 - **Bad**: \`const u = new URL(endpoint)\`
-- **Good**: \`import { parseHttpUrl } from '@aloka/lynx-web-standards'\` → \`const u = parseHttpUrl(endpoint)\`
+- **Good**: \`import { parseHttpUrl } from '@aloka-lynx/web-standards'\` → \`const u = parseHttpUrl(endpoint)\`
 
 ## 2. Expand \`flex: 1\` in inline \`style\` objects (\`lynx-no-flex-shorthand\`)
 Inline numeric \`style={{ flex: 1 }}\` can miscompute basis across Lynx flex containers.
@@ -1681,14 +1681,14 @@ Native \`ServalMarkdown\` interprets \`animation-velocity\` as **characters per 
 - **Good**: \`<markdown content={text} animation-type="typewriter" animation-velocity={120} />\` (or \`260\` for fast SSE)
 
 ## 5. No Browser DOM (\`window.*\` / \`document.*\`) (\`lynx-no-browser-dom\`)
-ReactLynx has no \`window\` or \`document\`. Use \`<view>\`, \`<text>\`, \`<image>\`, \`<scroll-view>\`, \`lynx.createSelectorQuery()\`, \`@aloka/lynx-bridge\`, and \`@aloka/lynx-capabilities\`.
+ReactLynx has no \`window\` or \`document\`. Use \`<view>\`, \`<text>\`, \`<image>\`, \`<scroll-view>\`, \`lynx.createSelectorQuery()\`, \`@aloka-lynx/bridge\`, and \`@aloka-lynx/capabilities\`.
 
 ## 6. Symmetric \`flatten={false}\` views inside \`<LynxMapMarker>\` (\`lynx-map-marker-rotated-asymmetric\`)
 Android snapshots \`<LynxMapMarker>\` children onto an offscreen Software Canvas. Using \`transform: 'rotate(45deg)'\` + asymmetric teardrop borders on flattened nodes causes clipping artifacts.
 - **Good**: Use \`flatten={false}\` and symmetric circular/ring bullseye markers (\`borderRadius: '999px'\`, \`anchor={[0.5, 0.5]}\`).
 
 ## 7. Guard ES2022 \`Object.hasOwn\` / \`.at()\` / \`.replaceAll()\` (\`primjs-unshimmed-es2022\`)
-Unless \`@aloka/lynx-ui\` (\`installPrimJsChartCompat()\`) is imported at entry, avoid unshimmed \`Object.hasOwn(obj, k)\`, \`arr.at(-1)\`, and \`str.replaceAll(a, b)\`. Prefer \`Object.prototype.hasOwnProperty.call(obj, k)\`, \`arr[arr.length - 1]\`, and \`str.split(a).join(b)\`.
+Unless \`@aloka-lynx/ui\` (\`installPrimJsChartCompat()\`) is imported at entry, avoid unshimmed \`Object.hasOwn(obj, k)\`, \`arr.at(-1)\`, and \`str.replaceAll(a, b)\`. Prefer \`Object.prototype.hasOwnProperty.call(obj, k)\`, \`arr[arr.length - 1]\`, and \`str.split(a).join(b)\`.
 
 ## 8. Zero Hardcoded API Keys (\`security-hardcoded-api-key\`)
 Never hardcode AMap API keys or OAuth/OTA tokens in TSX, \`AndroidManifest.xml\`, or \`AppDelegate.swift\`. Inject via \`AMAP_API_KEY\` environment variable / \`local.properties\` → \`BuildConfig.AMAP_API_KEY\` / \`Info.plist\`.
@@ -1706,20 +1706,20 @@ export const BUILTIN_LLMS_TXT = `# Aloka Lynx (com.aloka.lynx v1.2.0)
 - Two-stage privacy compliance (\`LynxHost\`):
   1. \`LynxHost.prepare\` (before consent): pure in-memory config, 0 I/O, 0 network, 0 ANDROID_ID, 0 AMap init.
   2. \`LynxHost.activate(consent)\` (after consent): thread-safe idempotent activation via \`ServiceLoader\` (Android) / \`NSClassFromString\` (iOS).
-- Version contract: all \`@aloka/lynx-*\` (\`^1.2.0\`) declare \`peerNativeSdk: ">=1.2.0 <2.0.0"\` aligned with \`com.aloka.lynx:lynx-bom:1.2.0\` and CocoaPods \`~> 1.2.0\`.
+- Version contract: all \`@aloka-lynx/*\` (\`^1.2.0\`) declare \`peerNativeSdk: ">=1.2.0 <2.0.0"\` aligned with \`com.aloka.lynx:lynx-bom:1.2.0\` and CocoaPods \`~> 1.2.0\`.
 
 ## Packages & Modules
-- \`@aloka/lynx-bridge\`: \`LynxShellModule\` (Router, Skyline transitions, OTA, SafeArea, Locale, Storage) + \`LynxCapacitorModule\` (40 domains / 146 methods) + \`assertNativeSdkCompatibility()\`.
-- \`@aloka/lynx-web-standards\`: \`crypto\`, \`LynxWebSocket\`, \`LynxTextEncoder\`/\`Decoder\`, \`LynxReadableStream\`, \`streamFetch\`, \`LynxEventSource\`, \`parseHttpUrl\`.
-- \`@aloka/lynx-capabilities\`: Typed clients for all 38 \`AngularLynx*\` native modules.
-- \`@aloka/lynx-canvas\`: \`<Canvas>\`, synchronous MTS Canvas 2D & WebGL2 (\`AngularLynxWebGL\`), \`OffscreenCanvas\`, \`createThreeExternalBundleConfig()\`.
-- \`@aloka/lynx-map\`: \`<LynxMap>\`, \`<LynxMapMarker>\`, POI/route search, and native \`<markdown>\` JSX types.
-- \`@aloka/lynx-ui\`: Pure-SVG charts (\`AreaChart\`, \`LineChart\`, \`BarChart\`, \`CandlestickChart\`, \`ScatterChart\`, \`PieChart\`) + \`GlassCard\` / \`GlassSurface\` / \`GlassContainer\`.
+- \`@aloka-lynx/bridge\`: \`LynxShellModule\` (Router, Skyline transitions, OTA, SafeArea, Locale, Storage) + \`LynxCapacitorModule\` (40 domains / 146 methods) + \`assertNativeSdkCompatibility()\`.
+- \`@aloka-lynx/web-standards\`: \`crypto\`, \`LynxWebSocket\`, \`LynxTextEncoder\`/\`Decoder\`, \`LynxReadableStream\`, \`streamFetch\`, \`LynxEventSource\`, \`parseHttpUrl\`.
+- \`@aloka-lynx/capabilities\`: Typed clients for all 38 \`AngularLynx*\` native modules.
+- \`@aloka-lynx/canvas\`: \`<Canvas>\`, synchronous MTS Canvas 2D & WebGL2 (\`AngularLynxWebGL\`), \`OffscreenCanvas\`, \`createThreeExternalBundleConfig()\`.
+- \`@aloka-lynx/map\`: \`<LynxMap>\`, \`<LynxMapMarker>\`, POI/route search, and native \`<markdown>\` JSX types.
+- \`@aloka-lynx/ui\`: Pure-SVG charts (\`AreaChart\`, \`LineChart\`, \`BarChart\`, \`CandlestickChart\`, \`ScatterChart\`, \`PieChart\`) + \`GlassCard\` / \`GlassSurface\` / \`GlassContainer\`.
 
 ## CLI & AI Tooling
 - \`npx create-aloka-lynx <dir> --package com.acme.app --features core,map,media --yes\`
-- \`npx @aloka/lynx-doctor --dir . --strict\`
-- \`npx -y @aloka/lynx-mcp\` (Stdio MCP Server exposing 7 tools & 4 resources)
+- \`npx @aloka-lynx/doctor --dir . --strict\`
+- \`npx -y @aloka-lynx/mcp\` (Stdio MCP Server exposing 7 tools & 4 resources)
 `
 
 /**
@@ -1731,7 +1731,7 @@ export const BUILTIN_QUICKSTART_MD = `# Aloka Lynx v1.2.0 Quickstart
 
 \`\`\`bash
 npx create-aloka-lynx my-app --package com.acme.app --features core,map,media --yes
-npx @aloka/lynx-doctor --dir my-app --strict
+npx @aloka-lynx/doctor --dir my-app --strict
 \`\`\`
 
 ## Path B: Embed into Existing Android & iOS Apps
@@ -1811,56 +1811,56 @@ export const DOC_SEARCH_INDEX = [
   {
     id: 'pkg-lynx-bridge',
     category: 'Frontend Package',
-    title: '@aloka/lynx-bridge — Shell Navigation, Skyline Transitions, OTA, SafeArea & 40-Domain Capacitor',
-    packageOrModule: '@aloka/lynx-bridge',
+    title: '@aloka-lynx/bridge — Shell Navigation, Skyline Transitions, OTA, SafeArea & 40-Domain Capacitor',
+    packageOrModule: '@aloka-lynx/bridge',
     keywords: ['bridge', 'navigation', 'router', 'ota', 'safearea', 'insets', 'locale', 'capacitor', 'assertnativesdkcompatibility', 'transition', 'skyline'],
     summary: 'Core TypeScript bridge for LynxShellModule (open, navigate, back, Skyline transitions, OTA status, safe area layout, locale) and LynxCapacitorModule (40 domains / 146 methods) plus assertNativeSdkCompatibility().',
-    snippet: `import { assertNativeSdkCompatibility, getSafeAreaInsetsFromGlobalProps, capacitor } from '@aloka/lynx-bridge'`,
+    snippet: `import { assertNativeSdkCompatibility, getSafeAreaInsetsFromGlobalProps, capacitor } from '@aloka-lynx/bridge'`,
   },
   {
     id: 'pkg-lynx-web-standards',
     category: 'Frontend Package',
-    title: '@aloka/lynx-web-standards — Web Crypto, WebSocket, ReadableStream, streamFetch, EventSource & parseHttpUrl',
-    packageOrModule: '@aloka/lynx-web-standards',
+    title: '@aloka-lynx/web-standards — Web Crypto, WebSocket, ReadableStream, streamFetch, EventSource & parseHttpUrl',
+    packageOrModule: '@aloka-lynx/web-standards',
     keywords: ['web-standards', 'crypto', 'randomuuid', 'websocket', 'textencoder', 'textdecoder', 'readablestream', 'streamfetch', 'eventsource', 'sse', 'parsehttpurl', 'url'],
     summary: 'PrimJS-safe Web Standards runtime polyfills backed by AngularLynxCrypto, AngularLynxWebSocket, and AngularLynxHttpStream, including parseHttpUrl() replacement for broken PrimJS new URL().',
-    snippet: `import { installWebStandards, streamFetch, LynxEventSource, parseHttpUrl } from '@aloka/lynx-web-standards'`,
+    snippet: `import { installWebStandards, streamFetch, LynxEventSource, parseHttpUrl } from '@aloka-lynx/web-standards'`,
   },
   {
     id: 'pkg-lynx-capabilities',
     category: 'Frontend Package',
-    title: '@aloka/lynx-capabilities — 38 Typed AngularLynx* Native Hardware & System Clients',
-    packageOrModule: '@aloka/lynx-capabilities',
+    title: '@aloka-lynx/capabilities — 38 Typed AngularLynx* Native Hardware & System Clients',
+    packageOrModule: '@aloka-lynx/capabilities',
     keywords: ['capabilities', 'angularlynx', '38', 'biometrics', 'bluetooth', 'nfc', 'geolocation', 'imagepicker', 'purchases', 'applesignin', 'tracking', 'securestorage'],
     summary: 'Zero-dependency typed clients for all 38 AngularLynx* native modules with timeout guards and structured { error } fallback when a subspec is not linked.',
-    snippet: `import { biometrics, geolocation, imagePicker, secureStorage, probeRegisteredModules } from '@aloka/lynx-capabilities'`,
+    snippet: `import { biometrics, geolocation, imagePicker, secureStorage, probeRegisteredModules } from '@aloka-lynx/capabilities'`,
   },
   {
     id: 'pkg-lynx-canvas',
     category: 'Frontend Package',
-    title: '@aloka/lynx-canvas — <Canvas>, Synchronous MTS Canvas 2D, WebGL2 & Three.js External Bundle',
-    packageOrModule: '@aloka/lynx-canvas',
+    title: '@aloka-lynx/canvas — <Canvas>, Synchronous MTS Canvas 2D, WebGL2 & Three.js External Bundle',
+    packageOrModule: '@aloka-lynx/canvas',
     keywords: ['canvas', 'webgl', 'webgl2', '2d', 'three', 'threejs', 'angle', 'offscreencanvas', 'mts', 'main thread'],
     summary: 'ReactLynx <Canvas> backed by synchronous Main Thread Script AngularLynxWebGL module, OffscreenCanvas, Path2D, and createThreeExternalBundleConfig().',
-    snippet: `import { Canvas, ensureCanvasRuntime, wrapCanvas, createThreeExternalBundleConfig } from '@aloka/lynx-canvas'`,
+    snippet: `import { Canvas, ensureCanvasRuntime, wrapCanvas, createThreeExternalBundleConfig } from '@aloka-lynx/canvas'`,
   },
   {
     id: 'pkg-lynx-map',
     category: 'Frontend Package',
-    title: '@aloka/lynx-map — <LynxMap>, <LynxMapMarker>, POI/Route Search & Native <markdown>',
-    packageOrModule: '@aloka/lynx-map',
+    title: '@aloka-lynx/map — <LynxMap>, <LynxMapMarker>, POI/Route Search & Native <markdown>',
+    packageOrModule: '@aloka-lynx/map',
     keywords: ['map', 'amap', 'lynxmap', 'lynxmapmarker', 'marker', 'poi', 'geocode', 'route', 'markdown', 'servalmarkdown'],
     summary: 'Declarative <LynxMap> and custom <LynxMapMarker> native elements, AMap POI/geocode/route search modules, and JSX types for native <markdown>.',
-    snippet: `import { LynxMap, LynxMapMarker } from '@aloka/lynx-map'`,
+    snippet: `import { LynxMap, LynxMapMarker } from '@aloka-lynx/map'`,
   },
   {
     id: 'pkg-lynx-ui',
     category: 'Frontend Package',
-    title: '@aloka/lynx-ui — Pure-SVG Charts (Area/Line/Bar/Candlestick/Scatter/Pie) & Liquid Glass UI',
-    packageOrModule: '@aloka/lynx-ui',
+    title: '@aloka-lynx/ui — Pure-SVG Charts (Area/Line/Bar/Candlestick/Scatter/Pie) & Liquid Glass UI',
+    packageOrModule: '@aloka-lynx/ui',
     keywords: ['ui', 'charts', 'svg', 'areachart', 'linechart', 'barchart', 'candlestickchart', 'scatterchart', 'piechart', 'glass', 'glasscard', 'glasssurface', 'glasscontainer', 'primjs-compat'],
     summary: 'Pure-SVG interactive charts with automatic PrimJS ES2022 compatibility shims plus adaptive iOS 26+ Liquid Glass / Android Material tonal surfaces.',
-    snippet: `import { AreaChart, LineChart, BarChart, PieChart, GlassCard, GlassContainer } from '@aloka/lynx-ui'`,
+    snippet: `import { AreaChart, LineChart, BarChart, PieChart, GlassCard, GlassContainer } from '@aloka-lynx/ui'`,
   },
   {
     id: 'cli-create-aloka-lynx',
@@ -1874,17 +1874,17 @@ export const DOC_SEARCH_INDEX = [
   {
     id: 'cli-lynx-doctor',
     category: 'CLI & Tooling',
-    title: '@aloka/lynx-doctor — Static Compliance, Version Alignment & App Store Guard CLI',
-    packageOrModule: '@aloka/lynx-doctor',
+    title: '@aloka-lynx/doctor — Static Compliance, Version Alignment & App Store Guard CLI',
+    packageOrModule: '@aloka-lynx/doctor',
     keywords: ['cli', 'doctor', 'diagnose', 'lint', 'check', 'strict', 'itms-90683', 'exported', 'version'],
     summary: 'Verifies web/Android/iOS SDK version alignment (>=1.2.0 <2.0.0), Android minSdk >= 26, non-exported LynxShellActivity, two-stage privacy init, iOS static linkage, and Info.plist NS*UsageDescription completeness.',
-    snippet: `npx @aloka/lynx-doctor --dir . --strict --json`,
+    snippet: `npx @aloka-lynx/doctor --dir . --strict --json`,
   },
   {
     id: 'pitfall-primjs-overview',
     category: 'PrimJS Pitfalls',
     title: '8 High-Frequency PrimJS 4.3 & ReactLynx Runtime Pitfalls',
-    packageOrModule: '@aloka/lynx-mcp',
+    packageOrModule: '@aloka-lynx/mcp',
     keywords: ['primjs', 'pitfall', 'url', 'flex', 'insets', 'hasnativenavbar', 'animation-velocity', 'markdown', 'window', 'document', 'rotate', 'marker', 'hasown', 'replaceall', 'apikey'],
     summary: 'Avoid new URL(), inline flex: 1 shorthand, unguarded Android insets.top with hasNativeNavBar, markdown animation-velocity <= 10 (unit is chars/s!), window/document DOM globals, rotated asymmetric map markers, unshimmed Object.hasOwn/.at/.replaceAll, and hardcoded API keys.',
     snippet: `// Use aloka_check_primjs_code({ code }) to statically scan any TSX/TS file before building.`,

@@ -137,7 +137,7 @@ test('plugins/aloka-lynx bundle satisfies Antigravity and Claude Code plugin spe
   const mcpConfig = JSON.parse(fs.readFileSync(path.join(pluginDir, 'mcp_config.json'), 'utf8'))
   assert.deepEqual(mcpConfig.mcpServers['aloka-lynx'], {
     command: 'npx',
-    args: ['-y', '@aloka/lynx-mcp'],
+    args: ['-y', '@aloka-lynx/mcp'],
   })
 
   const rulesAgentsMd = fs.readFileSync(path.join(pluginDir, 'rules', 'AGENTS.md'), 'utf8')
@@ -146,7 +146,7 @@ test('plugins/aloka-lynx bundle satisfies Antigravity and Claude Code plugin spe
     'plugins/aloka-lynx/rules/AGENTS.md must be pure Markdown without YAML frontmatter',
   )
   assert.match(rulesAgentsMd, /LynxHost\.prepare/)
-  assert.match(rulesAgentsMd, /@aloka\/lynx-doctor/)
+  assert.match(rulesAgentsMd, /@aloka-lynx\/doctor/)
   assert.ok(fs.existsSync(path.join(pluginDir, 'README.md')))
 })
 
@@ -154,7 +154,7 @@ test('aloka-lynx-skills CLI list outputs all 4 skills in text and JSON modes', (
   const textOut = execFileSync(process.execPath, [CLI_PATH, 'list'], {
     encoding: 'utf8',
   })
-  assert.match(textOut, new RegExp(`@aloka/lynx-skills v${SKILLS_VERSION}`))
+  assert.match(textOut, new RegExp(`@aloka-lynx/skills v${SKILLS_VERSION}`))
   for (const name of OFFICIAL_SKILL_NAMES) {
     assert.match(textOut, new RegExp(name))
   }

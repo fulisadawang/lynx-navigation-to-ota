@@ -64,7 +64,7 @@ App Store static binary analysis (`ITMS-90683`) scans every linked framework sym
 | `LynxCapacitorKit/Tracking` | `AppTrackingTransparency`, `AdSupport` | `NSUserTrackingUsageDescription` |
 
 ### `PrivacyInfo.xcprivacy` Requirement
-Include `PrivacyInfo.xcprivacy` in your iOS App Target's **Copy Bundle Resources** phase (`LynxShellKit/Core` and `LynxCapacitorKit/Core` already ship their own `LynxShellKitPrivacy.bundle` and `LynxCapacitorKitPrivacy.bundle`, and `@aloka/lynx-doctor` verifies the app-level `PrivacyInfo.xcprivacy` exists).
+Include `PrivacyInfo.xcprivacy` in your iOS App Target's **Copy Bundle Resources** phase (`LynxShellKit/Core` and `LynxCapacitorKit/Core` already ship their own `LynxShellKitPrivacy.bundle` and `LynxCapacitorKitPrivacy.bundle`, and `@aloka-lynx/doctor` verifies the app-level `PrivacyInfo.xcprivacy` exists).
 
 ---
 

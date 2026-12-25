@@ -13,7 +13,7 @@
 当你的任务是在**外部业务 App（Android / iOS / ReactLynx）**中集成或开发 Aloka Lynx `v1.2.0` 功能时：
 
 ### 1. 先加载知识与工具（零幻觉优先）
-- **优先使用 MCP Server**（若已挂载 `@aloka/lynx-mcp`）：
+- **优先使用 MCP Server**（若已挂载 `@aloka-lynx/mcp`）：
   - 查文档与 API：`aloka_search_docs`
   - 查 38 个 `AngularLynx*` 原生能力与 40 域 Capacitor 对应的 Subspec / `Info.plist` / Android 权限：`aloka_list_capabilities`
   - 查 `<Canvas>` / `<LynxMap>` / `<LynxMapMarker>` / `<markdown>` / Charts / Glass 精确 Props：`aloka_get_component_spec`
@@ -34,13 +34,13 @@
    - Android 使用 BOM `com.aloka.lynx:lynx-bom:1.2.0`，仅在需要地图的渠道添加 `lynx-map-android`，`lynx-debug-tool-android` 仅用 `debugImplementation`。
    - iOS 默认只装 `LynxShellKit/Core` + `LynxCapacitorKit/Core`；启用任何权限 Subspec（`Media`/`Location`/`Biometrics`/`Bluetooth`/`NFC`/`ContactsCalendar`/`Accounts`/`Tracking`）必须同步在 `Info.plist` 补齐对应 `NS*UsageDescription`；`LynxShellDebugKit` 仅限 `:configurations => ['Debug']`。
 3. **版本对齐与 PrimJS 安全**：
-   - 前端 `@aloka/lynx-*` 统一 `^1.2.0`（`peerNativeSdk: ">=1.2.0 <2.0.0"`）。
+   - 前端 `@aloka-lynx/*` 统一 `^1.2.0`（`peerNativeSdk: ">=1.2.0 <2.0.0"`）。
    - 严禁 `new URL(...)`、inline `flex: 1` 简写、`<markdown animation-velocity={<=10}>`、浏览器 `window`/`document`、`<LynxMapMarker>` 内 `rotate(45deg)` 尖角、未保护的 ES2022 API。
 4. **每次改动后必须执行 Doctor 验收**：
    ```bash
-   npx @aloka/lynx-doctor --dir <project-root> --strict
+   npx @aloka-lynx/doctor --dir <project-root> --strict
    # 若需自动机读修复：
-   npx @aloka/lynx-doctor --dir <project-root> --strict --check-ai --json
+   npx @aloka-lynx/doctor --dir <project-root> --strict --check-ai --json
    ```
 
 ---

@@ -1,11 +1,11 @@
 /**
- * HarmonyOS NativeModules 类型；与 `@aloka/lynx-bridge` 的 Android/iOS 协议保持对齐。
+ * HarmonyOS NativeModules 类型；与 `@aloka-lynx/bridge` 的 Android/iOS 协议保持对齐。
  */
 import type {
   BusinessEventNativeResult,
   LynxShellModule,
   NativeResult,
-} from '@aloka/lynx-bridge'
+} from '@aloka-lynx/bridge'
 
 export type HarmonyNativeResult<T = unknown> = NativeResult<T>
 

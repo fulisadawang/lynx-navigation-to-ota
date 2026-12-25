@@ -2,7 +2,7 @@
   "mcpServers": {
     "aloka-lynx": {
       "command": "npx",
-      "args": ["-y", "@aloka/lynx-mcp"]
+      "args": ["-y", "@aloka-lynx/mcp"]
     }
   }
 }

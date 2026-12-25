@@ -6,7 +6,7 @@ description: >-
   with create-aloka-lynx, configuring Android com.aloka.lynx:lynx-bom, Gradle
   dependencies, LynxHost.prepare/activate, iOS LynxShellKit or LynxCapacitorKit
   CocoaPods subspecs, SwiftPM Package.swift, Info.plist NS*UsageDescription
-  privacy keys, or running @aloka/lynx-doctor verification.
+  privacy keys, or running @aloka-lynx/doctor verification.
 ---
 
 # Aloka Lynx Host Integration (`v1.2.0`)
@@ -15,7 +15,7 @@ Aloka Lynx (`com.aloka.lynx` `v1.2.0`, Lynx & PrimJS `4.3.0`) supports two host 
 - **Path A — Greenfield Project**: Scaffold Android + iOS + ReactLynx (`web/`) + AI rules with `create-aloka-lynx`.
 - **Path B — Brownfield Host App**: Embed into an existing Android (`minSdk >= 26`, JVM `17`) or iOS (`14.0+`) app in 5–10 lines using the two-phase privacy-compliant `LynxHost` facade.
 
-Always finish any host integration or dependency edit by running `npx @aloka/lynx-doctor --dir <app-root> --strict`.
+Always finish any host integration or dependency edit by running `npx @aloka-lynx/doctor --dir <app-root> --strict`.
 
 ---
 
@@ -23,19 +23,19 @@ Always finish any host integration or dependency edit by running `npx @aloka/lyn
 
 Select only the features your app actually uses so unused binary engines (e.g., 20 MB iOS WebGL ANGLE or AMap) and sensitive permission symbols never enter your release binary:
 
-| Feature Flag | Android Artifact (`com.aloka.lynx:*`) | iOS CocoaPods Subspec | Frontend `@aloka/*` (`^1.2.0`) |
+| Feature Flag | Android Artifact (`com.aloka.lynx:*`) | iOS CocoaPods Subspec | Frontend `@aloka-lynx/*` (`^1.2.0`) |
 | :--- | :--- | :--- | :--- |
-| `core` (default) | `lynx-bom:1.2.0` + `lynx-shell-android` + `lynx-capacitor-android` | `LynxShellKit/Core` + `LynxCapacitorKit/Core` | `@aloka/lynx-bridge`, `@aloka/lynx-web-standards`, `@aloka/lynx-ui` |
-| `map` | `lynx-map-android` (SPI auto-discovered) | `LynxShellKit/Map` (links `LynxMapKit`) | `@aloka/lynx-map` |
-| `webgl` | Built into `lynx-shell-android` (system GLES) | `LynxShellKit/WebGL` (bundles ANGLE Metal) | `@aloka/lynx-canvas` |
-| `media` | `lynx-capacitor-android` + Camera/Photo perms | `LynxCapacitorKit/Media` | `@aloka/lynx-capabilities` |
-| `location` | `lynx-capacitor-android` + Fine/Coarse Location | `LynxCapacitorKit/Location` | `@aloka/lynx-capabilities` |
-| `biometrics` | `lynx-capacitor-android` (`androidx.biometric`) | `LynxCapacitorKit/Biometrics` | `@aloka/lynx-capabilities` |
-| `bluetooth` | `lynx-capacitor-android` + BLE Scan/Connect perms | `LynxCapacitorKit/Bluetooth` | `@aloka/lynx-capabilities` |
-| `nfc` | `lynx-capacitor-android` + `android.permission.NFC` | `LynxCapacitorKit/NFC` | `@aloka/lynx-capabilities` |
-| `contacts` | `lynx-capacitor-android` + Contacts/Calendar perms | `LynxCapacitorKit/ContactsCalendar` | `@aloka/lynx-capabilities` |
-| `accounts` | `lynx-capacitor-android` (OAuth / SPI providers) | `LynxCapacitorKit/Accounts` | `@aloka/lynx-capabilities` |
-| `tracking` | `lynx-capacitor-android` | `LynxCapacitorKit/Tracking` | `@aloka/lynx-capabilities` |
+| `core` (default) | `lynx-bom:1.2.0` + `lynx-shell-android` + `lynx-capacitor-android` | `LynxShellKit/Core` + `LynxCapacitorKit/Core` | `@aloka-lynx/bridge`, `@aloka-lynx/web-standards`, `@aloka-lynx/ui` |
+| `map` | `lynx-map-android` (SPI auto-discovered) | `LynxShellKit/Map` (links `LynxMapKit`) | `@aloka-lynx/map` |
+| `webgl` | Built into `lynx-shell-android` (system GLES) | `LynxShellKit/WebGL` (bundles ANGLE Metal) | `@aloka-lynx/canvas` |
+| `media` | `lynx-capacitor-android` + Camera/Photo perms | `LynxCapacitorKit/Media` | `@aloka-lynx/capabilities` |
+| `location` | `lynx-capacitor-android` + Fine/Coarse Location | `LynxCapacitorKit/Location` | `@aloka-lynx/capabilities` |
+| `biometrics` | `lynx-capacitor-android` (`androidx.biometric`) | `LynxCapacitorKit/Biometrics` | `@aloka-lynx/capabilities` |
+| `bluetooth` | `lynx-capacitor-android` + BLE Scan/Connect perms | `LynxCapacitorKit/Bluetooth` | `@aloka-lynx/capabilities` |
+| `nfc` | `lynx-capacitor-android` + `android.permission.NFC` | `LynxCapacitorKit/NFC` | `@aloka-lynx/capabilities` |
+| `contacts` | `lynx-capacitor-android` + Contacts/Calendar perms | `LynxCapacitorKit/ContactsCalendar` | `@aloka-lynx/capabilities` |
+| `accounts` | `lynx-capacitor-android` (OAuth / SPI providers) | `LynxCapacitorKit/Accounts` | `@aloka-lynx/capabilities` |
+| `tracking` | `lynx-capacitor-android` | `LynxCapacitorKit/Tracking` | `@aloka-lynx/capabilities` |
 | Debug Doctor | `debugImplementation("com.aloka.lynx:lynx-debug-tool-android")` | `pod 'LynxShellDebugKit', '1.2.0', :configurations => ['Debug']` | Built-in 5th `Doctor` floating tab |
 
 ---
@@ -51,7 +51,7 @@ Select only the features your app actually uses so unused binary engines (e.g., 
    ```
 2. **Verify 0 FAIL / 0 WARN immediately**:
    ```bash
-   npx @aloka/lynx-doctor --dir my-app --strict
+   npx @aloka-lynx/doctor --dir my-app --strict
    ```
 
 ---
@@ -199,9 +199,9 @@ For full `LynxHostConfig.Builder` options (`okHttpClientFactory`, `appHome`, `se
 
 1. **Static CLI Gate**:
    ```bash
-   npx @aloka/lynx-doctor --dir . --strict
+   npx @aloka-lynx/doctor --dir . --strict
    ```
-   If any check returns `FAIL` or `WARN`, run `npx @aloka/lynx-doctor --dir . --json` and apply the suggested `fix` / `snippet` until exit code is `0`.
+   If any check returns `FAIL` or `WARN`, run `npx @aloka-lynx/doctor --dir . --json` and apply the suggested `fix` / `snippet` until exit code is `0`.
 2. **Runtime Verification**:
-   - Frontend: call `await assertNativeSdkCompatibility({ strict: true })` from `@aloka/lynx-bridge` to confirm host SDK satisfies `>=1.2.0 <2.0.0`.
+   - Frontend: call `await assertNativeSdkCompatibility({ strict: true })` from `@aloka-lynx/bridge` to confirm host SDK satisfies `>=1.2.0 <2.0.0`.
    - Native Debug UI: open the floating **Lynx Debug** panel → **5th `Doctor` Tab** (or call `LynxHost.diagnose()`) and confirm `privacyStage == "ACTIVATED"` and `engineReady == true`.

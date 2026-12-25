@@ -105,7 +105,7 @@ async function main() {
     console.log('')
     console.log('Next steps:')
     console.log(`  1. cd ${result.targetDir}/web && pnpm install && pnpm build`)
-    console.log(`  2. npx @aloka/lynx-doctor --dir ${result.targetDir} --strict${result.includeAi ? ' --check-ai' : ''}`)
+    console.log(`  2. npx @aloka-lynx/doctor --dir ${result.targetDir} --strict${result.includeAi ? ' --check-ai' : ''}`)
   } catch (error) {
     console.error(`[create-aloka-lynx] Error: ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1

@@ -15,7 +15,7 @@ Apple's App Store Connect binary scanner inspects Mach-O symbol tables across yo
 2. Audit `ios/<Target>/Info.plist`: every required `NS*UsageDescription` key must describe **concrete user-facing purpose** (vague placeholders like `"Need permission"` or `"Test"` trigger human review rejection under Guideline 5.1.1).
 3. Audit `PrivacyInfo.xcprivacy`: ensure app target includes `PrivacyInfo.xcprivacy` declaring `NSPrivacyTracking` (`false` unless ATT is used) and accurate `NSPrivacyAccessedAPITypes` (e.g., `NSPrivacyAccessedAPICategoryUserDefaults` reason `CA92.1` when using `UserDefaults`).
 4. Strip Debug Inspector: confirm `LynxShellDebugKit` is scoped strictly to `:configurations => ['Debug']`.
-5. Run `npx @aloka/lynx-doctor --dir . --strict` and verify `ios-static-linkage`, `ios-usage-descriptions`, and `ios-privacy-manifest` all report `PASS`.
+5. Run `npx @aloka-lynx/doctor --dir . --strict` and verify `ios-static-linkage`, `ios-usage-descriptions`, and `ios-privacy-manifest` all report `PASS`.
 
 ---
 
@@ -59,6 +59,6 @@ Both Android and iOS `LynxHost.activate` are thread-safe and support incremental
 When publishing an OTA release manifest:
 - **`hostVersionRange`**: Constrains native host app version compatibility.
 - **`sdkVersionRange`**: Set to `">=1.2.0 <2.0.0"` for bundles targeting Aloka Lynx `v1.2.0` APIs.
-- **`canvasCapabilityVersionRange`**: Set to `">=4.3.0"` whenever the bundle imports `@aloka/lynx-canvas` (`<Canvas>`, 2D, WebGL2, OffscreenCanvas, Three.js). Both Android and iOS `v1.2.0` hosts report `canvasCapabilityVersion = "4.3.0"`.
+- **`canvasCapabilityVersionRange`**: Set to `">=4.3.0"` whenever the bundle imports `@aloka-lynx/canvas` (`<Canvas>`, 2D, WebGL2, OffscreenCanvas, Three.js). Both Android and iOS `v1.2.0` hosts report `canvasCapabilityVersion = "4.3.0"`.
 - **SHA-256 Integrity**: Every bundle entry in the Store v3 manifest must carry its exact SHA-256 digest; `LynxOtaRuntime` verifies digest match before writing into the local CAS object store and rejects corrupted downloads automatically.
 - **Frozen Historic Fixture Rule**: Inside the SDK repository itself, never overwrite frozen regression test bundles unless explicitly migrating the OTA Store v3 test fixture suite.

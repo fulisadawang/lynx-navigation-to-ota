@@ -1,10 +1,10 @@
-# Native Capabilities Matrix (`@aloka/lynx-capabilities` & `@aloka/lynx-bridge`)
+# Native Capabilities Matrix (`@aloka-lynx/capabilities` & `@aloka-lynx/bridge`)
 
 ## 1. All 38 `AngularLynx*` Native Modules Reference
 
-Every client in `@aloka/lynx-capabilities` resolves `NativeModules` lazily and returns structured `CapabilityResult<T>` (`{ error: 'unavailable' | 'timeout' | 'failed', message }` on failure — never unhandled native crashes).
+Every client in `@aloka-lynx/capabilities` resolves `NativeModules` lazily and returns structured `CapabilityResult<T>` (`{ error: 'unavailable' | 'timeout' | 'failed', message }` on failure — never unhandled native crashes).
 
-| # | Native Module Name | TS Export (`@aloka/lynx-capabilities`) | Key Methods / Events | iOS Subspec (`LynxCapacitorKit/*`) | Android Permission / Host Notes |
+| # | Native Module Name | TS Export (`@aloka-lynx/capabilities`) | Key Methods / Events | iOS Subspec (`LynxCapacitorKit/*`) | Android Permission / Host Notes |
 | :- | :--- | :--- | :--- | :--- | :--- |
 | 1 | `AngularLynxCrypto` | `cryptoBridge` | `isAvailable`, `randomBytes(len)` (also MTS sync `getRandomValues`) | `LynxShellKit/Core` | None (`java.security.SecureRandom`) |
 | 2 | `AngularLynxWebSocket` | `webSocketBridge` | `connect`, `send`, `close`, `onEvent` (`angularLynxWebSocket`) | `LynxShellKit/Core` | `INTERNET` (shares RFC 6265 `Cookies.store`) |
@@ -49,7 +49,7 @@ Every client in `@aloka/lynx-capabilities` resolves `NativeModules` lazily and r
 
 ## 2. Frozen 40-Domain / 146-Method `LynxCapacitorModule` Catalog
 
-> **Contract Guardrail**: The 40 domains and 146 methods in `LYNX_CAPACITOR_CATALOG` (`@aloka/lynx-bridge`) are frozen across Android (`lynx-capacitor-android`) and iOS (`LynxCapacitorKit`). Never rename, reorder, or remove any domain or method.
+> **Contract Guardrail**: The 40 domains and 146 methods in `LYNX_CAPACITOR_CATALOG` (`@aloka-lynx/bridge`) are frozen across Android (`lynx-capacitor-android`) and iOS (`LynxCapacitorKit`). Never rename, reorder, or remove any domain or method.
 
 | Domain | Methods |
 | :--- | :--- |
@@ -96,7 +96,7 @@ Every client in `@aloka/lynx-capabilities` resolves `NativeModules` lazily and r
 
 ---
 
-## 3. `LynxShellModule` Navigation & Transition Quick Reference (`@aloka/lynx-bridge`)
+## 3. `LynxShellModule` Navigation & Transition Quick Reference (`@aloka-lynx/bridge`)
 
 - **Stack Navigation**: `navigate({ path, options })`, `open({ scheme, options })`, `back()`, `close()`, `popTo(routeKey)`, `closeAll()`, `redirect(req)`, `reLaunch(req)`, `getNavigationState(cb)`.
 - **Page Return Values**: `closeWithResult({ confirmed: true })` in child page → `consumeNavigationResult((payload) => ...)` in parent page on resume.

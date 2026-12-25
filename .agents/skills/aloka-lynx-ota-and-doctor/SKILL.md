@@ -1,7 +1,7 @@
 ---
 name: aloka-lynx-ota-and-doctor
 description: >-
-  Guides running @aloka/lynx-doctor static diagnostics and Agent self-healing
+  Guides running @aloka-lynx/doctor static diagnostics and Agent self-healing
   loops, interpreting in-app Debug Doctor Tab runtime snapshots, managing OTA
   Store v3 releases with canvasCapabilityVersion gating, and preventing App Store
   ITMS-90683 or domestic privacy compliance rejections. Use when diagnosing
@@ -15,14 +15,14 @@ Use this workflow whenever auditing an Aloka Lynx project, running automated sel
 
 ---
 
-## 1. `@aloka/lynx-doctor` Agent Self-Healing Loop
+## 1. `@aloka-lynx/doctor` Agent Self-Healing Loop
 
-`@aloka/lynx-doctor` is a zero-dependency static diagnostics CLI that inspects `web/`, `android/`, and `ios/` in < 1 second.
+`@aloka-lynx/doctor` is a zero-dependency static diagnostics CLI that inspects `web/`, `android/`, and `ios/` in < 1 second.
 
 ### Step-by-Step Self-Healing Protocol
 1. **Emit Structured JSON**:
    ```bash
-   npx @aloka/lynx-doctor --dir . --json --strict
+   npx @aloka-lynx/doctor --dir . --json --strict
    ```
    *(Add `--check-ai` when also auditing `AGENTS.md`, `.mcp.json`, and `.agents/skills` version alignment.)*
 2. **Parse Non-Passing Checks**:
@@ -32,13 +32,13 @@ Use this workflow whenever auditing an Aloka Lynx project, running automated sel
    - `detail`: Exact offending file(s), missing plist keys, or mismatched versions
    - `fix` & `snippet` (plus `targetFile` / `fixSnippet` when present): Ready-to-apply code/XML/Gradle/Podfile patch
 3. **Apply Minimal Fix & Re-Verify**:
-   Patch only the reported target file(s), then re-run `npx @aloka/lynx-doctor --dir . --strict` until `ok: true` (`0 FAIL, 0 WARN`, exit code `0`).
+   Patch only the reported target file(s), then re-run `npx @aloka-lynx/doctor --dir . --strict` until `ok: true` (`0 FAIL, 0 WARN`, exit code `0`).
 
 ### Static Check ID Catalog
 
 | Check ID | Enforced Invariant | Auto-Fix Action |
 | :--- | :--- | :--- |
-| `version-web` | All `@aloka/lynx-*` in `web/package.json` satisfy `>=1.2.0 <2.0.0` | Upgrade `@aloka/lynx-*` dependencies to `"^1.2.0"` |
+| `version-web` | All `@aloka-lynx/*` in `web/package.json` satisfy `>=1.2.0 <2.0.0` | Upgrade `@aloka-lynx/*` dependencies to `"^1.2.0"` |
 | `android-min-sdk` | Android `defaultConfig.minSdk >= 26` | Set `minSdk = 26` in `android/app/build.gradle(.kts)` |
 | `version-android` | Uses `platform("com.aloka.lynx:lynx-bom:1.2.0")` & aligned coords | Add `lynx-bom:1.2.0` platform dependency |
 | `android-manifest-exported` | `LynxShellActivity` is **never** `android:exported="true"` | Remove override or set `android:exported="false"` |
@@ -75,11 +75,11 @@ Aloka Lynx OTA Store v3 uses Content-Addressed Storage (CAS) with SHA-256 verifi
 1. **Incremental CAS Sync**: Only modified `.lynx.bundle` objects are downloaded; unchanged bundles in a 100-bundle manifest hit local CAS with `0` redundant downloads.
 2. **Candidate Trial & Auto-Rollback (`markOtaHealthy`)**:
    - New OTA releases enter `candidate_trial` state on first launch.
-   - A release is promoted to `current` stable **only** after both native `onFirstScreen` AND JS business readiness (`await markOtaHealthy()` from `@aloka/lynx-bridge`) succeed.
+   - A release is promoted to `current` stable **only** after both native `onFirstScreen` AND JS business readiness (`await markOtaHealthy()` from `@aloka-lynx/bridge`) succeed.
    - Repeated startup crashes or JS fatal errors automatically roll back to `previous` or `embedded` bundle.
    ```tsx
    import { useEffect } from '@lynx-js/react'
-   import { markOtaHealthy } from '@aloka/lynx-bridge'
+   import { markOtaHealthy } from '@aloka-lynx/bridge'
 
    export function HomeRoot({ initialDataLoaded }: { initialDataLoaded: boolean }) {
      useEffect(() => {
@@ -92,7 +92,7 @@ Aloka Lynx OTA Store v3 uses Content-Addressed Storage (CAS) with SHA-256 verifi
    ```
 3. **`canvasCapabilityVersion` (`4.3.0`) Capability Gate**:
    - Android and iOS `v1.2.0` hosts report `canvasCapabilityVersion = "4.3.0"` in OTA check requests.
-   - Any OTA bundle using `@aloka/lynx-canvas` (Canvas 2D, WebGL2, OffscreenCanvas, or Three.js external bundles) **must** publish with `canvasCapabilityVersionRange: ">=4.3.0"` in the OTA Store v3 release metadata so older hosts without the synchronous `AngularLynxWebGL` MTS bridge never pull an incompatible bundle.
+   - Any OTA bundle using `@aloka-lynx/canvas` (Canvas 2D, WebGL2, OffscreenCanvas, or Three.js external bundles) **must** publish with `canvasCapabilityVersionRange: ">=4.3.0"` in the OTA Store v3 release metadata so older hosts without the synchronous `AngularLynxWebGL` MTS bridge never pull an incompatible bundle.
 
 ---
 

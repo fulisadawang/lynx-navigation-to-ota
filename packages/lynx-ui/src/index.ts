@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-ui
+ * @aloka-lynx/ui
  *
  * Pure-SVG vector charts (`AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`,
  * `ScatterChart`, `PieChart` + `primjs-compat`) and adaptive Liquid Glass surfaces

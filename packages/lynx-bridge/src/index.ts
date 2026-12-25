@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-bridge
+ * @aloka-lynx/bridge
  *
  * Unified TypeScript client and protocol definitions for:
  * - LynxShellModule (navigation, OTA, locale, layout/safeArea, storage, media, business events)

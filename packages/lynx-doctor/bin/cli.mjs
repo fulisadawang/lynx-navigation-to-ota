@@ -2,7 +2,7 @@
 import { DOCTOR_VERSION, formatDoctorReport, runDoctor } from '../src/doctor.mjs'
 
 function printHelp() {
-  console.log(`@aloka/lynx-doctor v${DOCTOR_VERSION}
+  console.log(`@aloka-lynx/doctor v${DOCTOR_VERSION}
 
 Usage:
   lynx-doctor --dir <project-root> [--json] [--strict] [--check-ai]

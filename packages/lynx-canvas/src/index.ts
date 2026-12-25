@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-canvas
+ * @aloka-lynx/canvas
  *
  * ReactLynx Canvas runtime backed by the synchronous `AngularLynxWebGL` MTS module:
  * `<Canvas>`, Canvas 2D, WebGL2, `OffscreenCanvas`, and `createThreeExternalBundleConfig()`.

@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-mcp - Static PrimJS 4.3 & ReactLynx Runtime Pitfall Scanner.
+ * @aloka-lynx/mcp - Static PrimJS 4.3 & ReactLynx Runtime Pitfall Scanner.
  *
  * Detects 8 high-frequency runtime landmines in ReactLynx TSX/TS source code:
  * 1. `primjs-no-new-url`: Direct `new URL(...)` usage
@@ -168,8 +168,8 @@ export function checkPrimJsCode({ code, filename = 'Component.tsx' }) {
       message:
         'PrimJS globalThis.URL lacks complete WHATWG .protocol / .host / .searchParams implementation and will fail or return empty properties at runtime.',
       fixSuggestion:
-        'Use parseHttpUrl(url) from @aloka/lynx-web-standards or an explicit regex parser instead of new URL(...).',
-      fixSnippet: `import { parseHttpUrl } from '@aloka/lynx-web-standards'\nconst parsed = parseHttpUrl(rawUrl)`,
+        'Use parseHttpUrl(url) from @aloka-lynx/web-standards or an explicit regex parser instead of new URL(...).',
+      fixSnippet: `import { parseHttpUrl } from '@aloka-lynx/web-standards'\nconst parsed = parseHttpUrl(rawUrl)`,
     })
   }
 
@@ -240,8 +240,8 @@ export function checkPrimJsCode({ code, filename = 'Component.tsx' }) {
       offset: match.index,
       message: `Direct browser DOM access \`${match[0].trim()}\` detected. ReactLynx runs on PrimJS + native Element PAPI with no browser \`window\` or \`document\`.`,
       fixSuggestion:
-        'Use `lynx.__globalProps`, `lynx.createSelectorQuery()`, `@aloka/lynx-bridge`, or `@aloka/lynx-capabilities` instead of browser DOM globals.',
-      fixSnippet: `// Replace window/document calls with @aloka/lynx-bridge or lynx.createSelectorQuery()`,
+        'Use `lynx.__globalProps`, `lynx.createSelectorQuery()`, `@aloka-lynx/bridge`, or `@aloka-lynx/capabilities` instead of browser DOM globals.',
+      fixSnippet: `// Replace window/document calls with @aloka-lynx/bridge or lynx.createSelectorQuery()`,
     })
   }
 
@@ -272,19 +272,19 @@ export function checkPrimJsCode({ code, filename = 'Component.tsx' }) {
 
   // 7. Unshimmed ES2022 `Object.hasOwn` / `.at(` / `.replaceAll(`
   const hasPrimJsCompatImport =
-    /@aloka\/lynx-ui\b|primjs-compat|installPrimJsChartCompat/.test(cleaned)
+    /@aloka-lynx\/ui\b|primjs-compat|installPrimJsChartCompat/.test(cleaned)
   if (!hasPrimJsCompatImport) {
     for (const match of cleaned.matchAll(
       /\bObject\.hasOwn\s*\(|\.(?:at|replaceAll)\s*\(/g,
     )) {
       const token = match[0]
-      let replacement = 'Import `installPrimJsChartCompat` from `@aloka/lynx-ui` or use ES2020 equivalents.'
+      let replacement = 'Import `installPrimJsChartCompat` from `@aloka-lynx/ui` or use ES2020 equivalents.'
       let snippet = `Object.prototype.hasOwnProperty.call(target, key)`
       if (token.includes('replaceAll')) {
-        replacement = 'Use `str.split(search).join(replacement)` or import `@aloka/lynx-ui` PrimJS compat shim.'
+        replacement = 'Use `str.split(search).join(replacement)` or import `@aloka-lynx/ui` PrimJS compat shim.'
         snippet = `str.split(search).join(replacement)`
       } else if (token.includes('.at')) {
-        replacement = 'Use explicit index access `arr[arr.length - 1]` or import `@aloka/lynx-ui` PrimJS compat shim.'
+        replacement = 'Use explicit index access `arr[arr.length - 1]` or import `@aloka-lynx/ui` PrimJS compat shim.'
         snippet = `items[items.length - 1]`
       }
       addDiagnostic({

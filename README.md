@@ -26,10 +26,10 @@ Android 与 iOS 使用 Lynx 和 PrimJS 4.3.0，鸿蒙使用 Lynx 4.2.0 和 PrimJ
 
 ```bash
 npx create-aloka-lynx my-app --package com.myorg.app --features core,map,media --yes
-npx @aloka/lynx-doctor --dir my-app --strict
+npx @aloka-lynx/doctor --dir my-app --strict
 ```
 
-脚手架按所选 `--features` 生成 Android + iOS + ReactLynx 三层工程，不注入未选特性的冗余依赖或敏感隐私权限；`@aloka/lynx-doctor` 静态校验跨端版本、iOS `NS*UsageDescription` 与 Android 合规基线。
+脚手架按所选 `--features` 生成 Android + iOS + ReactLynx 三层工程，不注入未选特性的冗余依赖或敏感隐私权限；`@aloka-lynx/doctor` 静态校验跨端版本、iOS `NS*UsageDescription` 与 Android 合规基线。
 
 ### 路径 B：嵌入已有原生工程（5~10 行接入）
 
@@ -102,9 +102,9 @@ LynxHost.prepare { config in
 LynxHost.activate(consent: .all)
 ```
 
-### 前端：`@aloka/lynx-*` 按需包
+### 前端：`@aloka-lynx/*` 按需包
 
-在 ReactLynx 工程按需安装 `@aloka/lynx-bridge`、`@aloka/lynx-web-standards`、`@aloka/lynx-capabilities`、`@aloka/lynx-canvas`、`@aloka/lynx-map`、`@aloka/lynx-ui`（统一 `^1.2.0`，声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`）。
+在 ReactLynx 工程按需安装 `@aloka-lynx/bridge`、`@aloka-lynx/web-standards`、`@aloka-lynx/capabilities`、`@aloka-lynx/canvas`、`@aloka-lynx/map`、`@aloka-lynx/ui`（统一 `^1.2.0`，声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`）。
 
 ### Harmony：Release HAR 依赖（`platforms=all` 发布时）
 
@@ -151,14 +151,14 @@ Aloka Lynx `v1.2.0` 原生支持 **Claude Code、Cursor、Antigravity、Codex** 
    ```bash
    npx skills add fulisadawang/lynx-navigation-to-ota
    # 或使用零依赖官方安装器（自动无损合并 .mcp.json / .cursor/mcp.json）
-   npx @aloka/lynx-skills install --dir . --agent all --with-mcp
+   npx @aloka-lynx/skills install --dir . --agent all --with-mcp
    ```
-2. **挂载零依赖本地 MCP Server（`@aloka/lynx-mcp`）**：在 `.mcp.json` / `.cursor/mcp.json` / `mcp_config.json` 中贴入：
+2. **挂载零依赖本地 MCP Server（`@aloka-lynx/mcp`）**：在 `.mcp.json` / `.cursor/mcp.json` / `mcp_config.json` 中贴入：
    ```json
-   { "mcpServers": { "aloka-lynx": { "command": "npx", "args": ["-y", "@aloka/lynx-mcp"] } } }
+   { "mcpServers": { "aloka-lynx": { "command": "npx", "args": ["-y", "@aloka-lynx/mcp"] } } }
    ```
    即时获得 `aloka_search_docs`、`aloka_list_capabilities`、`aloka_get_component_spec`、`aloka_generate_host_integration`、`aloka_scaffold_project`、`aloka_run_doctor`、`aloka_check_primjs_code` 7 个确定性工具。
-3. **一键生成 AI-Ready 新项目**：`npx create-aloka-lynx my-app` 默认随项目生成定制化 `AGENTS.md`、`CLAUDE.md`、`.cursor/rules/aloka-lynx.mdc`、`.mcp.json` 与 `.agents/skills/aloka-lynx/SKILL.md`（支持 `--no-ai` 关闭），并配合 `npx @aloka/lynx-doctor --dir my-app --strict --check-ai --json` 自动自愈修复。
+3. **一键生成 AI-Ready 新项目**：`npx create-aloka-lynx my-app` 默认随项目生成定制化 `AGENTS.md`、`CLAUDE.md`、`.cursor/rules/aloka-lynx.mdc`、`.mcp.json` 与 `.agents/skills/aloka-lynx/SKILL.md`（支持 `--no-ai` 关闭），并配合 `npx @aloka-lynx/doctor --dir my-app --strict --check-ai --json` 自动自愈修复。
 4. **直接喂给任意 LLM / Cursor `@Docs` / Context7**：引用根目录的 [`llms.txt`](llms.txt)（`llmstxt.org` 索引）、[`llms-full.txt`](llms-full.txt)（全量单文件 API 圣经）与 [`AGENTS.md`](AGENTS.md)。
 
 ## 现在包含什么

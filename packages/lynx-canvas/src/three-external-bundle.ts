@@ -36,7 +36,7 @@ export interface ThreeExternalBundleConfig {
  * ```ts
  * import { defineExternalBundleRslibConfig } from '@lynx-js/lynx-bundle-rslib-config'
  * import { LAYERS, pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'
- * import { createThreeExternalBundleConfig } from '@aloka/lynx-canvas'
+ * import { createThreeExternalBundleConfig } from '@aloka-lynx/canvas'
  *
  * const cfg = createThreeExternalBundleConfig({
  *   entryPath: './src/three-scene.main-thread.ts',

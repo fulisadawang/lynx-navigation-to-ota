@@ -182,7 +182,7 @@ test('detects cross-platform SDK version mismatches (<1.2.0) with targetFile and
     // Web downgrade to 1.1.0
     const webPkgPath = path.join(targetDir, 'web/package.json')
     const webPkg = JSON.parse(fs.readFileSync(webPkgPath, 'utf8'))
-    webPkg.dependencies['@aloka/lynx-bridge'] = '^1.1.0'
+    webPkg.dependencies['@aloka-lynx/bridge'] = '^1.1.0'
     fs.writeFileSync(webPkgPath, JSON.stringify(webPkg, null, 2), 'utf8')
 
     // Android BOM downgrade to 1.1.0
@@ -212,7 +212,7 @@ test('detects cross-platform SDK version mismatches (<1.2.0) with targetFile and
 
     assert.equal(webCheck?.status, 'FAIL')
     assert.equal(webCheck?.targetFile, 'web/package.json')
-    assert.match(webCheck?.fixSnippet ?? '', /"@aloka\/lynx-bridge": "\^1\.2\.0"/)
+    assert.match(webCheck?.fixSnippet ?? '', /"@aloka-lynx\/bridge": "\^1\.2\.0"/)
 
     assert.equal(androidCheck?.status, 'FAIL')
     assert.equal(androidCheck?.targetFile, 'android/app/build.gradle.kts')
@@ -279,7 +279,7 @@ test('--check-ai fails with targetFile and fixSnippet when AI files are missing 
     assert.equal(mcpCheck?.status, 'FAIL')
     assert.equal(mcpCheck?.targetFile, '.mcp.json')
     assert.doesNotThrow(() => JSON.parse(mcpCheck?.fixSnippet ?? ''))
-    assert.match(mcpCheck?.fixSnippet ?? '', /@aloka\/lynx-mcp/)
+    assert.match(mcpCheck?.fixSnippet ?? '', /@aloka-lynx\/mcp/)
 
     assert.equal(skillsCheck?.status, 'FAIL')
     assert.equal(skillsCheck?.targetFile, '.agents/skills/aloka-lynx/SKILL.md')

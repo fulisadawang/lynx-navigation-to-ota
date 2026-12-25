@@ -1,24 +1,24 @@
-# `@aloka/lynx-skills` (`v1.2.0`)
+# `@aloka-lynx/skills` (`v1.2.0`)
 
-Zero-dependency installer CLI for the 4 official **Aloka Lynx (`com.aloka.lynx` `v1.2.0`)** Agent Skills, Cursor rules, and `@aloka/lynx-mcp` server configuration.
+Zero-dependency installer CLI for the 4 official **Aloka Lynx (`com.aloka.lynx` `v1.2.0`)** Agent Skills, Cursor rules, and `@aloka-lynx/mcp` server configuration.
 
 ## Usage
 
 ### List Official Skills
 ```bash
-npx @aloka/lynx-skills list
+npx @aloka-lynx/skills list
 ```
 
 ### Install into an External Project
 ```bash
 # Install for all supported coding agents (Antigravity, Codex, Claude Code, Cursor) + lossless MCP merge
-npx @aloka/lynx-skills install --dir ./my-app --agent all --with-mcp
+npx @aloka-lynx/skills install --dir ./my-app --agent all --with-mcp
 
 # Target a single coding agent
-npx @aloka/lynx-skills install --dir ./my-app --agent cursor --with-mcp
-npx @aloka/lynx-skills install --dir ./my-app --agent claude --with-mcp
-npx @aloka/lynx-skills install --dir ./my-app --agent antigravity --with-mcp
-npx @aloka/lynx-skills install --dir ./my-app --agent codex
+npx @aloka-lynx/skills install --dir ./my-app --agent cursor --with-mcp
+npx @aloka-lynx/skills install --dir ./my-app --agent claude --with-mcp
+npx @aloka-lynx/skills install --dir ./my-app --agent antigravity --with-mcp
+npx @aloka-lynx/skills install --dir ./my-app --agent codex
 ```
 
 ## Target Paths by `--agent`

@@ -1,5 +1,5 @@
 {
-  "name": "@aloka/lynx-skills",
+  "name": "@aloka-lynx/skills",
   "version": "1.2.0",
   "description": "Zero-dependency CLI to list and install official Aloka Lynx v1.2.0 Agent Skills, Cursor rules, and lossless MCP server configurations across Antigravity, Claude Code, Cursor, and Codex.",
   "type": "module",

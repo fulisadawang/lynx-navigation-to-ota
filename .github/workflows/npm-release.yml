@@ -81,7 +81,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm -r --filter './packages/*' run build
-      - name: 幂等发布未上线的 @aloka/* 与 create-aloka-lynx 到 npmjs.org
+      - name: 幂等发布未上线的 @aloka-lynx/* 与 create-aloka-lynx 到 npmjs.org
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           EFFECTIVE_MODE: ${{ inputs.mode || 'auto' }}
@@ -102,5 +102,5 @@ jobs:
           python3 scripts/npm_release.py status --require-complete
           {
             echo "### NPM 自动发布完成"
-            echo "- 全部 10 个包（\`create-aloka-lynx\` 与 9 个 \`@aloka/lynx-*\`）已在 \`https://registry.npmjs.org\` 生效。"
+            echo "- 全部 10 个包（\`create-aloka-lynx\` 与 9 个 \`@aloka-lynx/*\`）已在 \`https://registry.npmjs.org\` 生效。"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,8 @@
 /**
  * Android/iOS 页面侧 NativeModules 类型声明。
  *
- * 推荐业务项目直接安装并使用 `@aloka/lynx-bridge`（v1.2.0，`peerNativeSdk: ">=1.2.0 <2.0.0"`）。
- * 本文件保留为轻量示例入口并转发 `@aloka/lynx-bridge` 完整协议类型。
+ * 推荐业务项目直接安装并使用 `@aloka-lynx/bridge`（v1.2.0，`peerNativeSdk: ">=1.2.0 <2.0.0"`）。
+ * 本文件保留为轻量示例入口并转发 `@aloka-lynx/bridge` 完整协议类型。
  */
 import type {
   AppInfo,
@@ -27,7 +27,7 @@ import type {
   SupportedLocale,
   TransitionState,
   TransitionStyle,
-} from '@aloka/lynx-bridge'
+} from '@aloka-lynx/bridge'
 
 export type {
   AppInfo,

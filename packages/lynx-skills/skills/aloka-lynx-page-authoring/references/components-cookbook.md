@@ -1,6 +1,6 @@
-# Aloka Lynx Components Cookbook (`@aloka/lynx-ui` & `@aloka/lynx-canvas`)
+# Aloka Lynx Components Cookbook (`@aloka-lynx/ui` & `@aloka-lynx/canvas`)
 
-## 1. `@aloka/lynx-ui` Pure-SVG Vector Charts
+## 1. `@aloka-lynx/ui` Pure-SVG Vector Charts
 
 All 6 charts render pure vector `<svg>` elements (`XElement/SVG`) with dark/light theme tokens (`createChartTheme`) and zero WebView overhead:
 
@@ -14,7 +14,7 @@ All 6 charts render pure vector `<svg>` elements (`XElement/SVG`) with dark/ligh
 | `PieChart` | `data: PieDatum[]` (`{ id, label, value, color? }`), `innerRadiusRatio?` | Pie & donut share charts |
 
 ```tsx
-import { BarChart, CandlestickChart, createChartTheme, PieChart } from '@aloka/lynx-ui'
+import { BarChart, CandlestickChart, createChartTheme, PieChart } from '@aloka-lynx/ui'
 
 const darkTheme = createChartTheme('dark')
 
@@ -55,9 +55,9 @@ export function FinanceCharts() {
 
 ---
 
-## 2. `@aloka/lynx-ui` Adaptive Liquid Glass Surfaces
+## 2. `@aloka-lynx/ui` Adaptive Liquid Glass Surfaces
 
-`@aloka/lynx-ui` detects iOS version / platform capabilities (`readLynxPlatformSnapshot`, `resolveGlassDesign`) and renders native blur / translucent specular borders with graceful fallback:
+`@aloka-lynx/ui` detects iOS version / platform capabilities (`readLynxPlatformSnapshot`, `resolveGlassDesign`) and renders native blur / translucent specular borders with graceful fallback:
 
 - `GlassContainer`: Groups multiple glass surfaces in a shared visual backdrop context.
 - `GlassSurface` / `GlassCard`: Adaptive frosted card (`variant?: 'regular' | 'clear' | 'prominent'`, `cornerRadius?: number`).
@@ -66,14 +66,14 @@ export function FinanceCharts() {
 
 ---
 
-## 3. `@aloka/lynx-canvas`: Main-Thread Canvas 2D & WebGL2
+## 3. `@aloka-lynx/canvas`: Main-Thread Canvas 2D & WebGL2
 
 `<Canvas>` renders through the synchronous `AngularLynxWebGL` MTS module. Handle layout initialization on the **main thread** via `main-thread:bindlayoutchange`:
 
 ### A. High-DPI Canvas 2D
 
 ```tsx
-import { Canvas, ensureCanvasRuntime, notifyLayout, releaseCanvas, wrapCanvas } from '@aloka/lynx-canvas'
+import { Canvas, ensureCanvasRuntime, notifyLayout, releaseCanvas, wrapCanvas } from '@aloka-lynx/canvas'
 import { useEffect } from '@lynx-js/react'
 
 ensureCanvasRuntime()
@@ -137,7 +137,7 @@ Keep Three.js out of the background React bundle by compiling a dedicated main-t
 ```ts
 import { defineExternalBundleRslibConfig } from '@lynx-js/lynx-bundle-rslib-config'
 import { LAYERS, pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'
-import { createThreeExternalBundleConfig } from '@aloka/lynx-canvas'
+import { createThreeExternalBundleConfig } from '@aloka-lynx/canvas'
 
 const cfg = createThreeExternalBundleConfig({
   id: 'three-runtime',
@@ -158,7 +158,7 @@ export default defineExternalBundleRslibConfig({
 Use `wrapVideo(videoId)` on the main thread to draw live `<x-video>` frames into a 2D context or upload them into a WebGL2 texture:
 
 ```tsx
-import { Canvas, wrapCanvas, wrapVideo } from '@aloka/lynx-canvas'
+import { Canvas, wrapCanvas, wrapVideo } from '@aloka-lynx/canvas'
 
 function pumpVideoFrame() {
   'main thread'

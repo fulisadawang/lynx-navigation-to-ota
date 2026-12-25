@@ -26,7 +26,7 @@ python3 scripts/native_release.py check --platforms all
 | iOS | 本仓 `native-specs` 分支 + 原生 tag 源码 + 可选预编译 XCFramework / SwiftPM | `LynxShellKit`（`Core`/`WebGL`/`Map`，`WebGL` 含 `libEGL`/`libGLESv2` 与 `Frameworks/ANGLE/**` `preserve_paths`）、`LynxCapacitorKit`（`Core` + 权限隔离 Subspecs + `All`）、`LynxMapKit`、`LynxShellDebugKit`、根 `Package.swift` 与 `scripts/build_ios_xcframeworks.py` |
 | HarmonyOS | GitHub Release HAR（`platforms=all` 且自托管 Runner 就绪时） | `lynx-shell-kit`、`lynx-capacitor-kit`、`lynx-gfx-4.2.0` 及 `native_harmony_release.py` |
 
-前端配套包统一发布在 `@aloka/*` workspace（`@aloka/lynx-bridge`、`@aloka/lynx-web-standards`、`@aloka/lynx-capabilities`、`@aloka/lynx-canvas`、`@aloka/lynx-map`、`@aloka/lynx-ui`、`create-aloka-lynx`、`@aloka/lynx-doctor`），全部声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`。
+前端配套包统一发布在 `@aloka-lynx/*` workspace（`@aloka-lynx/bridge`、`@aloka-lynx/web-standards`、`@aloka-lynx/capabilities`、`@aloka-lynx/canvas`、`@aloka-lynx/map`、`@aloka-lynx/ui`、`create-aloka-lynx`、`@aloka-lynx/doctor`），全部声明 `peerNativeSdk: ">=1.2.0 <2.0.0"`。
 
 ## CI 环境与 `--platforms` 策略
 

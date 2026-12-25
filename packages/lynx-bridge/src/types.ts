@@ -1,5 +1,5 @@
 /**
- * @aloka/lynx-bridge — Complete TypeScript protocol declarations for
+ * @aloka-lynx/bridge — Complete TypeScript protocol declarations for
  * LynxShellModule, LynxCapacitorModule (40 domains / 146 methods), and LynxDebugModule.
  */
 

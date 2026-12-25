@@ -31,8 +31,8 @@ export const CAPABILITY_FEATURES = [
 
 export const FEATURE_DESCRIPTIONS = {
   core: 'Core Lynx Shell runtime, Router, OTA, Storage & Locale (always enabled)',
-  map: 'AMap native map element, markers, search & location (@aloka/lynx-map)',
-  webgl: 'Canvas 2D & WebGL2 / ANGLE Metal runtime (@aloka/lynx-canvas)',
+  map: 'AMap native map element, markers, search & location (@aloka-lynx/map)',
+  webgl: 'Canvas 2D & WebGL2 / ANGLE Metal runtime (@aloka-lynx/canvas)',
   media: 'Camera, microphone, photo library & file picker (LynxCapacitorKit/Media)',
   location: 'Geolocation & motion/pedometer sensors (LynxCapacitorKit/Location)',
   biometrics: 'Face ID / Touch ID / BiometricPrompt (LynxCapacitorKit/Biometrics)',
@@ -270,10 +270,10 @@ function getAndroidRequiredPermissions(features) {
 }
 
 function getWebAlokaPackages({ hasMap, hasWebgl, hasCapabilities }) {
-  const pkgs = ['@aloka/lynx-bridge', '@aloka/lynx-ui', '@aloka/lynx-web-standards']
-  if (hasCapabilities) pkgs.push('@aloka/lynx-capabilities')
-  if (hasWebgl) pkgs.push('@aloka/lynx-canvas')
-  if (hasMap) pkgs.push('@aloka/lynx-map')
+  const pkgs = ['@aloka-lynx/bridge', '@aloka-lynx/ui', '@aloka-lynx/web-standards']
+  if (hasCapabilities) pkgs.push('@aloka-lynx/capabilities')
+  if (hasWebgl) pkgs.push('@aloka-lynx/canvas')
+  if (hasMap) pkgs.push('@aloka-lynx/map')
   return pkgs.sort((a, b) => a.localeCompare(b))
 }
 
@@ -646,14 +646,14 @@ ${amapLine}            config.autoDiscoverPlugins = true
 
 function buildWebPackageJson({ slug, hasMap, hasWebgl, hasCapabilities }) {
   const dependencies = {
-    '@aloka/lynx-bridge': `^${SDK_VERSION}`,
-    '@aloka/lynx-ui': `^${SDK_VERSION}`,
-    '@aloka/lynx-web-standards': `^${SDK_VERSION}`,
+    '@aloka-lynx/bridge': `^${SDK_VERSION}`,
+    '@aloka-lynx/ui': `^${SDK_VERSION}`,
+    '@aloka-lynx/web-standards': `^${SDK_VERSION}`,
     '@lynx-js/react': '0.130.0',
   }
-  if (hasCapabilities) dependencies['@aloka/lynx-capabilities'] = `^${SDK_VERSION}`
-  if (hasWebgl) dependencies['@aloka/lynx-canvas'] = `^${SDK_VERSION}`
-  if (hasMap) dependencies['@aloka/lynx-map'] = `^${SDK_VERSION}`
+  if (hasCapabilities) dependencies['@aloka-lynx/capabilities'] = `^${SDK_VERSION}`
+  if (hasWebgl) dependencies['@aloka-lynx/canvas'] = `^${SDK_VERSION}`
+  if (hasMap) dependencies['@aloka-lynx/map'] = `^${SDK_VERSION}`
 
   const sortedDeps = Object.fromEntries(
     Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)),
@@ -776,7 +776,7 @@ root.render(<App />)
 function buildWebAppTsx({ appName, packageId, features }) {
   const featureBadges = JSON.stringify(features)
   return `import { useEffect, useState } from '@lynx-js/react'
-import { assertNativeSdkCompatibility, getSafeAreaInsetsFromGlobalProps } from '@aloka/lynx-bridge'
+import { assertNativeSdkCompatibility, getSafeAreaInsetsFromGlobalProps } from '@aloka-lynx/bridge'
 
 const ENABLED_FEATURES: readonly string[] = ${featureBadges}
 
@@ -914,7 +914,7 @@ ${iosPodLines}
   - \`ios/App/PrivacyInfo.xcprivacy\`: \`NSPrivacyTracking = ${hasTracking}\`
 
 ### 3. ReactLynx Web Workspace (\`web/\`)
-- **Enabled \`@aloka/lynx-*\` Packages** (\`web/package.json\`):
+- **Enabled \`@aloka-lynx/*\` Packages** (\`web/package.json\`):
 ${webPkgLines}
 - **Bundle Build & Sync**: \`web/lynx.config.ts\` builds \`[name].lynx.bundle\` and automatically syncs \`web/dist/\` to:
   - \`android/app/src/main/assets/bundles/\`
@@ -922,7 +922,7 @@ ${webPkgLines}
 
 ## PrimJS & ReactLynx Iron Rules (Must Follow)
 
-1. **No Browser DOM Assumptions**: Never access \`document\`, \`HTMLElement\`, or browser-only globals directly. Use Lynx primitives (\`<view>\`, \`<text>\`, \`<image>\`, \`<scroll-view>\`, \`<list>\`) and \`@aloka/lynx-web-standards\` polyfills (\`URL\`, \`TextEncoder\`, \`fetch\`, storage).
+1. **No Browser DOM Assumptions**: Never access \`document\`, \`HTMLElement\`, or browser-only globals directly. Use Lynx primitives (\`<view>\`, \`<text>\`, \`<image>\`, \`<scroll-view>\`, \`<list>\`) and \`@aloka-lynx/web-standards\` polyfills (\`URL\`, \`TextEncoder\`, \`fetch\`, storage).
 2. **Strict Dual-Thread Boundary**: Background Thread (BTS) runs React reconciliation and JS business logic; Main Thread Script (\`'main thread'\`) handles synchronous gestures/animations. Never pass non-serializable closures or native handles directly across thread boundaries.
 3. **Explicit Styles & Units**: Lynx does not inherit text styles from parent \`<view>\` to child \`<text>\` reliably like web CSS; always put \`color\`, \`fontSize\`, and \`fontWeight\` directly on \`<text>\`, and use explicit units (\`px\`, \`rpx\`, \`%\`, \`vh\`).
 4. **PrimJS Runtime Caution**: Avoid relying on V8-only regex lookbehinds, Node built-ins inside bundle code, or large synchronous JSON parsing on main thread. Always guard native module calls and keep safe-area insets via \`getSafeAreaInsetsFromGlobalProps()\`.
@@ -935,16 +935,16 @@ ${webPkgLines}
 cd web && pnpm typecheck && pnpm build
 
 # 2. Run Aloka Lynx Doctor (strict + AI alignment check)
-npx @aloka/lynx-doctor --dir . --strict --check-ai
+npx @aloka-lynx/doctor --dir . --strict --check-ai
 
 # Machine-readable JSON output with targetFile & fixSnippet for automated remediation:
-npx @aloka/lynx-doctor --dir . --strict --check-ai --json
+npx @aloka-lynx/doctor --dir . --strict --check-ai --json
 \`\`\`
 
 ## Additional AI Resources
 
 - Project Skill: \`.agents/skills/aloka-lynx/SKILL.md\`
-- MCP Server: \`.mcp.json\` (\`aloka-lynx\` -> \`npx -y @aloka/lynx-mcp\`)
+- MCP Server: \`.mcp.json\` (\`aloka-lynx\` -> \`npx -y @aloka-lynx/mcp\`)
 - Cursor Rules: \`.cursor/rules/aloka-lynx.mdc\`
 `
 }
@@ -958,10 +958,10 @@ This project uses **Aloka Lynx SDK v${SDK_VERSION}** (\`${packageId}\`, features
 
 1. **Read \`AGENTS.md\` first** for this repository's exact Android/iOS/Web architecture, file paths, PrimJS rules, and privacy boundaries.
 2. **Consult \`.agents/skills/aloka-lynx/SKILL.md\`** whenever adding a ReactLynx page, native capability, CocoaPods subspec, Android permission, or iOS \`Info.plist\` usage description.
-3. **Use the \`aloka-lynx\` MCP Server** preconfigured in \`.mcp.json\` (\`npx -y @aloka/lynx-mcp\`) to look up authoritative Aloka Lynx SDK APIs, native elements, and troubleshooting playbooks before guessing signatures.
+3. **Use the \`aloka-lynx\` MCP Server** preconfigured in \`.mcp.json\` (\`npx -y @aloka-lynx/mcp\`) to look up authoritative Aloka Lynx SDK APIs, native elements, and troubleshooting playbooks before guessing signatures.
 4. **Always verify before concluding**:
    \`\`\`bash
-   npx @aloka/lynx-doctor --dir . --strict --check-ai --json
+   npx @aloka-lynx/doctor --dir . --strict --check-ai --json
    \`\`\`
    If any check fails, apply the returned \`targetFile\` and \`fixSnippet\` and re-run until \`"ok": true\`.
 `
@@ -1008,10 +1008,10 @@ alwaysApply: true
    - Every enabled \`LynxCapacitorKit\` / \`LynxShellKit/Map\` subspec MUST have matching non-empty \`NS*UsageDescription\` keys in \`ios/App/Info.plist\` and a valid \`ios/App/PrivacyInfo.xcprivacy\`.
 4. **PrimJS / ReactLynx**:
    - Use Lynx tags (\`<view>\`, \`<text>\`, \`<image>\`, \`<scroll-view>\`) instead of HTML DOM tags.
-   - Put text styles directly on \`<text>\` and use \`@aloka/lynx-web-standards\` for web standard APIs.
+   - Put text styles directly on \`<text>\` and use \`@aloka-lynx/web-standards\` for web standard APIs.
 5. **Verification & Context**:
    - Read \`AGENTS.md\` and \`.agents/skills/aloka-lynx/SKILL.md\`, and query the \`aloka-lynx\` MCP server from \`.mcp.json\`.
-   - Run \`npx @aloka/lynx-doctor --dir . --strict --check-ai\` after edits and resolve all failures/warnings.
+   - Run \`npx @aloka-lynx/doctor --dir . --strict --check-ai\` after edits and resolve all failures/warnings.
 `
 }
 
@@ -1021,7 +1021,7 @@ function buildMcpJson() {
       mcpServers: {
         'aloka-lynx': {
           command: 'npx',
-          args: ['-y', '@aloka/lynx-mcp'],
+          args: ['-y', '@aloka-lynx/mcp'],
         },
       },
     },
@@ -1094,7 +1094,7 @@ ${featureMatrixRows}
 1. Create a new entry directory, e.g. \`web/src/pages/detail/index.tsx\`:
    \`\`\`tsx
    import { root } from '@lynx-js/react'
-   import { getSafeAreaInsetsFromGlobalProps } from '@aloka/lynx-bridge'
+   import { getSafeAreaInsetsFromGlobalProps } from '@aloka-lynx/bridge'
 
    function DetailPage() {
      const insets = getSafeAreaInsetsFromGlobalProps()
@@ -1117,16 +1117,16 @@ ${featureMatrixRows}
    }
    \`\`\`
 3. Run \`cd web && pnpm typecheck && pnpm build\`. The built \`detail.lynx.bundle\` is automatically synced into \`android/app/src/main/assets/bundles/\` and \`ios/App/Bundles/\`.
-4. Navigate to the new page via \`hybrid://lynxview_page?bundle=detail.lynx.bundle\` (from JS via \`@aloka/lynx-bridge\` or native via \`LynxHost.open\`).
+4. Navigate to the new page via \`hybrid://lynxview_page?bundle=detail.lynx.bundle\` (from JS via \`@aloka-lynx/bridge\` or native via \`LynxHost.open\`).
 
 ## 3. Adding a New Native Capability / Subspec / Permission
 
 When enabling a feature that is currently \`Available\` in the table above, update **all four layers** atomically:
 
 1. **Web (\`web/package.json\`)**:
-   - For \`map\`: add \`"@aloka/lynx-map": "^${SDK_VERSION}"\`.
-   - For \`webgl\`: add \`"@aloka/lynx-canvas": "^${SDK_VERSION}"\`.
-   - For any capability (\`media\`, \`location\`, \`biometrics\`, \`bluetooth\`, \`nfc\`, \`contacts\`, \`accounts\`, \`tracking\`): add \`"@aloka/lynx-capabilities": "^${SDK_VERSION}"\`.
+   - For \`map\`: add \`"@aloka-lynx/map": "^${SDK_VERSION}"\`.
+   - For \`webgl\`: add \`"@aloka-lynx/canvas": "^${SDK_VERSION}"\`.
+   - For any capability (\`media\`, \`location\`, \`biometrics\`, \`bluetooth\`, \`nfc\`, \`contacts\`, \`accounts\`, \`tracking\`): add \`"@aloka-lynx/capabilities": "^${SDK_VERSION}"\`.
 2. **Android**:
    - \`android/app/build.gradle.kts\`: add \`implementation("com.aloka.lynx:lynx-map-android")\` or \`implementation("com.aloka.lynx:lynx-capacitor-android")\` (version inherited from \`lynx-bom:${SDK_VERSION}\`).
    - \`android/app/src/main/AndroidManifest.xml\`: add the required \`<uses-permission>\` lines from the table above.
@@ -1143,7 +1143,7 @@ When enabling a feature that is currently \`Available\` in the table above, upda
 Always finish by running:
 
 \`\`\`bash
-npx @aloka/lynx-doctor --dir . --strict --check-ai --json
+npx @aloka-lynx/doctor --dir . --strict --check-ai --json
 \`\`\`
 
 For each \`FAIL\` or \`WARN\` check in the JSON output, inspect \`targetFile\` and apply \`fixSnippet\`, then re-run until \`"ok": true\`.
@@ -1158,7 +1158,7 @@ function buildRootReadme({ appName, packageId, features, includeAi }) {
 - \`AGENTS.md\` — Project-tailored architecture, PrimJS rules, and mandatory verification commands
 - \`CLAUDE.md\` — Claude Code quick-entry guide
 - \`.cursor/rules/aloka-lynx.mdc\` — Always-applied Cursor project rules
-- \`.mcp.json\` — Preconfigured \`aloka-lynx\` MCP Server (\`@aloka/lynx-mcp\`)
+- \`.mcp.json\` — Preconfigured \`aloka-lynx\` MCP Server (\`@aloka-lynx/mcp\`)
 - \`.agents/skills/aloka-lynx/SKILL.md\` — Project-level Agent Skill for pages & native capabilities
 `
     : ''
@@ -1183,7 +1183,7 @@ ${aiSection}
 cd web && pnpm install && pnpm build
 
 # 2. Run static compliance & version doctor
-npx @aloka/lynx-doctor --dir . --strict${includeAi ? ' --check-ai' : ''}
+npx @aloka-lynx/doctor --dir . --strict${includeAi ? ' --check-ai' : ''}
 \`\`\`
 `
 }

@@ -203,10 +203,10 @@ function checkWebVersions(rootDir) {
         category: 'version',
         status: 'WARN',
         title: 'Web package.json 版本对齐',
-        detail: '未找到 web/package.json 或根 package.json，跳过前端 @aloka/lynx-* 版本核验。',
+        detail: '未找到 web/package.json 或根 package.json，跳过前端 @aloka-lynx/* 版本核验。',
         targetFile: 'web/package.json',
-        fix: '确保前端工程位于 web/package.json 并声明 @aloka/lynx-* 依赖（^1.2.0）。',
-        fixSnippet: `{\n  "dependencies": {\n    "@aloka/lynx-bridge": "^${DOCTOR_VERSION}",\n    "@aloka/lynx-ui": "^${DOCTOR_VERSION}",\n    "@aloka/lynx-web-standards": "^${DOCTOR_VERSION}"\n  }\n}`,
+        fix: '确保前端工程位于 web/package.json 并声明 @aloka-lynx/* 依赖（^1.2.0）。',
+        fixSnippet: `{\n  "dependencies": {\n    "@aloka-lynx/bridge": "^${DOCTOR_VERSION}",\n    "@aloka-lynx/ui": "^${DOCTOR_VERSION}",\n    "@aloka-lynx/web-standards": "^${DOCTOR_VERSION}"\n  }\n}`,
       }),
     ]
   }
@@ -226,7 +226,7 @@ function checkWebVersions(rootDir) {
         detail: `无法解析 ${pkgRel}: ${error.message}`,
         targetFile: pkgRel,
         fix: '修复 package.json 的 JSON 语法错误。',
-        fixSnippet: `{\n  "dependencies": {\n    "@aloka/lynx-bridge": "^${DOCTOR_VERSION}"\n  }\n}`,
+        fixSnippet: `{\n  "dependencies": {\n    "@aloka-lynx/bridge": "^${DOCTOR_VERSION}"\n  }\n}`,
       }),
     ]
   }
@@ -236,7 +236,7 @@ function checkWebVersions(rootDir) {
     ...(pkg.devDependencies ?? {}),
     ...(pkg.peerDependencies ?? {}),
   }
-  const alokaEntries = Object.entries(allDeps).filter(([name]) => name.startsWith('@aloka/lynx-'))
+  const alokaEntries = Object.entries(allDeps).filter(([name]) => name.startsWith('@aloka-lynx/'))
 
   if (alokaEntries.length === 0) {
     return [
@@ -244,11 +244,11 @@ function checkWebVersions(rootDir) {
         id: 'version-web',
         category: 'version',
         status: 'WARN',
-        title: 'Web @aloka/lynx-* 依赖检查',
-        detail: `${pkgRel} 未声明任何 @aloka/lynx-* 依赖。`,
+        title: 'Web @aloka-lynx/* 依赖检查',
+        detail: `${pkgRel} 未声明任何 @aloka-lynx/* 依赖。`,
         targetFile: pkgRel,
-        fix: '按需安装 @aloka/lynx-bridge（^1.2.0）等运行时包。',
-        fixSnippet: `"dependencies": {\n  "@aloka/lynx-bridge": "^${DOCTOR_VERSION}"\n}`,
+        fix: '按需安装 @aloka-lynx/bridge（^1.2.0）等运行时包。',
+        fixSnippet: `"dependencies": {\n  "@aloka-lynx/bridge": "^${DOCTOR_VERSION}"\n}`,
       }),
     ]
   }
@@ -260,10 +260,10 @@ function checkWebVersions(rootDir) {
         id: 'version-web',
         category: 'version',
         status: 'FAIL',
-        title: 'Web @aloka/lynx-* 版本与原生 SDK 不对齐',
+        title: 'Web @aloka-lynx/* 版本与原生 SDK 不对齐',
         detail: `以下包不满足 ${REQUIRED_SDK_RANGE}: ${invalid.map(([k, v]) => `${k}@${v}`).join(', ')}`,
         targetFile: pkgRel,
-        fix: `请将所有 @aloka/lynx-* 依赖升级到 ^${DOCTOR_VERSION}（满足 ${REQUIRED_SDK_RANGE}）。`,
+        fix: `请将所有 @aloka-lynx/* 依赖升级到 ^${DOCTOR_VERSION}（满足 ${REQUIRED_SDK_RANGE}）。`,
         fixSnippet: invalid.map(([k]) => `"${k}": "^${DOCTOR_VERSION}"`).join(',\n'),
       }),
     ]
@@ -274,8 +274,8 @@ function checkWebVersions(rootDir) {
       id: 'version-web',
       category: 'version',
       status: 'PASS',
-      title: 'Web @aloka/lynx-* 版本对齐',
-      detail: `${pkgRel} 中 ${alokaEntries.length} 个 @aloka/lynx-* 包均满足 ${REQUIRED_SDK_RANGE}。`,
+      title: 'Web @aloka-lynx/* 版本对齐',
+      detail: `${pkgRel} 中 ${alokaEntries.length} 个 @aloka-lynx/* 包均满足 ${REQUIRED_SDK_RANGE}。`,
       targetFile: pkgRel,
     }),
   ]
@@ -940,7 +940,7 @@ function collectProjectSdkVersions(rootDir) {
         ...(pkg.peerDependencies ?? {}),
       }
       for (const [name, ver] of Object.entries(allDeps)) {
-        if (!name.startsWith('@aloka/lynx-')) continue
+        if (!name.startsWith('@aloka-lynx/')) continue
         const normalized = normalizeSemverString(ver)
         if (normalized) byPlatform.web.add(normalized)
       }
@@ -1014,8 +1014,8 @@ function extractAiDocSdkVersions(content) {
     /\b(?:Aloka\s+Lynx(?:\s+SDK)?|com\.aloka\.lynx|lynx-bom)\b[\s:*`()\/-]{0,20}\bv?(\d+\.\d+\.\d+)\b/gi,
     /["']com\.aloka\.lynx:[a-z0-9-]+:(\d+\.\d+\.\d+)["']/gi,
     /pod\s+['"]Lynx(?:ShellKit|CapacitorKit|ShellDebugKit|MapKit)['"]\s*,\s*['"](?:~>|>=|=)?\s*(\d+\.\d+\.\d+)['"]/gi,
-    /['"]@aloka\/lynx-[a-z0-9-]+['"]\s*:\s*['"][^0-9\n]*(\d+\.\d+\.\d+)['"]/gi,
-    /@aloka\/lynx-[a-z0-9-]+@\^?(\d+\.\d+\.\d+)\b/gi,
+    /['"]@aloka-lynx\/[a-z0-9-]+['"]\s*:\s*['"][^0-9\n]*(\d+\.\d+\.\d+)['"]/gi,
+    /@aloka-lynx\/[a-z0-9-]+@\^?(\d+\.\d+\.\d+)\b/gi,
     /(?:Aloka\s+)?SDK\s*(?:Version|版本)\s*[:：]\s*[`*]*v?(\d+\.\d+\.\d+)/gi,
   ]
 
@@ -1052,7 +1052,7 @@ function checkAiReadiness(rootDir) {
       mcpServers: {
         'aloka-lynx': {
           command: 'npx',
-          args: ['-y', '@aloka/lynx-mcp'],
+          args: ['-y', '@aloka-lynx/mcp'],
         },
       },
     },
@@ -1060,9 +1060,9 @@ function checkAiReadiness(rootDir) {
     2,
   )
 
-  const agentsSnippet = `# AGENTS.md\n\n- **Aloka Lynx SDK**: \`v${expectedVersion}\` (\`peerNativeSdk: "${REQUIRED_SDK_RANGE}"\`)\n- Verify after changes: \`npx @aloka/lynx-doctor --dir . --strict --check-ai\`\n`
+  const agentsSnippet = `# AGENTS.md\n\n- **Aloka Lynx SDK**: \`v${expectedVersion}\` (\`peerNativeSdk: "${REQUIRED_SDK_RANGE}"\`)\n- Verify after changes: \`npx @aloka-lynx/doctor --dir . --strict --check-ai\`\n`
 
-  const skillSnippet = `---\nname: aloka-lynx\ndescription: Project Aloka Lynx SDK v${expectedVersion} workflows and compliance rules.\n---\n\n# Aloka Lynx Project Skill (v${expectedVersion})\n\n- SDK Version: \`Aloka Lynx SDK v${expectedVersion}\`\n- Verify with: \`npx @aloka/lynx-doctor --dir . --strict --check-ai\`\n`
+  const skillSnippet = `---\nname: aloka-lynx\ndescription: Project Aloka Lynx SDK v${expectedVersion} workflows and compliance rules.\n---\n\n# Aloka Lynx Project Skill (v${expectedVersion})\n\n- SDK Version: \`Aloka Lynx SDK v${expectedVersion}\`\n- Verify with: \`npx @aloka-lynx/doctor --dir . --strict --check-ai\`\n`
 
   // 1. AGENTS.md
   const agentsPath = path.join(rootDir, 'AGENTS.md')
@@ -1117,9 +1117,9 @@ function checkAiReadiness(rootDir) {
         category: 'ai',
         status: 'FAIL',
         title: 'MCP 配置文件 .mcp.json 缺失',
-        detail: '项目根目录未找到 .mcp.json，AI Agent 无法自动挂载 @aloka/lynx-mcp 服务。',
+        detail: '项目根目录未找到 .mcp.json，AI Agent 无法自动挂载 @aloka-lynx/mcp 服务。',
         targetFile: '.mcp.json',
-        fix: '在项目根目录创建 .mcp.json 并配置 mcpServers["aloka-lynx"] 指向 @aloka/lynx-mcp。',
+        fix: '在项目根目录创建 .mcp.json 并配置 mcpServers["aloka-lynx"] 指向 @aloka-lynx/mcp。',
         fixSnippet: mcpSnippet,
       }),
     )
@@ -1152,7 +1152,7 @@ function checkAiReadiness(rootDir) {
       const alokaEntry = Object.entries(servers).find(([key, cfg]) => {
         if (!cfg || typeof cfg !== 'object' || typeof cfg.command !== 'string') return false
         const argsStr = Array.isArray(cfg.args) ? cfg.args.join(' ') : ''
-        return key === 'aloka-lynx' || /@aloka\/lynx-mcp/.test(argsStr) || /@aloka\/lynx-mcp/.test(cfg.command)
+        return key === 'aloka-lynx' || /@aloka-lynx\/mcp/.test(argsStr) || /@aloka-lynx\/mcp/.test(cfg.command)
       })
 
       if (!alokaEntry) {
@@ -1162,7 +1162,7 @@ function checkAiReadiness(rootDir) {
             category: 'ai',
             status: 'FAIL',
             title: '.mcp.json 未配置 aloka-lynx MCP Server',
-            detail: '.mcp.json 中未找到指向 @aloka/lynx-mcp 的有效 mcpServers 配置。',
+            detail: '.mcp.json 中未找到指向 @aloka-lynx/mcp 的有效 mcpServers 配置。',
             targetFile: '.mcp.json',
             fix: '在 .mcp.json 的 mcpServers 中添加 aloka-lynx 服务定义。',
             fixSnippet: mcpSnippet,
@@ -1198,7 +1198,7 @@ function checkAiReadiness(rootDir) {
         title: '项目级 Skills 目录 .agents/skills 缺失或无 SKILL.md',
         detail: '未在 .agents/skills/ 下找到任何 SKILL.md，AI Agent 缺少项目专属工作流指引。',
         targetFile: '.agents/skills/aloka-lynx/SKILL.md',
-        fix: '创建 .agents/skills/aloka-lynx/SKILL.md（或执行 npx @aloka/lynx-skills install --dir .）。',
+        fix: '创建 .agents/skills/aloka-lynx/SKILL.md（或执行 npx @aloka-lynx/skills install --dir .）。',
         fixSnippet: skillSnippet,
       }),
     )

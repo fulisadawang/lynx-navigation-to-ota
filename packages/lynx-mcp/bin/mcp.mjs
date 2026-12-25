@@ -15,7 +15,7 @@ if (argv.includes('--help') || argv.includes('-h')) {
       'Official zero-dependency Stdio Model Context Protocol (MCP) Server for Aloka Lynx SDK v1.2.0.',
       '',
       'Usage:',
-      '  npx -y @aloka/lynx-mcp          Start stdio JSON-RPC 2.0 MCP server (NDJSON & Content-Length compatible)',
+      '  npx -y @aloka-lynx/mcp          Start stdio JSON-RPC 2.0 MCP server (NDJSON & Content-Length compatible)',
       '  aloka-lynx-mcp --version        Print server version',
       '  aloka-lynx-mcp --help           Show this help message',
       '',

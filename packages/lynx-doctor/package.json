@@ -1,5 +1,5 @@
 {
-  "name": "@aloka/lynx-doctor",
+  "name": "@aloka-lynx/doctor",
   "version": "1.2.0",
   "description": "Zero-dependency static diagnostics CLI for Aloka Lynx Android/iOS/Web host integrations.",
   "type": "module",

@@ -2,12 +2,12 @@
   "name": "aloka-lynx",
   "displayName": "Aloka Lynx SDK",
   "version": "1.2.0",
-  "description": "Official Aloka Lynx v1.2.0 multi-platform SDK plugin providing Agent Skills, PrimJS & privacy compliance rules, and the @aloka/lynx-mcp server for Android, iOS, and ReactLynx 4.3 development.",
+  "description": "Official Aloka Lynx v1.2.0 multi-platform SDK plugin providing Agent Skills, PrimJS & privacy compliance rules, and the @aloka-lynx/mcp server for Android, iOS, and ReactLynx 4.3 development.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Embed Aloka Lynx v1.2.0 into this Android and iOS project with two-phase LynxHost.prepare/activate privacy initialization, then verify with @aloka/lynx-doctor --strict.",
-    "Build a ReactLynx 4.3 page with native <markdown> typewriter SSE streaming, @aloka/lynx-ui AreaChart inside a GlassSurface, and PrimJS-safe layout.",
-    "Diagnose this project with @aloka/lynx-doctor --json --strict and fix any SDK version, iOS Info.plist ITMS-90683 permission key, or Android privacy initialization issues."
+    "Embed Aloka Lynx v1.2.0 into this Android and iOS project with two-phase LynxHost.prepare/activate privacy initialization, then verify with @aloka-lynx/doctor --strict.",
+    "Build a ReactLynx 4.3 page with native <markdown> typewriter SSE streaming, @aloka-lynx/ui AreaChart inside a GlassSurface, and PrimJS-safe layout.",
+    "Diagnose this project with @aloka-lynx/doctor --json --strict and fix any SDK version, iOS Info.plist ITMS-90683 permission key, or Android privacy initialization issues."
   ],
   "author": {
     "name": "Aloka Lynx Team",

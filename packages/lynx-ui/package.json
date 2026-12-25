@@ -1,5 +1,5 @@
 {
-  "name": "@aloka/lynx-ui",
+  "name": "@aloka-lynx/ui",
   "version": "1.2.0",
   "description": "Aloka Lynx UI components: pure-SVG vector charts (Area/Line/Bar/Candlestick/Scatter/Pie + primjs-compat) and adaptive Liquid Glass surfaces (GlassSurface/GlassContainer).",
   "type": "module",

@@ -1,5 +1,5 @@
 {
-  "name": "@aloka/lynx-bridge",
+  "name": "@aloka-lynx/bridge",
   "version": "1.2.0",
   "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media), LynxCapacitorModule (40 domains / 146 methods), and native SDK compatibility checks.",
   "type": "module",

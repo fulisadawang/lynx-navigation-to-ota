@@ -5,10 +5,10 @@
 PrimJS 4.3 does **not** expose browser `window.URL` or `URLSearchParams` by default. Calling `new URL('https://example.com/a?x=1')` throws `ReferenceError: URL is not defined` on device.
 
 ### Safe Alternative
-Use `parseHttpUrl` from `@aloka/lynx-web-standards` for HTTP(S) URLs, and pure string helpers for query encoding:
+Use `parseHttpUrl` from `@aloka-lynx/web-standards` for HTTP(S) URLs, and pure string helpers for query encoding:
 
 ```ts
-import { parseHttpUrl } from '@aloka/lynx-web-standards'
+import { parseHttpUrl } from '@aloka-lynx/web-standards'
 
 const parsed = parseHttpUrl('https://api.example.com:8443/v1/items?page=2#top')
 // parsed => { protocol: 'https:', hostname: 'api.example.com', port: '8443', pathname: '/v1/items', search: '?page=2', href: '...' }
@@ -61,7 +61,7 @@ import {
   getSafeAreaInsetsFromGlobalProps,
   onLayoutChanged,
   type SafeAreaInsets,
-} from '@aloka/lynx-bridge'
+} from '@aloka-lynx/bridge'
 
 export function usePageSafeInsets(hasNativeNavBar = false) {
   const [insets, setInsets] = useState<SafeAreaInsets>(() => getSafeAreaInsetsFromGlobalProps())
@@ -97,7 +97,7 @@ Never dereference `lynx` or `NativeModules` at module top-level evaluation time:
 // WRONG — crashes in MTS or Vitest when NativeModules is not yet attached
 const badShell = NativeModules.LynxShellModule
 
-// RIGHT — resolve lazily inside function closures (or use @aloka/lynx-bridge)
+// RIGHT — resolve lazily inside function closures (or use @aloka-lynx/bridge)
 function getShellModuleSafe() {
   const host = globalThis as unknown as {
     NativeModules?: Record<string, Record<string, (...args: unknown[]) => unknown>>
@@ -111,12 +111,12 @@ function getShellModuleSafe() {
 ## 5. ES2021 / ES2022 Built-ins (`primjs-compat`) & Web Standards Gap-Fill
 
 Third-party libraries (such as `@tanstack/charts`, UUID generators, SSE parsers, or crypto/JWT utilities) often assume ES2022 and WHATWG globals:
-- **ES2022 methods**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll` → patched automatically on `import '@aloka/lynx-ui'` (via `installPrimJsChartCompat()`).
-- **Web Standards**: `crypto.getRandomValues`, `crypto.randomUUID`, `WebSocket`, `TextEncoder`, `TextDecoder`, `ReadableStream`, `EventSource`, `Blob`, `DOMException`, `atob`, `btoa`, `structuredClone` → patched by calling `installWebStandards()` from `@aloka/lynx-web-standards` at the top of your entry file (`src/index.tsx`):
+- **ES2022 methods**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll` → patched automatically on `import '@aloka-lynx/ui'` (via `installPrimJsChartCompat()`).
+- **Web Standards**: `crypto.getRandomValues`, `crypto.randomUUID`, `WebSocket`, `TextEncoder`, `TextDecoder`, `ReadableStream`, `EventSource`, `Blob`, `DOMException`, `atob`, `btoa`, `structuredClone` → patched by calling `installWebStandards()` from `@aloka-lynx/web-standards` at the top of your entry file (`src/index.tsx`):
 
 ```tsx
-import { installWebStandards } from '@aloka/lynx-web-standards'
-import { installPrimJsChartCompat } from '@aloka/lynx-ui'
+import { installWebStandards } from '@aloka-lynx/web-standards'
+import { installPrimJsChartCompat } from '@aloka-lynx/ui'
 
 installPrimJsChartCompat()
 installWebStandards()

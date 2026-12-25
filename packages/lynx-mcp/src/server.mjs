@@ -31,7 +31,7 @@ const PACKAGE_ROOT = path.resolve(__dirname, '..')
 const REPO_ROOT = path.resolve(PACKAGE_ROOT, '..', '..')
 
 export const SERVER_INFO = {
-  name: '@aloka/lynx-mcp',
+  name: '@aloka-lynx/mcp',
   version: SDK_VERSION,
 }
 
@@ -345,7 +345,7 @@ ${usageXmlEntries ? `${usageXmlEntries}\n` : ''}</dict>
 }
 
 /* -------------------------------------------------------------------------- */
-/* Dynamic Sibling Package Loaders (`create-aloka-lynx` & `@aloka/lynx-doctor`) */
+/* Dynamic Sibling Package Loaders (`create-aloka-lynx` & `@aloka-lynx/doctor`) */
 /* -------------------------------------------------------------------------- */
 
 async function loadScaffolderModule() {
@@ -366,7 +366,7 @@ async function loadDoctorModule() {
     return import(pathToFileURL(siblingPath).href)
   }
   try {
-    return await import('@aloka/lynx-doctor')
+    return await import('@aloka-lynx/doctor')
   } catch {
     return null
   }
@@ -399,15 +399,15 @@ function fallbackScaffoldProject({ targetDir, name, packageId, features }) {
         private: true,
         type: 'module',
         dependencies: {
-          '@aloka/lynx-bridge': `^${SDK_VERSION}`,
-          '@aloka/lynx-ui': `^${SDK_VERSION}`,
-          '@aloka/lynx-web-standards': `^${SDK_VERSION}`,
-          ...(resolvedFeatures.includes('map') ? { '@aloka/lynx-map': `^${SDK_VERSION}` } : {}),
+          '@aloka-lynx/bridge': `^${SDK_VERSION}`,
+          '@aloka-lynx/ui': `^${SDK_VERSION}`,
+          '@aloka-lynx/web-standards': `^${SDK_VERSION}`,
+          ...(resolvedFeatures.includes('map') ? { '@aloka-lynx/map': `^${SDK_VERSION}` } : {}),
           ...(resolvedFeatures.includes('webgl')
-            ? { '@aloka/lynx-canvas': `^${SDK_VERSION}` }
+            ? { '@aloka-lynx/canvas': `^${SDK_VERSION}` }
             : {}),
           ...(CAPABILITY_FEATURES.some((f) => resolvedFeatures.includes(f))
-            ? { '@aloka/lynx-capabilities': `^${SDK_VERSION}` }
+            ? { '@aloka-lynx/capabilities': `^${SDK_VERSION}` }
             : {}),
           '@lynx-js/react': '0.130.0',
         },
@@ -433,7 +433,7 @@ function fallbackScaffoldProject({ targetDir, name, packageId, features }) {
     sdkVersion: SDK_VERSION,
     files: createdFiles,
     fallbackMode: true,
-    note: 'Generated using built-in @aloka/lynx-mcp fallback template (install create-aloka-lynx for full monorepo workspace files).',
+    note: 'Generated using built-in @aloka-lynx/mcp fallback template (install create-aloka-lynx for full monorepo workspace files).',
   }
 }
 
@@ -445,7 +445,7 @@ export const MCP_TOOLS = [
   {
     name: 'aloka_search_docs',
     description:
-      'Search across all @aloka/lynx-* packages, LynxHost Android/iOS APIs, CocoaPods Subspecs, components, 38 native AngularLynx* modules, CLI tools, and PrimJS pitfalls.',
+      'Search across all @aloka-lynx/* packages, LynxHost Android/iOS APIs, CocoaPods Subspecs, components, 38 native AngularLynx* modules, CLI tools, and PrimJS pitfalls.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -574,7 +574,7 @@ export const MCP_TOOLS = [
   {
     name: 'aloka_run_doctor',
     description:
-      'Run @aloka/lynx-doctor static compliance, version alignment, privacy initialization, and App Store ITMS-90683 checks against a project directory, returning structured PASS/WARN/FAIL results and fix snippets.',
+      'Run @aloka-lynx/doctor static compliance, version alignment, privacy initialization, and App Store ITMS-90683 checks against a project directory, returning structured PASS/WARN/FAIL results and fix snippets.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -750,12 +750,12 @@ export async function callMcpTool(name, args = {}) {
       const hasCapabilities = CAPABILITY_FEATURES.some((f) => features.includes(f))
 
       const webDependencies = {
-        '@aloka/lynx-bridge': `^${SDK_VERSION}`,
-        '@aloka/lynx-ui': `^${SDK_VERSION}`,
-        '@aloka/lynx-web-standards': `^${SDK_VERSION}`,
-        ...(hasCapabilities ? { '@aloka/lynx-capabilities': `^${SDK_VERSION}` } : {}),
-        ...(hasWebgl ? { '@aloka/lynx-canvas': `^${SDK_VERSION}` } : {}),
-        ...(hasMap ? { '@aloka/lynx-map': `^${SDK_VERSION}` } : {}),
+        '@aloka-lynx/bridge': `^${SDK_VERSION}`,
+        '@aloka-lynx/ui': `^${SDK_VERSION}`,
+        '@aloka-lynx/web-standards': `^${SDK_VERSION}`,
+        ...(hasCapabilities ? { '@aloka-lynx/capabilities': `^${SDK_VERSION}` } : {}),
+        ...(hasWebgl ? { '@aloka-lynx/canvas': `^${SDK_VERSION}` } : {}),
+        ...(hasMap ? { '@aloka-lynx/map': `^${SDK_VERSION}` } : {}),
       }
 
       const result = {
@@ -769,7 +769,7 @@ export async function callMcpTool(name, args = {}) {
           features.map((f) => [f, FEATURE_DESCRIPTIONS[f]]),
         ),
         webDependencies,
-        doctorCommand: 'npx @aloka/lynx-doctor --dir . --strict',
+        doctorCommand: 'npx @aloka-lynx/doctor --dir . --strict',
       }
 
       if (platform === 'android' || platform === 'both') {
@@ -798,7 +798,7 @@ export async function callMcpTool(name, args = {}) {
           ...created,
           fileCount: Array.isArray(created.files) ? created.files.length : 0,
           nextSteps: [
-            `npx @aloka/lynx-doctor --dir "${created.targetDir}" --strict`,
+            `npx @aloka-lynx/doctor --dir "${created.targetDir}" --strict`,
             `cd "${created.targetDir}/web" && pnpm install && pnpm build`,
           ],
         }
@@ -822,7 +822,7 @@ export async function callMcpTool(name, args = {}) {
       const doctorMod = await loadDoctorModule()
       if (!doctorMod || typeof doctorMod.runDoctor !== 'function') {
         throw new Error(
-          'Unable to locate @aloka/lynx-doctor. Run `npx @aloka/lynx-doctor --dir <projectDir> --strict --json` or install `@aloka/lynx-doctor@^1.2.0`.',
+          'Unable to locate @aloka-lynx/doctor. Run `npx @aloka-lynx/doctor --dir <projectDir> --strict --json` or install `@aloka-lynx/doctor@^1.2.0`.',
         )
       }
       const report = doctorMod.runDoctor({
@@ -872,7 +872,7 @@ export const MCP_RESOURCES = [
     uri: 'aloka://docs/llms-txt',
     name: 'Aloka Lynx v1.2.0 llms.txt Index',
     description:
-      'High-signal LLM index covering Aloka Lynx v1.2.0 architecture, LynxHost privacy lifecycle, modular Subspecs, @aloka/* packages, and CLI/MCP tooling.',
+      'High-signal LLM index covering Aloka Lynx v1.2.0 architecture, LynxHost privacy lifecycle, modular Subspecs, @aloka-lynx/* packages, and CLI/MCP tooling.',
     mimeType: 'text/markdown',
   },
   {
@@ -1187,7 +1187,7 @@ export function startStdioMcpServer({
       })
       .catch((unexpectedError) => {
         process.stderr.write(
-          `[@aloka/lynx-mcp] Unhandled dispatch error: ${unexpectedError?.stack ?? unexpectedError}\n`,
+          `[@aloka-lynx/mcp] Unhandled dispatch error: ${unexpectedError?.stack ?? unexpectedError}\n`,
         )
       })
   }

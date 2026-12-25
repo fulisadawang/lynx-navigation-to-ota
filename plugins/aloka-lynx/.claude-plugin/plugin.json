@@ -1,7 +1,7 @@
 {
   "name": "aloka-lynx",
   "version": "1.2.0",
-  "description": "Official Aloka Lynx v1.2.0 multi-platform SDK plugin bundling 4 Agent Skills, PrimJS & privacy guardrails, and the @aloka/lynx-mcp server for Android, iOS, and ReactLynx 4.3.",
+  "description": "Official Aloka Lynx v1.2.0 multi-platform SDK plugin bundling 4 Agent Skills, PrimJS & privacy guardrails, and the @aloka-lynx/mcp server for Android, iOS, and ReactLynx 4.3.",
   "author": {
     "name": "Aloka Lynx Team",
     "url": "https://github.com/fulisadawang/lynx-navigation-to-ota"

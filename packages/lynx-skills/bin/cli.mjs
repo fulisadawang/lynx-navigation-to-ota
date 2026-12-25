@@ -11,7 +11,7 @@ import {
 } from '../src/index.mjs'
 
 function printHelp() {
-  console.log(`@aloka/lynx-skills v${SKILLS_VERSION}
+  console.log(`@aloka-lynx/skills v${SKILLS_VERSION}
 
 Usage:
   aloka-lynx-skills list [--json]
@@ -24,7 +24,7 @@ Commands:
 Options:
   --dir <path>         Target project directory for install (default: current directory)
   --agent <name>       Target agent layout: ${SUPPORTED_AGENTS.join(', ')} (default: all)
-  --with-mcp           Losslessly merge @aloka/lynx-mcp into .mcp.json / .cursor/mcp.json
+  --with-mcp           Losslessly merge @aloka-lynx/mcp into .mcp.json / .cursor/mcp.json
   --json               Emit machine-readable JSON output
   -v, --version        Print CLI version
   -h, --help           Show this help message

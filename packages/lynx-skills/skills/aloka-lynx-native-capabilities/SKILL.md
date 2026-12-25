@@ -2,8 +2,8 @@
 name: aloka-lynx-native-capabilities
 description: >-
   Guides invoking native hardware, storage, account, media, navigation, and AMap
-  capabilities in Aloka Lynx v1.2.0 via @aloka/lynx-capabilities, @aloka/lynx-bridge,
-  and @aloka/lynx-map. Use when calling any of the 38 AngularLynx* native modules,
+  capabilities in Aloka Lynx v1.2.0 via @aloka-lynx/capabilities, @aloka-lynx/bridge,
+  and @aloka-lynx/map. Use when calling any of the 38 AngularLynx* native modules,
   LynxShellModule navigation/Skyline transitions/OTA/locale/safe-area APIs, the
   40-domain / 146-method LynxCapacitorModule, or AMap <LynxMap> and <LynxMapMarker>
   custom JSX bubble pins with refreshMarker().
@@ -12,13 +12,13 @@ description: >-
 # Aloka Lynx Native Capabilities, Bridge & Map (`v1.2.0`)
 
 Aloka Lynx exposes native capabilities across three zero-glue TypeScript packages (`^1.2.0`, `peerNativeSdk: ">=1.2.0 <2.0.0"`):
-1. **`@aloka/lynx-capabilities`** — Typed clients for all **38 `AngularLynx*` NativeModules** (Hardware, Storage, Accounts, Media, Device, Sharing & Links, Web Standards).
-2. **`@aloka/lynx-bridge`** — **`LynxShellModule`** (multi-page stack, Skyline transitions, OTA health, Locale, SafeArea, observability) + **`LynxCapacitorModule`** (frozen **40 domains / 146 methods**).
-3. **`@aloka/lynx-map`** — AMap **`<LynxMap>`**, declarative JSX **`<LynxMapMarker>`** (`refreshMarker()`), location, and POI/route search.
+1. **`@aloka-lynx/capabilities`** — Typed clients for all **38 `AngularLynx*` NativeModules** (Hardware, Storage, Accounts, Media, Device, Sharing & Links, Web Standards).
+2. **`@aloka-lynx/bridge`** — **`LynxShellModule`** (multi-page stack, Skyline transitions, OTA health, Locale, SafeArea, observability) + **`LynxCapacitorModule`** (frozen **40 domains / 146 methods**).
+3. **`@aloka-lynx/map`** — AMap **`<LynxMap>`**, declarative JSX **`<LynxMapMarker>`** (`refreshMarker()`), location, and POI/route search.
 
 ---
 
-## 1. `@aloka/lynx-capabilities` (38 `AngularLynx*` Modules)
+## 1. `@aloka-lynx/capabilities` (38 `AngularLynx*` Modules)
 
 Always check runtime availability (`probeRegisteredModules()`) or handle structured `{ error: 'unavailable' | 'timeout' | 'failed', message }` responses gracefully when a host omits an optional iOS Subspec:
 
@@ -33,7 +33,7 @@ Always check runtime availability (`probeRegisteredModules()`) or handle structu
 | **Accounts (6)** | `webAuth` (`AngularLynxWebAuth`), `appleSignIn` (`AngularLynxAppleSignIn`), `googleSignIn` (`AngularLynxGoogleSignIn`), `purchases` (`AngularLynxPurchases`, StoreKit 2 / SPI), `storeReview` (`AngularLynxStoreReview`), `tracking` (`AngularLynxTracking`, ATT) |
 
 ```ts
-import { biometrics, contactPicker, haptics, probeRegisteredModules, secureStorage } from '@aloka/lynx-capabilities'
+import { biometrics, contactPicker, haptics, probeRegisteredModules, secureStorage } from '@aloka-lynx/capabilities'
 
 // 1. Hardware-backed encrypted credential storage
 await secureStorage.setItem('access_token', token)
@@ -52,7 +52,7 @@ const picked = await contactPicker.pick({ property: 'phone' })
 
 ---
 
-## 2. `@aloka/lynx-bridge`: `LynxShellModule` & 40-Domain Capacitor
+## 2. `@aloka-lynx/bridge`: `LynxShellModule` & 40-Domain Capacitor
 
 ### A. `LynxShellModule` (Navigation, Skyline Transitions, OTA, Locale, Layout)
 
@@ -73,7 +73,7 @@ import {
   onLocaleChanged,
   reportBusinessEvent,
   setLocale,
-} from '@aloka/lynx-bridge'
+} from '@aloka-lynx/bridge'
 
 // Verify host SDK satisfies >=1.2.0 <2.0.0
 await assertNativeSdkCompatibility()
@@ -102,7 +102,7 @@ navigateOpenContainer({
 Invoke any of the 40 Capacitor domains through the typed `capacitor` proxy or `callCapacitor(domain, method, options)`:
 
 ```ts
-import { capacitor, getCapacitorCapabilityStatus } from '@aloka/lynx-bridge'
+import { capacitor, getCapacitorCapabilityStatus } from '@aloka-lynx/bridge'
 
 const db = await capacitor.CapacitorSQLite.open({ database: 'offline_cache' })
 const rows = await capacitor.CapacitorSQLite.query({
@@ -117,7 +117,7 @@ For the complete 38-module × iOS Subspec × Android permission table and all 40
 
 ---
 
-## 3. `@aloka/lynx-map`: AMap `<LynxMap>` & `<LynxMapMarker>`
+## 3. `@aloka-lynx/map`: AMap `<LynxMap>` & `<LynxMapMarker>`
 
 > **Host Prerequisite**: Android requires `com.aloka.lynx:lynx-map-android`; iOS requires `LynxShellKit/Map` + `NSLocationWhenInUseUsageDescription`; both require `LynxHost.activate` with `map = true` and a configured AMap API key.
 
@@ -138,7 +138,7 @@ import {
   searchPOI,
   type LynxMapMarkerHandle,
   type LynxMapRef,
-} from '@aloka/lynx-map'
+} from '@aloka-lynx/map'
 
 export function HotelQuoteMap({ price, selected }: { price: string; selected: boolean }) {
   const mapRef = useRef<LynxMapRef>(null)
