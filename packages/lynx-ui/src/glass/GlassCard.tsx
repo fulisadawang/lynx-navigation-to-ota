@@ -8,7 +8,7 @@ import {
   type GlassOptions,
   type GlassVariant,
 } from './glass-design.js'
-import './xelement-ext.d.ts'
+import type {} from './xelement-ext.js'
 
 export type GlassCardProps = {
   /** UIKit blur material (`ultra-thin | thin | regular | thick | chrome`). */

@@ -10,9 +10,50 @@ export interface LynxGlobalEventEmitterLike {
   removeListener(eventName: string, listener: (payload: unknown) => void): void
 }
 
+export interface LynxFontFaceLike {
+  'font-family': string
+  src: string
+}
+
+export interface LynxResourcePrefetchItemLike {
+  uri: string
+  type: 'image' | 'video' | 'font'
+  param?: {
+    priority?: 'high' | 'medium' | 'low'
+    cacheTarget?: 'disk' | 'bitmap'
+    preloadKey?: string
+    size: number
+  }
+}
+
+export interface LynxResourcePrefetchDataLike {
+  data: LynxResourcePrefetchItemLike[]
+}
+
+export interface LynxResourcePrefetchConfigLike {
+  awaitComplete?: boolean
+  awaitTimeout?: number
+}
+
+export interface LynxResourcePrefetchResultLike {
+  code: number
+  msg?: string
+  details?: unknown
+}
+
 export interface LynxRuntimeLike {
   __globalProps?: Record<string, unknown>
   getJSModule?(name: 'GlobalEventEmitter'): LynxGlobalEventEmitterLike
+  addFont?(fontFace: LynxFontFaceLike, callback?: () => void): void
+  requestResourcePrefetch?(
+    data: LynxResourcePrefetchDataLike,
+    callback: (res: LynxResourcePrefetchResultLike) => void,
+    config?: LynxResourcePrefetchConfigLike,
+  ): void
+  cancelResourcePrefetch?(
+    data: LynxResourcePrefetchDataLike,
+    callback: (res: LynxResourcePrefetchResultLike) => void,
+  ): void
 }
 
 export function getLynxRuntime(): LynxRuntimeLike | undefined {

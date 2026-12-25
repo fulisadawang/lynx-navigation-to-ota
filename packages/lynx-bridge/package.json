@@ -1,7 +1,7 @@
 {
   "name": "@aloka-lynx/bridge",
-  "version": "1.2.1",
-  "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media), LynxCapacitorModule (40 domains / 146 methods), and native SDK compatibility checks.",
+  "version": "1.2.2",
+  "description": "Unified TypeScript bridge for Aloka LynxShellModule (navigation, OTA, locale, layout, storage, media, resources, theme), LynxCapacitorModule (40 domains / 146 methods), optional ReactLynx hooks, and native SDK compatibility checks.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
   "main": "./dist/index.js",
@@ -48,6 +48,21 @@
       "import": "./dist/layout.js",
       "default": "./dist/layout.js"
     },
+    "./resources": {
+      "types": "./dist/resources.d.ts",
+      "import": "./dist/resources.js",
+      "default": "./dist/resources.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js",
+      "default": "./dist/theme.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    },
     "./compatibility": {
       "types": "./dist/compatibility.d.ts",
       "import": "./dist/compatibility.js",
@@ -68,20 +83,26 @@
     "directory": "packages/lynx-bridge"
   },
   "peerDependencies": {
+    "@lynx-js/react": ">=0.100.0",
     "@lynx-js/types": ">=4.0.0"
   },
   "peerDependenciesMeta": {
+    "@lynx-js/react": {
+      "optional": true
+    },
     "@lynx-js/types": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@lynx-js/react": "0.130.0",
     "@lynx-js/types": "4.4.2",
     "typescript": "5.9.3"
   },
   "scripts": {
     "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
     "prepack": "npm run build",
+    "test": "node --test test/bridge-react.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"

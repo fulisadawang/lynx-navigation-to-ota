@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const DOCTOR_VERSION = '1.2.1'
+export const DOCTOR_VERSION = '1.2.2'
 export const NATIVE_SDK_VERSION = '1.2.0'
 export const REQUIRED_SDK_RANGE = '>=1.2.0 <2.0.0'
 
@@ -56,6 +56,15 @@ export function parseSemver(raw) {
     minor: Number(match[2]),
     patch: Number(match[3]),
   }
+}
+
+function parseMajorVersion(raw) {
+  if (!raw) return null
+  const trimmed = String(raw).trim()
+  if (/^workspace:/i.test(trimmed)) return null
+  const match = trimmed.match(/^(?:[~^>=<=\s]*)(\d+)(?:\.\d+(?:\.\d+)?)?/)
+  if (!match) return null
+  return Number(match[1])
 }
 
 export function satisfiesSdkRange(rawVersion) {
@@ -280,6 +289,252 @@ function checkWebVersions(rootDir) {
       targetFile: pkgRel,
     }),
   ]
+}
+
+function checkWebLynxUiAndTesting(rootDir) {
+  const candidates = [
+    path.join(rootDir, 'web', 'package.json'),
+    path.join(rootDir, 'package.json'),
+  ].filter((p) => fs.existsSync(p))
+
+  if (candidates.length === 0) return []
+
+  const pkgPath = candidates[0]
+  const pkgRel = toRelPath(rootDir, pkgPath)
+  const webRoot = path.dirname(pkgPath)
+  let pkg
+  try {
+    pkg = JSON.parse(readText(pkgPath))
+  } catch {
+    return []
+  }
+
+  const allDeps = {
+    ...(pkg.dependencies ?? {}),
+    ...(pkg.devDependencies ?? {}),
+    ...(pkg.peerDependencies ?? {}),
+  }
+
+  const checks = []
+  const hasLynxUi = Boolean(allDeps['@lynx-js/lynx-ui'])
+
+  if (hasLynxUi) {
+    // 1. web-lynx-ui-styling: FAIL on Tailwind v4, WARN if luna-styles / tailwindcss / tailwind-preset missing
+    const twVersion = allDeps.tailwindcss
+    const twMajor = parseMajorVersion(twVersion)
+    const hasTw4 =
+      (typeof twVersion === 'string' && /^(?:~|\^)?4(?:\.|$|\s|-)/.test(twVersion.trim())) ||
+      (twMajor !== null && twMajor >= 4)
+
+    if (hasTw4) {
+      checks.push(
+        makeCheck({
+          id: 'web-lynx-ui-styling',
+          category: 'web',
+          status: 'FAIL',
+          title: 'Tailwind CSS v4 与 Lynx 不兼容（必须锁定 v3.4.x）',
+          detail: `${pkgRel} 中检测到 tailwindcss@${twVersion}。@lynx-js/tailwind-preset 与 @lynx-js/luna-tailwind 仅支持 tailwindcss@^3.4.0，Tailwind v4 会导致样式构建失败。`,
+          targetFile: pkgRel,
+          fix: '将 devDependencies 中的 tailwindcss 降级并锁定为 "^3.4.17"，并配合 @lynx-js/tailwind-preset 与 @lynx-js/luna-tailwind 使用。',
+          fixSnippet: `"devDependencies": {\n  "tailwindcss": "^3.4.17",\n  "@lynx-js/tailwind-preset": "^0.6.0",\n  "@lynx-js/luna-tailwind": "^0.2.3"\n}`,
+        }),
+      )
+    } else {
+      const missingStyling = []
+      if (!allDeps['@lynx-js/luna-styles']) missingStyling.push('@lynx-js/luna-styles')
+      if (!twVersion) missingStyling.push('tailwindcss')
+      if (!allDeps['@lynx-js/tailwind-preset']) missingStyling.push('@lynx-js/tailwind-preset')
+
+      if (missingStyling.length > 0) {
+        checks.push(
+          makeCheck({
+            id: 'web-lynx-ui-styling',
+            category: 'web',
+            status: 'WARN',
+            title: '@lynx-js/lynx-ui 缺少样式层依赖（无默认视觉皮肤）',
+            detail: `${pkgRel} 已安装 @lynx-js/lynx-ui，但缺少样式依赖: ${missingStyling.join(', ')}。@lynx-js/lynx-ui 为 100% headless 无样式原语，未接入 Luna 主题与 Tailwind v3 时组件无默认外观。`,
+            targetFile: pkgRel,
+            fix: '安装 @lynx-js/luna-styles（dependencies）与 tailwindcss@^3.4.17 + @lynx-js/tailwind-preset + @lynx-js/luna-tailwind（devDependencies）。',
+            fixSnippet: `"dependencies": {\n  "@lynx-js/luna-styles": "^0.2.3"\n},\n"devDependencies": {\n  "tailwindcss": "^3.4.17",\n  "@lynx-js/tailwind-preset": "^0.6.0",\n  "@lynx-js/luna-tailwind": "^0.2.3"\n}`,
+          }),
+        )
+      } else {
+        checks.push(
+          makeCheck({
+            id: 'web-lynx-ui-styling',
+            category: 'web',
+            status: 'PASS',
+            title: '@lynx-js/lynx-ui 样式层配置合规（Luna + Tailwind v3）',
+            detail: `${pkgRel} 已配置 @lynx-js/luna-styles、@lynx-js/tailwind-preset 与 tailwindcss@${twVersion}。`,
+            targetFile: pkgRel,
+          }),
+        )
+      }
+    }
+
+    // 2. web-lynx-ui-gesture: WARN if web/lynx.config.{ts,mjs,js} lacks enableNewGesture: true
+    const configCandidates = ['lynx.config.ts', 'lynx.config.mjs', 'lynx.config.js']
+      .map((name) => path.join(webRoot, name))
+      .filter((p) => fs.existsSync(p))
+
+    if (configCandidates.length === 0) {
+      const defaultConfigRel = toRelPath(rootDir, path.join(webRoot, 'lynx.config.ts'))
+      checks.push(
+        makeCheck({
+          id: 'web-lynx-ui-gesture',
+          category: 'web',
+          status: 'WARN',
+          title: '@lynx-js/lynx-ui 缺少 lynx.config enableNewGesture: true 配置',
+          detail: `未在 ${toRelPath(rootDir, webRoot)} 中找到 lynx.config.{ts,mjs,js}，无法确认是否已为 @lynx-js/lynx-ui 开启 enableNewGesture: true。`,
+          targetFile: defaultConfigRel,
+          fix: '在 lynx.config.ts 的 pluginReactLynx(...) 中启用 enableNewGesture: true。',
+          fixSnippet: `pluginReactLynx({\n  engineVersion: '4.3.0',\n  enableNewGesture: true,\n})`,
+        }),
+      )
+    } else {
+      const cfgPath = configCandidates[0]
+      const cfgRel = toRelPath(rootDir, cfgPath)
+      const cfgContent = stripComments(readText(cfgPath))
+      if (!/\benableNewGesture\s*:\s*true\b/.test(cfgContent)) {
+        checks.push(
+          makeCheck({
+            id: 'web-lynx-ui-gesture',
+            category: 'web',
+            status: 'WARN',
+            title: '@lynx-js/lynx-ui 未开启 enableNewGesture: true',
+            detail: `${cfgRel} 未包含 enableNewGesture: true。@lynx-js/lynx-ui 的 Sheet/Slider/Swiper 等手势交互依赖新版主线程手势运行时。`,
+            targetFile: cfgRel,
+            fix: `在 ${cfgRel} 的 pluginReactLynx(...) 选项中添加 enableNewGesture: true。`,
+            fixSnippet: `pluginReactLynx({\n  engineVersion: '4.3.0',\n  enableNewGesture: true,\n})`,
+          }),
+        )
+      } else {
+        checks.push(
+          makeCheck({
+            id: 'web-lynx-ui-gesture',
+            category: 'web',
+            status: 'PASS',
+            title: '@lynx-js/lynx-ui 手势运行时已开启',
+            detail: `${cfgRel} 已正确声明 enableNewGesture: true。`,
+            targetFile: cfgRel,
+          }),
+        )
+      }
+    }
+
+    // 3. web-lynx-ui-types: WARN if @types/react is missing when @lynx-js/lynx-ui is installed
+    if (!allDeps['@types/react']) {
+      checks.push(
+        makeCheck({
+          id: 'web-lynx-ui-types',
+          category: 'web',
+          status: 'WARN',
+          title: '@lynx-js/lynx-ui 缺少 @types/react 类型依赖',
+          detail: `${pkgRel} 已安装 @lynx-js/lynx-ui，但缺少 @types/react，可能导致 TypeScript 校验 JSX/组件 Props 类型失败。`,
+          targetFile: pkgRel,
+          fix: '在 devDependencies 中补充 "@types/react": "^18.3.28"。',
+          fixSnippet: `"devDependencies": {\n  "@types/react": "^18.3.28"\n}`,
+        }),
+      )
+    } else {
+      checks.push(
+        makeCheck({
+          id: 'web-lynx-ui-types',
+          category: 'web',
+          status: 'PASS',
+          title: '@lynx-js/lynx-ui 类型依赖完备',
+          detail: `${pkgRel} 已声明 @types/react@${allDeps['@types/react']}。`,
+          targetFile: pkgRel,
+        }),
+      )
+    }
+  }
+
+  // 4. web-vitest-version: If both vitest and @lynx-js/react are in web/package.json, FAIL if vitest major >= 4
+  if (allDeps.vitest && allDeps['@lynx-js/react']) {
+    const vitestVer = allDeps.vitest
+    const vitestMajor = parseMajorVersion(vitestVer)
+    if (vitestMajor !== null && vitestMajor >= 4) {
+      checks.push(
+        makeCheck({
+          id: 'web-vitest-version',
+          category: 'web',
+          status: 'FAIL',
+          title: 'Vitest 主版本不兼容 @lynx-js/react/testing-library（必须锁定 v3.2.x）',
+          detail: `${pkgRel} 中同时声明了 @lynx-js/react 与 vitest@${vitestVer}。@lynx-js/react/testing-library 依赖 Vitest v3 内部环境 API，Vitest v4+ 会导致测试运行失败。`,
+          targetFile: pkgRel,
+          fix: '将 devDependencies 中的 vitest 锁定为 "^3.2.7"（配合 @aloka-lynx/testing 使用）。',
+          fixSnippet: `"devDependencies": {\n  "vitest": "^3.2.7"\n}`,
+        }),
+      )
+    } else {
+      checks.push(
+        makeCheck({
+          id: 'web-vitest-version',
+          category: 'web',
+          status: 'PASS',
+          title: 'Vitest 版本与 @lynx-js/react/testing-library 兼容',
+          detail: `${pkgRel} 中 vitest@${vitestVer} 满足 Vitest v3.x 兼容要求。`,
+          targetFile: pkgRel,
+        }),
+      )
+    }
+  }
+
+  // 5. android-keyboard-double-shift: Scan web/src/** and WARN if BOTH KeyboardAwareRoot AND keyboardBehavior=resize appear together
+  const webSrcDir = path.join(webRoot, 'src')
+  const webSrcFiles = fs.existsSync(webSrcDir)
+    ? walkFiles(webSrcDir, (_full, name) => /\.(?:[cm]?[jt]sx?)$/.test(name))
+    : []
+
+  const keyboardAwareFiles = []
+  const resizeParamFiles = []
+  const combinedFiles = []
+
+  for (const sf of webSrcFiles) {
+    const cleaned = stripComments(readText(sf))
+    const hasKeyboardAware = /\bKeyboardAwareRoot\b/.test(cleaned)
+    const hasResizeParam =
+      /\bkeyboardBehavior\s*=\s*resize\b/i.test(cleaned) ||
+      /\bkeyboardBehavior\s*[:=]\s*['"]resize['"]/i.test(cleaned)
+    const rel = toRelPath(rootDir, sf)
+    if (hasKeyboardAware) keyboardAwareFiles.push(rel)
+    if (hasResizeParam) resizeParamFiles.push(rel)
+    if (hasKeyboardAware && hasResizeParam) combinedFiles.push(rel)
+  }
+
+  if (keyboardAwareFiles.length > 0 && resizeParamFiles.length > 0) {
+    const target = combinedFiles[0] ?? resizeParamFiles[0]
+    const detail =
+      combinedFiles.length > 0
+        ? `以下源码同时使用了 KeyboardAwareRoot 与 keyboardBehavior=resize: ${combinedFiles.join(', ')}。Android 全屏 LynxShellActivity 页面会同时触发原生 imeBottom padding 与 KeyboardAwareRoot 位移，导致 2x 键盘双重顶起。`
+        : `检测到 web/src 中同时存在 KeyboardAwareRoot (${keyboardAwareFiles.join(', ')}) 与 keyboardBehavior=resize (${resizeParamFiles.join(', ')})，若落在同一 Android 全屏页面会导致 2x 键盘双重顶起。`
+    checks.push(
+      makeCheck({
+        id: 'android-keyboard-double-shift',
+        category: 'android',
+        status: 'WARN',
+        title: 'Android 键盘双重顶起风险（KeyboardAwareRoot + keyboardBehavior=resize）',
+        detail,
+        targetFile: target,
+        fix: '使用 KeyboardAwareRoot 的页面请移除路由参数 keyboardBehavior=resize（保持默认 system 或 keyboardBehavior=nothing）；仅在未引入 KeyboardAwareRoot 的普通页面使用 ?keyboardBehavior=resize。',
+        fixSnippet: `// KeyboardAwareRoot 页面不要传 ?keyboardBehavior=resize\nnavigate({ path: 'chat.lynx.bundle' })`,
+      }),
+    )
+  } else if (hasLynxUi && webSrcFiles.length > 0) {
+    checks.push(
+      makeCheck({
+        id: 'android-keyboard-double-shift',
+        category: 'android',
+        status: 'PASS',
+        title: 'Android 键盘避让配置无双重顶起冲突',
+        detail: `已扫描 ${webSrcFiles.length} 个前端源码文件，未发现 KeyboardAwareRoot 与 keyboardBehavior=resize 冲突混用。`,
+        targetFile: toRelPath(rootDir, webSrcDir),
+      }),
+    )
+  }
+
+  return checks
 }
 
 function checkAndroid(rootDir) {
@@ -1322,6 +1577,7 @@ export function runDoctor({ dir, strict = false, checkAi = false }) {
 
   const checks = [
     ...checkWebVersions(rootDir),
+    ...checkWebLynxUiAndTesting(rootDir),
     ...checkAndroid(rootDir),
     ...checkIos(rootDir),
     ...(checkAi ? checkAiReadiness(rootDir) : []),

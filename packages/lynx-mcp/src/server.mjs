@@ -176,6 +176,32 @@ ${amapPrepareLine}            autoDiscoverPlugins = true
 }
 `
 
+  const mainActivityKt = `package ${packageName}
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import com.aloka.lynx.LynxHost
+
+class MainActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val app = application as MainApplication
+        // Call activateAfterPrivacyConsent() ONLY after user accepts privacy policy.
+        app.activateAfterPrivacyConsent()
+        // Forward cold-start Deep Links AFTER activation (LynxHost.onNewIntent ignores pre-activate intents).
+        intent?.let { LynxHost.onNewIntent(this, it) }
+        app.openMainLynxPage(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        LynxHost.onNewIntent(this, intent)
+    }
+}
+`
+
   const permissions = new Set(['android.permission.INTERNET'])
   for (const feature of features) {
     for (const perm of ANDROID_PERMISSIONS_BY_FEATURE[feature] ?? []) {
@@ -213,6 +239,8 @@ ${permissionLines}
       'android/app/build.gradle.kts': buildGradleKts,
       [`android/app/src/main/java/${packageName.replace(/\./g, '/')}/MainApplication.kt`]:
         applicationKt,
+      [`android/app/src/main/java/${packageName.replace(/\./g, '/')}/MainActivity.kt`]:
+        mainActivityKt,
       'android/app/src/main/AndroidManifest.xml': androidManifestXml,
     },
   }
@@ -496,14 +524,14 @@ export const MCP_TOOLS = [
   {
     name: 'aloka_get_component_spec',
     description:
-      'Get exact props, events, imperative UIMethods, native subspec requirements, PrimJS pitfalls, and ready-to-paste TSX example for Aloka Lynx components (<Canvas>, <LynxMap>, <LynxMapMarker>, <markdown>, AreaChart, LineChart, BarChart, CandlestickChart, ScatterChart, PieChart, GlassCard/GlassSurface).',
+      'Get exact props, events, imperative UIMethods, native subspec requirements, PrimJS pitfalls, and ready-to-paste TSX examples for Aloka Lynx components (<Canvas>, <LynxMap>, <LynxMapMarker>, <markdown>, SVG Charts, GlassCard/GlassDock/GlassNavBar, LunaThemeProvider, StickToEnd), @aloka-lynx/bridge/react hooks, @aloka-lynx/testing, and routing guidance for official @lynx-js/lynx-ui standard primitives (Button, Input, Dialog, Sheet, Tabs, Switch, etc.).',
     inputSchema: {
       type: 'object',
       properties: {
         component: {
           type: 'string',
           description:
-            'Component or element name (e.g. "Canvas", "LynxMap", "LynxMapMarker", "markdown", "AreaChart", "LineChart", "BarChart", "CandlestickChart", "ScatterChart", "PieChart", "GlassCard", "GlassSurface").',
+            'Component, hook, testing API, or element name (e.g. "Canvas", "LynxMap", "LynxMapMarker", "markdown", "AreaChart", "PieChart", "GlassCard", "GlassDock", "GlassNavBar", "LunaThemeProvider", "StickToEnd", "@aloka-lynx/bridge/react", "@aloka-lynx/testing", "Button", "Dialog", "Tabs").',
         },
       },
       required: ['component'],
@@ -600,7 +628,7 @@ export const MCP_TOOLS = [
   {
     name: 'aloka_check_primjs_code',
     description:
-      'Statically lint ReactLynx TSX/TS source code for 8 high-frequency PrimJS 4.3 / Lynx 4.3 runtime landmines (new URL, inline flex: 1, unguarded Android insets.top, <markdown animation-velocity <= 10>, window/document DOM access, rotated asymmetric <LynxMapMarker>, unshimmed ES2022 Object.hasOwn/.at/.replaceAll, and hardcoded API keys).',
+      'Statically lint ReactLynx TSX/TS source code for 11 high-frequency PrimJS 4.3 / Lynx 4.3 runtime landmines (new URL, inline flex: 1, unguarded Android insets.top, <markdown animation-velocity <= 10>, window/document DOM access, rotated asymmetric <LynxMapMarker>, unshimmed ES2022 Object.hasOwn/.at/.replaceAll, hardcoded API keys, disallowed @angularlynx/* or @blotch/* imports, unstyled headless @lynx-js/lynx-ui primitives, and KeyboardAwareRoot + keyboardBehavior=resize Android double-shift).',
     inputSchema: {
       type: 'object',
       properties: {

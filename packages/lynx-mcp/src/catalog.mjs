@@ -1645,6 +1645,388 @@ export function ProfileSummaryGlass() {
   )
 }`,
   },
+  {
+    component: 'LunaThemeProvider',
+    aliases: ['<LunaThemeProvider>', 'useLunaTheme', 'LunaThemeContext', 'luna-theme'],
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { LunaThemeProvider, useLunaTheme } from '@aloka-lynx/ui'",
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (reads lynx.__globalProps.theme & listens to lynxShellThemeChanged)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (reads lynx.__globalProps.theme & listens to lynxShellThemeChanged)",
+    },
+    props: [
+      { name: 'palette', type: "'luna' | 'lunaris'", required: false, default: "'luna'", description: 'Official @lynx-js/luna-styles palette family applied to the root <view>.' },
+      { name: 'defaultPreference', type: "'light' | 'dark' | 'system'", required: false, default: "'system'", description: 'Initial color scheme preference before user toggle.' },
+      { name: 'className', type: 'string', required: false, description: 'Extra CSS classes appended alongside `.luna-light` / `.luna-dark` / `.lunaris-light` / `.lunaris-dark`.' },
+      { name: 'style', type: 'Record<string, unknown>', required: false, description: 'Inline style object for the root wrapper <view> (avoid flex: 1 shorthand).' },
+      { name: 'children', type: 'ReactNode', required: true, description: 'Sub-tree inheriting Luna CSS variables and `useLunaTheme()` context.' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      'Import `@lynx-js/luna-styles/index.css` in your global stylesheet so `.luna-light` / `.luna-dark` / `.lunaris-light` / `.lunaris-dark` tokens resolve.',
+      'Subscribes to `GlobalEventEmitter` (`lynxShellThemeChanged`, `themeChanged`, `lynxShellLayoutChanged`) and syncs preference changes back to native `AngularLynxShellModule.setColorScheme` when available.',
+      'Zero runtime dependency on `@aloka-lynx/bridge` — safe to use standalone inside any `@aloka-lynx/ui` tree.',
+    ],
+    tsxExample: `import '@lynx-js/luna-styles/index.css'
+import { LunaThemeProvider, useLunaTheme } from '@aloka-lynx/ui'
+
+function ThemeBadge() {
+  const { scheme, isDark, setPreference } = useLunaTheme()
+  return (
+    <view
+      className="rounded-lg bg-surface p-4"
+      bindtap={() => setPreference(isDark ? 'light' : 'dark')}
+    >
+      <text className="text-content-primary">Current theme: {scheme}</text>
+    </view>
+  )
+}
+
+export function Root() {
+  return (
+    <LunaThemeProvider palette="luna" defaultPreference="system">
+      <ThemeBadge />
+    </LunaThemeProvider>
+  )
+}`,
+  },
+  {
+    component: 'StickToEnd',
+    aliases: ['<StickToEnd>', 'StickToEndHandle', 'stick-to-end'],
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { StickToEnd, type StickToEndHandle } from '@aloka-lynx/ui'",
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (built-in <scroll-view>)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (built-in <scroll-view>)",
+    },
+    props: [
+      { name: 'id', type: 'string', required: false, description: 'Optional explicit element id for the inner `<scroll-view>` (auto-generated when omitted).' },
+      { name: 'contentKey', type: 'string | number', required: false, description: 'Reactive key (e.g. streamed markdown length or message count) that triggers auto-scroll to end while pinned.' },
+      { name: 'pinThreshold', type: 'number', required: false, default: '48', description: 'Distance from bottom in px within which user scroll remains pinned.' },
+      { name: 'initialPinned', type: 'boolean', required: false, default: 'true', description: 'Whether the container starts pinned to the bottom.' },
+      { name: 'smoothFollow', type: 'boolean', required: false, default: 'false', description: 'Use smooth scroll animation when following streaming updates.' },
+      { name: 'onPinnedChange', type: '(pinned: boolean) => void', required: false, description: 'Fired whenever pinned state toggles between `true` and `false`.' },
+      { name: 'renderJumpToBottom', type: '(scrollToEnd: () => void) => ReactNode', required: false, description: 'Optional floating jump-to-bottom button rendered whenever the user scrolls up and unpins.' },
+      { name: 'className', type: 'string', required: false, description: 'CSS class for outer container.' },
+      { name: 'style', type: 'Record<string, unknown>', required: false, description: 'Outer container style (use flexGrow: 1, flexShrink: 1, flexBasis: "0%").' },
+      { name: 'children', type: 'ReactNode', required: true, description: 'Streaming chat messages or `<markdown>` content.' },
+    ],
+    events: [],
+    uiMethods: [
+      { name: 'scrollToEnd', signature: 'ref.current.scrollToEnd(animated?: boolean): void', description: 'Programmatically scrolls back to the bottom and re-pins auto-scroll.' },
+      { name: 'isPinned', signature: 'ref.current.isPinned(): boolean', description: 'Returns true if viewport is currently pinned to the trailing edge.' },
+    ],
+    primjsNotes: [
+      'Designed specifically for SSE streaming AI chat paired with native `<markdown animation-type="typewriter" animation-velocity={180} typewriter-dynamic-height={true} />`.',
+      'Respects user upward scroll so reading older messages is never interrupted; exposes `renderJumpToBottom` to re-pin on demand.',
+    ],
+    tsxExample: `import { useRef } from '@lynx-js/react'
+import { StickToEnd, type StickToEndHandle } from '@aloka-lynx/ui'
+
+export function ChatTimeline({ text, done }: { text: string; done: boolean }) {
+  const stickRef = useRef<StickToEndHandle>(null)
+  return (
+    <StickToEnd
+      ref={stickRef}
+      contentKey={text.length}
+      style={{ flexGrow: 1, flexShrink: 1, flexBasis: '0%' }}
+      renderJumpToBottom={(scrollToEnd) => (
+        <view className="rounded-full bg-primary px-3 py-1" bindtap={() => scrollToEnd()}>
+          <text className="text-primary-foreground">Jump to latest</text>
+        </view>
+      )}
+    >
+      <markdown content={text} content-complete={done} animation-type="typewriter" animation-velocity={180} />
+    </StickToEnd>
+  )
+}`,
+  },
+  {
+    component: 'GlassDock',
+    aliases: ['<GlassDock>', 'GlassDockItem', 'glass-dock'],
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { GlassDock, type GlassDockItem } from '@aloka-lynx/ui'",
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (adaptive translucent Material capsule surface)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (iOS 26+ native Liquid Glass capsule dock; iOS 15-25 frosted blur fallback)",
+    },
+    props: [
+      { name: 'items', type: 'readonly GlassDockItem[]', required: true, description: 'Dock tab items (`{ id: string; label: string; badge?: string | number; icon?: ReactNode }`).' },
+      { name: 'activeId', type: 'string', required: true, description: 'Currently selected dock item ID.' },
+      { name: 'onSelect', type: '(id: string) => void', required: true, description: 'Selection callback when a dock item is tapped.' },
+      { name: 'accessory', type: 'ReactNode', required: false, description: 'Optional trailing floating action accessory merged into the same `<GlassContainer>`.' },
+      { name: 'bottomInset', type: 'number', required: false, default: '0', description: 'Bottom safe-area inset in px (pass `useSafeArea().bottom`).' },
+      { name: 'style', type: 'Record<string, unknown>', required: false, description: 'Container style overrides.' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      'Feed `bottomInset={insets.bottom}` from `useSafeArea()` (`@aloka-lynx/bridge/react`) so the floating dock clears the iOS home indicator and Android gesture bar.',
+      'Uses concentric corner radii and degrades gracefully to translucent Material surfaces on Android to keep 60/120fps scrolling smooth.',
+    ],
+    tsxExample: `import { useState } from '@lynx-js/react'
+import { useSafeArea } from '@aloka-lynx/bridge/react'
+import { GlassDock } from '@aloka-lynx/ui'
+
+export function FloatingTabDock() {
+  const [activeId, setActiveId] = useState('home')
+  const insets = useSafeArea()
+  return (
+    <GlassDock
+      activeId={activeId}
+      onSelect={setActiveId}
+      bottomInset={insets.bottom}
+      items={[
+        { id: 'home', label: 'Home' },
+        { id: 'explore', label: 'Explore' },
+        { id: 'profile', label: 'Profile' },
+      ]}
+    />
+  )
+}`,
+  },
+  {
+    component: 'GlassNavBar',
+    aliases: ['<GlassNavBar>', 'glass-nav-bar'],
+    npmPackage: '@aloka-lynx/ui',
+    npmImport: "import { GlassNavBar } from '@aloka-lynx/ui'",
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (adaptive translucent Material top bar)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (iOS 26+ native Liquid Glass top bar; iOS 15-25 frosted blur fallback)",
+    },
+    props: [
+      { name: 'title', type: 'string', required: true, description: 'Primary navigation bar title.' },
+      { name: 'subtitle', type: 'string', required: false, description: 'Optional secondary subtitle rendered beneath title.' },
+      { name: 'leading', type: 'ReactNode', required: false, description: 'Optional leading slot (e.g. Back button calling `back()`).' },
+      { name: 'trailing', type: 'ReactNode', required: false, description: 'Optional trailing action slot.' },
+      { name: 'topInset', type: 'number', required: false, default: '0', description: 'Top safe-area inset in px — guard with `isAndroid && hasNativeNavBar ? 0 : insets.top`.' },
+      { name: 'tint', type: 'string', required: false, description: 'Optional glass tint color override.' },
+      { name: 'borderRadius', type: 'number', required: false, description: 'Optional floating bar corner radius in px.' },
+      { name: 'style', type: 'Record<string, unknown>', required: false, description: 'Container style overrides.' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      'On Android fullscreen pages (`hasNativeNavBar === false`), pass `topInset={insets.top}`; if a native Android nav bar is active (`hasNativeNavBar === true`), pass `topInset={0}` to avoid double top padding.',
+    ],
+    tsxExample: `import { back } from '@aloka-lynx/bridge'
+import { useSafeArea } from '@aloka-lynx/bridge/react'
+import { GlassNavBar } from '@aloka-lynx/ui'
+
+export function DetailsHeader() {
+  const gp = lynx.__globalProps ?? {}
+  const isAndroid = String(gp.os ?? '').toLowerCase() === 'android'
+  const hasNativeNavBar = Boolean(gp.hasNativeNavBar)
+  const insets = useSafeArea()
+  const topInset = isAndroid && hasNativeNavBar ? 0 : insets.top
+
+  return (
+    <GlassNavBar
+      title="Order Details"
+      subtitle="Live status"
+      topInset={topInset}
+      leading={<view bindtap={() => back()}><text>Back</text></view>}
+    />
+  )
+}`,
+  },
+  {
+    component: '@aloka-lynx/bridge/react',
+    aliases: [
+      'bridge/react',
+      'lynx-bridge/react',
+      'useTheme',
+      'useLocale',
+      'useViewport',
+      'useSafeArea',
+      'loadFont',
+      'prefetchResources',
+      'cancelResourcePrefetch',
+      'accessibility',
+      'accessibility.announce',
+    ],
+    npmPackage: '@aloka-lynx/bridge',
+    npmImport:
+      "import { useTheme, useLocale, useViewport, useSafeArea, loadFont, prefetchResources, accessibility } from '@aloka-lynx/bridge/react'",
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (+ lynx-capacitor-android for accessibility.announce via ScreenReader.speak)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (+ LynxCapacitorKit/Core for accessibility.announce)",
+    },
+    props: [
+      { name: 'useTheme(options?)', type: "(opts?: { defaultPreference?: 'light'|'dark'|'system'; palette?: 'luna'|'lunaris' }) => { scheme, preference, setPreference, isDark, palette, themeClass }", required: false, description: 'Reactive host dark/light theme hook synced with `lynx.__globalProps.theme`, `GlobalEventEmitter`, and `AngularLynxShellModule.setColorScheme`.' },
+      { name: 'useLocale()', type: '() => { locale, state, setLocale, isZh, isEn }', required: false, description: 'Reactive host locale hook wrapping `readInitialLocaleState`, `onLocaleChanged`, and `setLocale`.' },
+      { name: 'useViewport()', type: '() => ShellLayoutSnapshot', required: false, description: 'Reactive viewport dimensions, orientation, and safe area snapshot over `getShellLayoutFromGlobalProps` + `onLayoutChanged`.' },
+      { name: 'useSafeArea()', type: '() => SafeAreaInsets', required: false, description: 'Reactive `{ top, right, bottom, left }` safe-area insets derived from `useViewport()`.' },
+      { name: 'loadFont(familyName, url)', type: '(familyName: string, url: string) => Promise<void>', required: false, description: 'Promise wrapper over Lynx 4.3 `lynx.addFont`; resolves cleanly in Node/test environments.' },
+      { name: 'prefetchResources(uris, options?)', type: '(uris: readonly string[], options?: { awaitComplete?: boolean }) => Promise<{ code: number; msg?: string; details?: unknown }>', required: false, description: 'Promise wrapper over Lynx 4.3 `lynx.requestResourcePrefetch` (paired with `cancelResourcePrefetch`).' },
+      { name: 'accessibility.announce(message, options?)', type: '(message: string, options?: { language?: string }) => Promise<void>', required: false, description: 'Posts screen-reader announcement via 1.2.0 `LynxCapacitorModule` `ScreenReader.speak` (`announceForAccessibility` / `UIAccessibility.post(.announcement)`).' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      'The root `@aloka-lynx/bridge` entrypoint stays 100% React-free (also exports `loadFont`, `prefetchResources`, `accessibility`, `readInitialColorScheme`, `onThemeChanged`, `setHostColorScheme`, `getLunaThemeClass`); React hooks live exclusively in `@aloka-lynx/bridge/react`.',
+      'For exposure, intersection, debounce/throttle, scroll, or gesture hooks, use official `@lynx-js/react-use` and `@lynx-js/gesture-runtime` instead of duplicating utilities.',
+    ],
+    tsxExample: `import { useEffect } from '@lynx-js/react'
+import {
+  useTheme,
+  useLocale,
+  useViewport,
+  useSafeArea,
+  loadFont,
+  prefetchResources,
+  accessibility,
+} from '@aloka-lynx/bridge/react'
+
+export function AdaptiveHeader() {
+  const { scheme, themeClass, isDark, setPreference } = useTheme({ palette: 'luna' })
+  const { locale, isZh } = useLocale()
+  const viewport = useViewport()
+  const insets = useSafeArea()
+
+  useEffect(() => {
+    void loadFont('AlokaSans', 'https://cdn.example.com/fonts/aloka-sans.woff2')
+    void prefetchResources(['https://cdn.example.com/hero.webp'])
+  }, [])
+
+  return (
+    <view className={themeClass} style={{ paddingTop: \`\${insets.top}px\` }}>
+      <text>{isZh ? '当前主题' : 'Theme'}: {scheme} ({viewport.viewportWidth}px)</text>
+      <view
+        bindtap={() => {
+          const next = isDark ? 'light' : 'dark'
+          setPreference(next)
+          void accessibility.announce(\`Switched to \${next} mode\`)
+        }}
+      >
+        <text>Toggle ({locale})</text>
+      </view>
+    </view>
+  )
+}`,
+  },
+  {
+    component: '@aloka-lynx/testing',
+    aliases: [
+      'testing',
+      '@aloka-lynx/testing/vitest',
+      'installAlokaTestHost',
+      'resetAlokaTestHost',
+      'getAlokaTestHost',
+      'createAlokaVitestConfig',
+      'setupAlokaVitest',
+    ],
+    npmPackage: '@aloka-lynx/testing',
+    npmImport:
+      "import { installAlokaTestHost, resetAlokaTestHost } from '@aloka-lynx/testing'\nimport { createAlokaVitestConfig } from '@aloka-lynx/testing/vitest'",
+    nativeRequirements: {
+      android: 'Pure Node / Vitest devDependency — zero native runtime footprint',
+      ios: 'Pure Node / Vitest devDependency — zero native runtime footprint',
+    },
+    props: [
+      { name: 'installAlokaTestHost(options?)', type: '(options?: AlokaTestHostOptions) => AlokaTestHost', required: false, description: 'Non-destructively patches `globalThis.lynx` and `globalThis.NativeModules` with stateful fakes for `LynxShellModule` (route stack, KV storage, locale, theme/layout events), `LynxCapacitorModule` (40 domains / 146 methods), and 7 device fake suites covering all 38 `AngularLynx*` modules.' },
+      { name: 'resetAlokaTestHost()', type: '() => void', required: false, description: 'Restores clean host state between tests (`afterEach`).' },
+      { name: 'createAlokaVitestConfig(overrides?)', type: '(overrides?: UserConfig) => UserConfig', required: false, description: 'Exports from `@aloka-lynx/testing/vitest`; returns a Vitest 3 config pre-wired with `@lynx-js/react/testing-library` `vitestTestingLibraryPlugin`.' },
+      { name: 'setupAlokaVitest(options?)', type: '(options?: AlokaTestHostOptions) => void', required: false, description: 'Registers `beforeEach(installAlokaTestHost)` and `afterEach(resetAlokaTestHost)` automatically.' },
+      { name: 'host.devices', type: '{ accounts, connectivity, device, media, people, sensors, sharing, storage, web }', required: false, description: '7 ergonomic device fake suites + storage/web fakes covering all 38 `AngularLynx*` modules.' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      'CRITICAL VERSION PIN: MUST pin `vitest@^3.2.7` + `jsdom` in `web/package.json`! `@lynx-js/react/testing-library` relies on Vitest v3 internals (`vitest/environments`) and fails on Vitest v4/v5.',
+      'Non-destructive patching preserves `@lynx-js/testing-environment` dual-thread PAPI globals when running ReactLynx component tests.',
+    ],
+    tsxExample: `// web/vitest.config.ts
+import { createAlokaVitestConfig } from '@aloka-lynx/testing/vitest'
+export default createAlokaVitestConfig()
+
+// web/src/__tests__/App.test.tsx
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { render, fireEvent } from '@lynx-js/react/testing-library'
+import { installAlokaTestHost, resetAlokaTestHost } from '@aloka-lynx/testing'
+import { App } from '../App'
+
+describe('App', () => {
+  beforeEach(() => { installAlokaTestHost({ os: 'ios', theme: 'Light' }) })
+  afterEach(() => { resetAlokaTestHost() })
+
+  it('navigates to details bundle', () => {
+    const host = installAlokaTestHost()
+    const { getByText } = render(<App />)
+    fireEvent.tap(getByText('Open Details'))
+    expect(host.shell.getStack().some((r) => r.url.includes('details.lynx.bundle'))).toBe(true)
+  })
+})`,
+  },
+  {
+    component: 'LynxUIStandardComponents',
+    aliases: [
+      'Button',
+      'Input',
+      'TextArea',
+      'Dialog',
+      'Sheet',
+      'Popover',
+      'Tooltip',
+      'Toast',
+      'Switch',
+      'Checkbox',
+      'RadioGroup',
+      'Slider',
+      'Tabs',
+      'TabGroup',
+      'Form',
+      'FeedList',
+      'ScrollCoordinator',
+      'Swiper',
+      'ViewPager',
+    ],
+    npmPackage: '@lynx-js/lynx-ui',
+    npmImport:
+      "import { Button, Input, TextArea, Dialog, DialogContent, Sheet, SheetContent, Switch, Checkbox, Slider, TabGroup, FormRoot } from '@lynx-js/lynx-ui'",
+    architectureLayer:
+      'Layer 1 (Standard UI Primitives): Official @lynx-js/lynx-ui (headless) + @lynx-js/luna-styles + Tailwind v3 (@lynx-js/tailwind-preset, @lynx-js/luna-tailwind) + local web/src/components/ui/ wrappers',
+    recommendedSkill: '@lynx-js/skill-lynx-ui',
+    nativeRequirements: {
+      android: 'implementation("com.aloka.lynx:lynx-shell-android") (Lynx 4.3.0 + all 11 XElements already register 16/16 tags needed by @lynx-js/lynx-ui)',
+      ios: "pod 'LynxShellKit', '~> 1.2.0', :subspecs => ['Core'] (Lynx 4.3.0 + all 11 XElements already register 16/16 tags needed by @lynx-js/lynx-ui)",
+    },
+    props: [
+      { name: 'className', type: 'string', required: true, description: 'REQUIRED for visible styling: `@lynx-js/lynx-ui` primitives are 100% headless (0 bundled component CSS) — style them with Tailwind v3 + `@lynx-js/luna-styles` utility classes or local `web/src/components/ui/` wrappers.' },
+      { name: 'style', type: 'Record<string, unknown>', required: false, description: 'Optional inline Lynx styles (never use numeric `flex: 1` shorthand).' },
+    ],
+    events: [],
+    uiMethods: [],
+    primjsNotes: [
+      '2-LAYER UI ARCHITECTURE: Use official `@lynx-js/lynx-ui` (headless) + `@lynx-js/luna-styles` + Tailwind v3 (`tailwindcss@^3.4.17`, `@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind`) + local `web/src/components/ui/` wrappers for standard UI components (Button, Input, TextArea, Dialog, Sheet, Popover, Tooltip, Toast, Switch, Checkbox, RadioGroup, Slider, Tabs/TabGroup, Form, FeedList, ScrollCoordinator, Swiper, ViewPager). Consult official `@lynx-js/skill-lynx-ui` for full primitive props.',
+      'Use `@aloka-lynx/ui` ONLY for non-overlapping Aloka components: 6 pure-SVG Charts, adaptive Liquid Glass (`GlassCard`/`GlassContainer`/`GlassPillBar`/`GlassDock`/`GlassNavBar`), `LunaThemeProvider`, and `StickToEnd`.',
+      'NEVER install Tailwind v4 (breaks `@lynx-js/tailwind-preset` and `@lynx-js/luna-tailwind`), NEVER import `@angularlynx/*` or `@blotch/*`, ALWAYS enable `enableNewGesture: true` in `web/lynx.config.ts` and include `@types/react`.',
+      'ANDROID KEYBOARD RULE: When using `KeyboardAwareRoot`, do NOT pass `?keyboardBehavior=resize` on Android fullscreen pages (causes 2x double-shift).',
+    ],
+    tsxExample: `// web/src/components/ui/Button.tsx — local Luna + Tailwind v3 wrapper over headless @lynx-js/lynx-ui
+import { Button as LynxButton } from '@lynx-js/lynx-ui'
+import type { ReactNode } from '@lynx-js/react'
+
+export function Button({
+  children,
+  onTap,
+  className = '',
+}: {
+  children: ReactNode
+  onTap?: () => void
+  className?: string
+}) {
+  return (
+    <LynxButton
+      className={\`rounded-lg bg-primary px-4 py-2.5 ui-active:opacity-80 ui-disabled:opacity-40 \${className}\`}
+      bindtap={onTap}
+    >
+      <text className="text-sm font-semibold text-primary-foreground">{children}</text>
+    </LynxButton>
+  )
+}`,
+  },
 ]
 
 /**
@@ -1692,6 +2074,15 @@ Unless \`@aloka-lynx/ui\` (\`installPrimJsChartCompat()\`) is imported at entry,
 
 ## 8. Zero Hardcoded API Keys (\`security-hardcoded-api-key\`)
 Never hardcode AMap API keys or OAuth/OTA tokens in TSX, \`AndroidManifest.xml\`, or \`AppDelegate.swift\`. Inject via \`AMAP_API_KEY\` environment variable / \`local.properties\` → \`BuildConfig.AMAP_API_KEY\` / \`Info.plist\`.
+
+## 9. Never Import \`@angularlynx/*\` or \`@blotch/*\` (\`no-angularlynx-imports\`)
+Use \`@aloka-lynx/*\` for Aloka runtime/charts/glass/testing and official \`@lynx-js/lynx-ui\` + \`@lynx-js/luna-styles\` for standard UI primitives.
+
+## 10. Always Style Headless \`@lynx-js/lynx-ui\` Primitives (\`lynx-ui-headless-unstyled\`)
+\`@lynx-js/lynx-ui\` components (\`<Button>\`, \`<Switch>\`, \`<Checkbox>\`, \`<DialogContent>\`, \`<SheetContent>\`, \`<Input>\`, \`<Slider>\`) ship 0 default CSS. Always apply Tailwind v3 + Luna \`className\` or explicit \`style\`, or wrap in \`web/src/components/ui/\`.
+
+## 11. Never Combine \`KeyboardAwareRoot\` with \`keyboardBehavior=resize\` on Android (\`keyboard-aware-double-shift\`)
+On Android fullscreen \`LynxShellActivity\` pages, \`?keyboardBehavior=resize\` applies native \`imeBottom\` padding while \`KeyboardAwareRoot\` also translates by \`keyboardHeight\`, causing 2x double-shift. Keep default \`system\` or \`keyboardBehavior=nothing\` on \`KeyboardAwareRoot\` pages.
 `
 
 /**
@@ -1699,26 +2090,35 @@ Never hardcode AMap API keys or OAuth/OTA tokens in TSX, \`AndroidManifest.xml\`
  */
 export const BUILTIN_LLMS_TXT = `# Aloka Lynx (com.aloka.lynx v1.2.0)
 
-> Enterprise dual-platform (Android + iOS) Lynx 4.3 / PrimJS 4.3 host SDK, modular privacy-compliant capabilities suite (38 AngularLynx* modules + 40-domain / 146-method LynxCapacitor), native AMap & ANGLE WebGL2 elements, OTA Store v3, and AI-native CLI/MCP tooling.
+> Enterprise dual-platform (Android + iOS) Lynx 4.3 / PrimJS 4.3 host SDK, modular privacy-compliant capabilities suite (38 AngularLynx* modules + 40-domain / 146-method LynxCapacitor), 2-layer ReactLynx UI architecture (official @lynx-js/lynx-ui + @aloka-lynx/ui), native AMap & ANGLE WebGL2 elements, OTA Store v3, Vitest 3 testing fakes (@aloka-lynx/testing), and AI-native CLI/MCP tooling.
 
 ## Core Architecture & Lifecycle
 - Engine baseline: Lynx 4.3.0 + PrimJS 4.3.0; Android \`minSdk = 26\`, \`compileSdk = 36\`, JVM 17; iOS \`14.0+\` static linkage (\`use_frameworks! :linkage => :static\`).
 - Two-stage privacy compliance (\`LynxHost\`):
   1. \`LynxHost.prepare\` (before consent): pure in-memory config, 0 I/O, 0 network, 0 ANDROID_ID, 0 AMap init.
   2. \`LynxHost.activate(consent)\` (after consent): thread-safe idempotent activation via \`ServiceLoader\` (Android) / \`NSClassFromString\` (iOS).
+- Deep Link forwarding: Android \`MainActivity\` calls \`LynxHost.onNewIntent(this, intent)\` after activation; iOS \`AppDelegate\` calls \`LynxHost.handleOpenURL(url)\`.
 - Version contract: all \`@aloka-lynx/*\` (\`^1.2.0\`) declare \`peerNativeSdk: ">=1.2.0 <2.0.0"\` aligned with \`com.aloka.lynx:lynx-bom:1.2.0\` and CocoaPods \`~> 1.2.0\`.
+
+## 2-Layer UI Architecture
+- **Layer 1 (Standard UI Primitives)**: Official \`@lynx-js/lynx-ui\` (100% headless) + \`@lynx-js/luna-styles\` + Tailwind CSS v3 (\`tailwindcss@^3.4.17\`, \`@lynx-js/tailwind-preset\`, \`@lynx-js/luna-tailwind\` — NEVER Tailwind v4!) + local \`web/src/components/ui/\` wrappers + \`enableNewGesture: true\` + \`@types/react\`. Pair with official \`@lynx-js/skill-lynx-ui\`.
+- **Layer 2 (Aloka Value-Add UI)**: \`@aloka-lynx/ui\` for 6 pure-SVG Charts (\`AreaChart\`, \`LineChart\`, \`BarChart\`, \`CandlestickChart\`, \`ScatterChart\`, \`PieChart\`), Liquid Glass (\`GlassCard\`/\`GlassSurface\`, \`GlassContainer\`, \`GlassPillBar\`, \`GlassDock\`, \`GlassNavBar\`), \`LunaThemeProvider\`, and \`StickToEnd\`.
+- **Android Keyboard Rule**: Never combine \`KeyboardAwareRoot\` with \`?keyboardBehavior=resize\` on Android fullscreen pages (causes 2x double-shift).
 
 ## Packages & Modules
 - \`@aloka-lynx/bridge\`: \`LynxShellModule\` (Router, Skyline transitions, OTA, SafeArea, Locale, Storage) + \`LynxCapacitorModule\` (40 domains / 146 methods) + \`assertNativeSdkCompatibility()\`.
+- \`@aloka-lynx/bridge/react\`: 7 thin runtime hooks/adapters — \`useTheme\`, \`useLocale\`, \`useViewport\`, \`useSafeArea\`, \`loadFont\`, \`prefetchResources\` (+\`cancelResourcePrefetch\`), \`accessibility.announce\`.
 - \`@aloka-lynx/web-standards\`: \`crypto\`, \`LynxWebSocket\`, \`LynxTextEncoder\`/\`Decoder\`, \`LynxReadableStream\`, \`streamFetch\`, \`LynxEventSource\`, \`parseHttpUrl\`.
 - \`@aloka-lynx/capabilities\`: Typed clients for all 38 \`AngularLynx*\` native modules.
 - \`@aloka-lynx/canvas\`: \`<Canvas>\`, synchronous MTS Canvas 2D & WebGL2 (\`AngularLynxWebGL\`), \`OffscreenCanvas\`, \`createThreeExternalBundleConfig()\`.
 - \`@aloka-lynx/map\`: \`<LynxMap>\`, \`<LynxMapMarker>\`, POI/route search, and native \`<markdown>\` JSX types.
-- \`@aloka-lynx/ui\`: Pure-SVG charts (\`AreaChart\`, \`LineChart\`, \`BarChart\`, \`CandlestickChart\`, \`ScatterChart\`, \`PieChart\`) + \`GlassCard\` / \`GlassSurface\` / \`GlassContainer\`.
+- \`@aloka-lynx/ui\`: Pure-SVG charts, Liquid Glass (\`GlassCard\`/\`GlassSurface\`/\`GlassContainer\`/\`GlassPillBar\`/\`GlassDock\`/\`GlassNavBar\`), \`LunaThemeProvider\`, and \`StickToEnd\`.
+- \`@aloka-lynx/testing\`: Vitest 3 (\`vitest@^3.2.7\`) test harness (\`installAlokaTestHost\`, \`resetAlokaTestHost\`, \`createAlokaVitestConfig\`, \`setupAlokaVitest\`) with stateful \`LynxShellModule\`, 40-domain Capacitor, and 7 device fake suites covering all 38 \`AngularLynx*\` modules.
 
 ## CLI & AI Tooling
 - \`npx create-aloka-lynx <dir> --package com.acme.app --features core,map,media --yes\`
-- \`npx @aloka-lynx/doctor --dir . --strict\`
+- \`npx @aloka-lynx/doctor --dir . --strict --check-ai\`
+- \`npx @aloka-lynx/skills install --dir . --agent all --with-mcp --with-lynx-ui\`
 - \`npx -y @aloka-lynx/mcp\` (Stdio MCP Server exposing 7 tools & 4 resources)
 `
 
@@ -1856,11 +2256,38 @@ export const DOC_SEARCH_INDEX = [
   {
     id: 'pkg-lynx-ui',
     category: 'Frontend Package',
-    title: '@aloka-lynx/ui — Pure-SVG Charts (Area/Line/Bar/Candlestick/Scatter/Pie) & Liquid Glass UI',
+    title: '@aloka-lynx/ui — Pure-SVG Charts, Liquid Glass (GlassCard/GlassDock/GlassNavBar), LunaThemeProvider & StickToEnd',
     packageOrModule: '@aloka-lynx/ui',
-    keywords: ['ui', 'charts', 'svg', 'areachart', 'linechart', 'barchart', 'candlestickchart', 'scatterchart', 'piechart', 'glass', 'glasscard', 'glasssurface', 'glasscontainer', 'primjs-compat'],
-    summary: 'Pure-SVG interactive charts with automatic PrimJS ES2022 compatibility shims plus adaptive iOS 26+ Liquid Glass / Android Material tonal surfaces.',
-    snippet: `import { AreaChart, LineChart, BarChart, PieChart, GlassCard, GlassContainer } from '@aloka-lynx/ui'`,
+    keywords: ['ui', 'charts', 'svg', 'areachart', 'linechart', 'barchart', 'candlestickchart', 'scatterchart', 'piechart', 'glass', 'glasscard', 'glasssurface', 'glasscontainer', 'glassdock', 'glassnavbar', 'lunathemeprovider', 'sticktoend', 'primjs-compat'],
+    summary: 'Pure-SVG interactive charts with automatic PrimJS ES2022 compatibility shims, adaptive iOS 26+ Liquid Glass / Android Material surfaces (GlassCard, GlassContainer, GlassPillBar, GlassDock, GlassNavBar), LunaThemeProvider, and StickToEnd AI chat container.',
+    snippet: `import { AreaChart, PieChart, GlassCard, GlassDock, GlassNavBar, LunaThemeProvider, StickToEnd } from '@aloka-lynx/ui'`,
+  },
+  {
+    id: 'pkg-lynx-bridge-react',
+    category: 'Frontend Package',
+    title: '@aloka-lynx/bridge/react — 7 Thin Runtime Hooks (useTheme, useLocale, useViewport, useSafeArea, loadFont, prefetchResources, accessibility.announce)',
+    packageOrModule: '@aloka-lynx/bridge/react',
+    keywords: ['bridge', 'react', 'hooks', 'usetheme', 'uselocale', 'useviewport', 'usesafearea', 'loadfont', 'prefetchresources', 'accessibility', 'announce'],
+    summary: 'ReactLynx subpath exporting 7 thin host runtime adapters while keeping @aloka-lynx/bridge root 100% React-free.',
+    snippet: `import { useTheme, useLocale, useViewport, useSafeArea, loadFont, prefetchResources, accessibility } from '@aloka-lynx/bridge/react'`,
+  },
+  {
+    id: 'pkg-lynx-testing',
+    category: 'Testing',
+    title: '@aloka-lynx/testing — Vitest 3 Harness & 7 Device Fake Suites for All 38 AngularLynx* Modules',
+    packageOrModule: '@aloka-lynx/testing',
+    keywords: ['testing', 'vitest', 'installalokatesthost', 'resetalokatesthost', 'createalokavitestconfig', 'fake', 'mock', 'jsdom', '3.2.7'],
+    summary: 'Zero-native Vitest v3.2.x test harness (installAlokaTestHost, resetAlokaTestHost, createAlokaVitestConfig) with stateful LynxShellModule, 40-domain Capacitor, and 7 device fake suites. Must pin vitest@^3.2.7.',
+    snippet: `import { installAlokaTestHost, resetAlokaTestHost } from '@aloka-lynx/testing'\nimport { createAlokaVitestConfig } from '@aloka-lynx/testing/vitest'`,
+  },
+  {
+    id: 'arch-2-layer-ui',
+    category: 'UI Architecture',
+    title: '2-Layer UI Architecture: Official @lynx-js/lynx-ui (Headless) + Luna + Tailwind v3.4 & @aloka-lynx/ui',
+    packageOrModule: '@lynx-js/lynx-ui',
+    keywords: ['lynx-ui', 'luna', 'luna-styles', 'tailwind', 'tailwindcss', 'enablenewgesture', 'button', 'dialog', 'sheet', 'tabs', 'switch', 'keyboardawareroot', 'keyboardbehavior', 'skill-lynx-ui'],
+    summary: 'Use official @lynx-js/lynx-ui + @lynx-js/luna-styles + tailwindcss@^3.4.17 (@lynx-js/tailwind-preset, @lynx-js/luna-tailwind) + web/src/components/ui/ wrappers + enableNewGesture: true for standard UI controls; use @aloka-lynx/ui for Charts, Liquid Glass, LunaThemeProvider, and StickToEnd.',
+    snippet: `// Pair with official @lynx-js/skill-lynx-ui; never install Tailwind v4 or import @angularlynx/*`,
   },
   {
     id: 'cli-create-aloka-lynx',

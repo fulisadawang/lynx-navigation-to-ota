@@ -1,6 +1,6 @@
 {
   "name": "@aloka-lynx/canvas",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Aloka Lynx Canvas runtime: <Canvas>, Canvas 2D, WebGL2, OffscreenCanvas, and Three.js main-thread external bundle config helper.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",

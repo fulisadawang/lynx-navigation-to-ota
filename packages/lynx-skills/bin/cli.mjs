@@ -15,7 +15,7 @@ function printHelp() {
 
 Usage:
   aloka-lynx-skills list [--json]
-  aloka-lynx-skills install [--dir <target>] [--agent ${SUPPORTED_AGENTS.join('|')}] [--with-mcp] [--json]
+  aloka-lynx-skills install [--dir <target>] [--agent ${SUPPORTED_AGENTS.join('|')}] [--with-mcp] [--with-lynx-ui] [--json]
 
 Commands:
   list                 List the 4 official Aloka Lynx skills and their trigger descriptions
@@ -25,6 +25,7 @@ Options:
   --dir <path>         Target project directory for install (default: current directory)
   --agent <name>       Target agent layout: ${SUPPORTED_AGENTS.join(', ')} (default: all)
   --with-mcp           Losslessly merge @aloka-lynx/mcp into .mcp.json / .cursor/mcp.json
+  --with-lynx-ui       Include companion guidance/metadata for pairing with official @lynx-js/skill-lynx-ui
   --json               Emit machine-readable JSON output
   -v, --version        Print CLI version
   -h, --help           Show this help message
@@ -37,6 +38,7 @@ export function parseCliArgs(argv) {
     dir: '.',
     agent: 'all',
     withMcp: false,
+    withLynxUi: false,
     json: false,
     help: false,
     version: false,
@@ -52,6 +54,8 @@ export function parseCliArgs(argv) {
       opts.json = true
     } else if (arg === '--with-mcp') {
       opts.withMcp = true
+    } else if (arg === '--with-lynx-ui') {
+      opts.withLynxUi = true
     } else if (arg === '--dir') {
       const val = argv[++i]
       if (!val) throw new Error('Missing value for --dir')
@@ -103,6 +107,7 @@ export function runCli(argv = process.argv.slice(2)) {
         dir: opts.dir,
         agent: opts.agent,
         withMcp: opts.withMcp,
+        withLynxUi: opts.withLynxUi,
       })
       if (opts.json) {
         console.log(JSON.stringify(result, null, 2))

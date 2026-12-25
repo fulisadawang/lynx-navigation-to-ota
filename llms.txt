@@ -1,6 +1,6 @@
 # Aloka Lynx (com.aloka.lynx v1.2.0)
 
-> Aloka Lynx (`com.aloka.lynx` `v1.2.0`) is a production cross-platform Lynx native host SDK (Lynx 4.3.0 + PrimJS 4.3.0 on Android & iOS; Lynx 4.2.0 + PrimJS 4.2.1 on HarmonyOS) featuring two-stage privacy-compliant `LynxHost.prepare`/`activate`, Android BOM + SPI plugin discovery, App Store `ITMS-90683`-safe modular CocoaPods Subspecs & SwiftPM, 6 `@aloka-lynx/*` frontend packages, 38 `AngularLynx*` native modules, 40-domain/146-method `LynxCapacitorModule`, native `<Canvas>`/`<LynxMap>`/`<LynxMapMarker>`/`<markdown>` elements, OTA Store v3, and built-in AI Agent Skills + MCP Server tooling.
+> Aloka Lynx (`com.aloka.lynx` `v1.2.0`) is a production cross-platform Lynx native host SDK (Lynx 4.3.0 + PrimJS 4.3.0 on Android & iOS; Lynx 4.2.0 + PrimJS 4.2.1 on HarmonyOS) featuring two-stage privacy-compliant `LynxHost.prepare`/`activate`, Android BOM + SPI plugin discovery, App Store `ITMS-90683`-safe modular CocoaPods Subspecs & SwiftPM, 2-layer ReactLynx UI architecture (official `@lynx-js/lynx-ui` + `@aloka-lynx/ui`), `@aloka-lynx/bridge/react` runtime hooks, `@aloka-lynx/testing` Vitest 3 fakes, 38 `AngularLynx*` native modules, 40-domain/146-method `LynxCapacitorModule`, native `<Canvas>`/`<LynxMap>`/`<LynxMapMarker>`/`<markdown>` elements, OTA Store v3, and built-in AI Agent Skills + MCP Server tooling.
 
 Engine baseline: Android `minSdk = 26`, `compileSdk = 36`, JVM `17`; iOS `14.0+`; frontend `@aloka-lynx/*` `^1.2.0` (`peerNativeSdk: ">=1.2.0 <2.0.0"`).
 
@@ -23,7 +23,7 @@ Engine baseline: Android `minSdk = 26`, `compileSdk = 36`, JVM `17`; iOS `14.0+`
 - [Native Capabilities Skill](skills/aloka-lynx-native-capabilities/SKILL.md): All 38 `AngularLynx*` modules, `@aloka-lynx/bridge` (`LynxShellModule` + 40-domain Capacitor), and `@aloka-lynx/map` (`<LynxMap>` + `<LynxMapMarker>`).
 - [OTA & Doctor Skill](skills/aloka-lynx-ota-and-doctor/SKILL.md): `@aloka-lynx/doctor --json` self-healing loop, in-app Debug `Doctor` tab, OTA Store v3 lifecycle, and App Store / privacy review compliance.
 - [Distributable Plugin Bundle](plugins/aloka-lynx/README.md): Antigravity & Claude Code plugin package bundling all 4 skills, rules, and `mcp_config.json`.
-- [Skills Installer CLI (@aloka-lynx/skills)](packages/lynx-skills/package.json): Zero-dependency installer (`npx @aloka-lynx/skills install --dir . --with-mcp`) with lossless `.mcp.json` merging.
+- [Skills Installer CLI (@aloka-lynx/skills)](packages/lynx-skills/package.json): Zero-dependency installer (`npx @aloka-lynx/skills install --dir . --with-mcp --with-lynx-ui`) with lossless `.mcp.json` merging and official `@lynx-js/skill-lynx-ui` pairing guidance.
 
 ## MCP Server
 
@@ -54,14 +54,17 @@ Engine baseline: Android `minSdk = 26`, `compileSdk = 36`, JVM `17`; iOS `14.0+`
 - [iOS Capacitor Module Rules](ios/LynxCapacitorKit/AGENTS.md): Submodule boundaries for `ios/LynxCapacitorKit`.
 - [iOS Host README](ios/README.md): CocoaPods, Xcode, and Sample setup.
 
-## Frontend @aloka-lynx/* Packages
+## Frontend @aloka-lynx/* Packages & 2-Layer UI Architecture
 
-- [@aloka-lynx/bridge](packages/lynx-bridge/src/index.ts): `LynxShellModule` navigation/transitions/OTA/storage/media/locale/layout, `LynxCapacitorModule` (40 domains / 146 methods), and `assertNativeSdkCompatibility()`.
+- **2-Layer UI Architecture**: Use official `@lynx-js/lynx-ui` (100% headless standard primitives: `Button`, `Input`, `Dialog`, `Sheet`, `Tabs`, `Switch`, `Toast`, `Slider`, `FeedList`, `Swiper`, `KeyboardAwareRoot`) + `@lynx-js/luna-styles` + Tailwind CSS v3 (`tailwindcss@^3.4.17`, `@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind`, **never Tailwind v4**) + local `web/src/components/ui/` wrappers + `enableNewGesture: true` + `@types/react` (pair with official `@lynx-js/skill-lynx-ui`). Use `@aloka-lynx/ui` for non-overlapping Aloka components (Charts, Liquid Glass, `LunaThemeProvider`, `StickToEnd`).
+- [@aloka-lynx/bridge](packages/lynx-bridge/src/index.ts): React-free `LynxShellModule` navigation/transitions/OTA/storage/media/locale/layout, `LynxCapacitorModule` (40 domains / 146 methods), and `assertNativeSdkCompatibility()`.
+- [@aloka-lynx/bridge/react](packages/lynx-bridge/src/react.ts): 7 thin ReactLynx runtime hooks/adapters — `useTheme`, `useLocale`, `useViewport`, `useSafeArea`, `loadFont`, `prefetchResources` (+ `cancelResourcePrefetch`), and `accessibility.announce`.
 - [@aloka-lynx/web-standards](packages/lynx-web-standards/src/index.ts): PrimJS Web Standards polyfills (`crypto`, `LynxWebSocket`, `LynxTextEncoder`/`LynxTextDecoder`, `LynxReadableStream`, `streamFetch`, `LynxEventSource`, `LynxBlob`, `structuredClone`).
 - [@aloka-lynx/capabilities](packages/lynx-capabilities/src/index.ts): Typed clients for all 38 `AngularLynx*` native modules and `probeRegisteredModules()` / `getLynxCapacitorCapabilitySummary()`.
 - [@aloka-lynx/canvas](packages/lynx-canvas/src/index.ts): `<Canvas>`, Canvas 2D, WebGL2, `OffscreenCanvas`, `LynxVideoElement`, and `createThreeExternalBundleConfig()`.
 - [@aloka-lynx/map](packages/lynx-map/src/index.ts): `<LynxMap>`, `<LynxMapMarker>`, camera/marker UIMethods, AMap search, and location helpers.
-- [@aloka-lynx/ui](packages/lynx-ui/src/index.ts): 6 pure-SVG charts (`AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart` + `primjs-compat`) and Liquid Glass (`GlassCard`/`GlassSurface`, `GlassContainer`, `GlassPillBar`).
+- [@aloka-lynx/ui](packages/lynx-ui/src/index.ts): 6 pure-SVG charts (`AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart` + `primjs-compat`), Liquid Glass (`GlassCard`/`GlassSurface`, `GlassContainer`, `GlassPillBar`, `GlassDock`, `GlassNavBar`), `LunaThemeProvider` (`useLunaTheme`), and `StickToEnd`.
+- [@aloka-lynx/testing](packages/lynx-testing/src/index.ts): Vitest 3 (`vitest@^3.2.7`) test harness (`installAlokaTestHost`, `resetAlokaTestHost`, `createAlokaVitestConfig`, `setupAlokaVitest`) with stateful `LynxShellModule`, 40-domain Capacitor, and 7 device fake suites covering all 38 `AngularLynx*` modules.
 
 ## Native Elements (<Canvas>, <LynxMapMarker>, <markdown>)
 

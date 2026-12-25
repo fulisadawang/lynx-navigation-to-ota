@@ -136,7 +136,8 @@ class LynxHostConfig.Builder {
 ```
 
 ### 2.4 Android Host Rules
-- `LynxShellActivity` defaults to `android:exported="false"`. Never set `exported="true"` directly; validate external DeepLinks in a host router Activity and forward to `LynxHost.open(...)`.
+- `LynxShellActivity` defaults to `android:exported="false"`. Never set `exported="true"` directly; validate external DeepLinks in a host router Activity and forward via `LynxHost.onNewIntent(this, intent)` **after** `LynxHost.activate(...)` (both in `onCreate` and `onNewIntent`).
+- Never set `android:windowSoftInputMode="adjustResize"` on a trampoline `MainActivity` (no-op) and never combine `?keyboardBehavior=resize` with `@lynx-js/lynx-ui` `KeyboardAwareRoot` on fullscreen `LynxShellActivity` pages (causes 2x double-shift).
 - Never hardcode AMap keys or OTA tokens in `AndroidManifest.xml` or committed source; pass at runtime via `BuildConfig` or secure config inside `LynxHost.prepare`.
 
 ---
@@ -251,19 +252,31 @@ public final class LynxHost: NSObject {
 
 ---
 
-## 4. Frontend `@aloka-lynx/*` Packages (`^1.2.0`)
+## 4. Frontend `@aloka-lynx/*` Packages (`^1.2.0`) & 2-Layer UI Architecture
 
-All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
+All frontend `@aloka-lynx/*` packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 
-### 4.1 `@aloka-lynx/bridge`
-- **Navigation & Transitions**: `navigate(req, cb?)`, `navigateWithPreset(req, cb?)` (presets: `'fade' | 'slide' | 'up' | 'upwards' | 'zoom' | 'modal' | 'bottomSheet' | 'heroSheet' | 'cupertinoModal' | 'cupertinoModalInside' | 'modalNavigation' | 'shared' | 'container' | 'none'`), `navigateSharedElement`, `navigateSharedElements`, `navigateOpenContainer`, `shareElementSelector(key)`, `open(req, cb?)`, `close(cb?)`, `back(delta?, opts?, cb?)`, `popTo(routeKey, opts?, cb?)`, `closeAll(opts?, cb?)`, `reLaunch(opts?, cb?)`, `redirect(req, cb?)`, `getNavigationState(cb)`, `setBackGestureEnabled(enabled, cb?)`, `closeWithResult(result, cb?)`, `consumeNavigationResult(cb)`, `prepareRoute(req, cb)`, `cancelPreparedRoute(token, cb?)`, `markTransitionReady(txId, cb?)`, `getTransitionState(cb)`, `onRouteDone(listener)`, `onTransitionSettled(listener)`.
-- **OTA & Host**: `configureBridgeOta({ otaAppId, directBundleNames })`, `markOtaHealthy()`, `deleteOtaBundles(lynxAppId)`, `deleteAllOtaBundles()`, `getAppInfo()`, `emitToNative(event, payload, cb?)`, `broadcast(event, payload, cb?)`, `sendToPage(pageId, event, payload, cb?)`, `reportBusinessEvent(group, name, attrs?)`.
-- **Storage**: `setItem({ key, data, biz? }, cb?)`, `getItem({ key, biz? }, cb)`, `removeItem(key, biz?)`, `clearStorage()`.
-- **Media**: `chooseMedia`, `uploadFile`, `uploadImage`, `downloadFile`, `saveDataURL`.
-- **Locale**: `readInitialLocaleState(gp?)`, `getLocale()`, `setLocale(selection)`, `onLocaleChanged(listener)`, `localeLabel(locale)`, `LOCALE_CHANGED_EVENT`.
-- **Layout / SafeArea**: `getSafeAreaInsetsFromGlobalProps(gp?)`, `getShellLayoutFromGlobalProps(gp?)`, `onLayoutChanged(listener)`, `LAYOUT_CHANGED_EVENT`.
-- **Capacitor Bridge**: `LYNX_CAPACITOR_CATALOG`, `LYNX_CAPACITOR_DOMAIN_COUNT` (40), `LYNX_CAPACITOR_METHOD_COUNT` (146), `callCapacitor(pluginId, methodName, options?)`, `capacitor.<Domain>.<method>(options?)`, `getCapacitorPlatform()`, `getCapacitorPluginHeaders()`, `getCapacitorCapabilityStatus()`, `onCapacitorEvent(listener)`.
-- **SDK Compatibility Guard**: `assertNativeSdkCompatibility({ nativeSdkVersion?, globalProps?, minVersion?, maxExclusiveMajor?, strict?, throwOnMismatch? })`, `satisfiesNativeSdkRange(version)`, `readHostSdkVersionFromGlobalProps(gp?)`, `NativeSdkCompatibilityError`.
+### 4.0 Two-Layer UI Architecture (Official `@lynx-js/lynx-ui` + `@aloka-lynx/ui`)
+- **Layer 1 — Standard UI Primitives (`@lynx-js/lynx-ui`)**: Use official `@lynx-js/lynx-ui` (100% headless: `Button`, `Input`, `TextArea`, `Dialog`, `Sheet`, `Popover`, `Tooltip`, `Toast`, `Switch`, `Checkbox`, `RadioGroup`, `Slider`, `Tabs`/`TabGroup`, `FormRoot`, `FeedList`, `ScrollCoordinator`, `Swiper`, `ViewPager`, `KeyboardAwareRoot`) + `@lynx-js/luna-styles` + Tailwind CSS v3 (`tailwindcss@^3.4.17`, `@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind` — **Tailwind v4 is incompatible!**) + local `web/src/components/ui/` styled wrappers + `enableNewGesture: true` in `web/lynx.config.ts` + `@types/react`. Consult official `@lynx-js/skill-lynx-ui` for full primitive props; never import `@angularlynx/*` or `@blotch/*`.
+- **Layer 2 — Aloka Value-Add UI (`@aloka-lynx/ui`)**: Pure-SVG Charts, Liquid Glass (`GlassCard`/`GlassSurface`, `GlassContainer`, `GlassPillBar`, `GlassDock`, `GlassNavBar`), `LunaThemeProvider`, and `StickToEnd`.
+
+### 4.1 `@aloka-lynx/bridge` & `@aloka-lynx/bridge/react`
+- **Root `@aloka-lynx/bridge` (100% React-free)**:
+  - **Navigation & Transitions**: `navigate(req, cb?)`, `navigateWithPreset(req, cb?)` (presets: `'fade' | 'slide' | 'up' | 'upwards' | 'zoom' | 'modal' | 'bottomSheet' | 'heroSheet' | 'cupertinoModal' | 'cupertinoModalInside' | 'modalNavigation' | 'shared' | 'container' | 'none'`), `navigateSharedElement`, `navigateSharedElements`, `navigateOpenContainer`, `shareElementSelector(key)`, `open(req, cb?)`, `close(cb?)`, `back(delta?, opts?, cb?)`, `popTo(routeKey, opts?, cb?)`, `closeAll(opts?, cb?)`, `reLaunch(opts?, cb?)`, `redirect(req, cb?)`, `getNavigationState(cb)`, `setBackGestureEnabled(enabled, cb?)`, `closeWithResult(result, cb?)`, `consumeNavigationResult(cb)`, `prepareRoute(req, cb)`, `cancelPreparedRoute(token, cb?)`, `markTransitionReady(txId, cb?)`, `getTransitionState(cb)`, `onRouteDone(listener)`, `onTransitionSettled(listener)`.
+  - **OTA & Host**: `configureBridgeOta({ otaAppId, directBundleNames })`, `markOtaHealthy()`, `deleteOtaBundles(lynxAppId)`, `deleteAllOtaBundles()`, `getAppInfo()`, `emitToNative(event, payload, cb?)`, `broadcast(event, payload, cb?)`, `sendToPage(pageId, event, payload, cb?)`, `reportBusinessEvent(group, name, attrs?)`.
+  - **Storage**: `setItem({ key, data, biz? }, cb?)`, `getItem({ key, biz? }, cb)`, `removeItem(key, biz?)`, `clearStorage()`.
+  - **Media**: `chooseMedia`, `uploadFile`, `uploadImage`, `downloadFile`, `saveDataURL`.
+  - **Locale**: `readInitialLocaleState(gp?)`, `getLocale()`, `setLocale(selection)`, `onLocaleChanged(listener)`, `localeLabel(locale)`, `LOCALE_CHANGED_EVENT`.
+  - **Layout / SafeArea**: `getSafeAreaInsetsFromGlobalProps(gp?)`, `getShellLayoutFromGlobalProps(gp?)`, `onLayoutChanged(listener)`, `LAYOUT_CHANGED_EVENT`.
+  - **Theme & Resources**: `readInitialColorScheme(gp?)`, `setHostColorScheme(pref)`, `onThemeChanged(listener)`, `getLunaThemeClass(palette, scheme)`, `loadFont(familyName, url)`, `prefetchResources(uris, opts?)`, `cancelResourcePrefetch(uris)`, `accessibility.announce(message, opts?)`.
+  - **Capacitor Bridge**: `LYNX_CAPACITOR_CATALOG`, `LYNX_CAPACITOR_DOMAIN_COUNT` (40), `LYNX_CAPACITOR_METHOD_COUNT` (146), `callCapacitor(pluginId, methodName, options?)`, `capacitor.<Domain>.<method>(options?)`, `getCapacitorPlatform()`, `getCapacitorPluginHeaders()`, `getCapacitorCapabilityStatus()`, `onCapacitorEvent(listener)`.
+  - **SDK Compatibility Guard**: `assertNativeSdkCompatibility({ nativeSdkVersion?, globalProps?, minVersion?, maxExclusiveMajor?, strict?, throwOnMismatch? })`, `satisfiesNativeSdkRange(version)`, `readHostSdkVersionFromGlobalProps(gp?)`, `NativeSdkCompatibilityError`.
+- **`@aloka-lynx/bridge/react` (7 Thin Runtime Hooks/Adapters)**:
+  - `useTheme({ defaultPreference?, palette? })` → `{ scheme, preference, setPreference, isDark, palette, themeClass }`
+  - `useLocale()` → `{ locale, state, setLocale, isZh, isEn }`
+  - `useViewport()` → `ShellLayoutSnapshot`
+  - `useSafeArea()` → `SafeAreaInsets`
+  - `loadFont(familyName, url)` / `prefetchResources(uris, opts?)` (+ `cancelResourcePrefetch`) / `accessibility.announce(message, opts?)`
 
 ### 4.2 `@aloka-lynx/web-standards`
 - One-call installer: `installWebStandards(target = globalThis, { force?: boolean })`.
@@ -293,7 +306,13 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
 ### 4.6 `@aloka-lynx/ui`
 - Auto-imports `primjs-compat` (`installPrimJsChartCompat()` polyfilling `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll`).
 - 6 Pure-SVG Charts: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`, plus `ChartSurface`, `tooltip`, `createChartTheme`, `resolveChartColorScheme`, `createChartFocusModel`, `zoomWindow`, `panWindow`.
-- Adaptive Liquid Glass UI: `GlassCard` (alias `GlassSurface`), `GlassContainer`, `GlassPillBar`, `concentricRadius`, `resolveGlassDesign`, `readLynxPlatformSnapshot`.
+- Adaptive Liquid Glass UI: `GlassCard` (alias `GlassSurface`), `GlassContainer`, `GlassPillBar`, `GlassDock`, `GlassNavBar`, `concentricRadius`, `resolveGlassDesign`, `readLynxPlatformSnapshot`.
+- Theme & Chat Layout: `LunaThemeProvider` (`palette?: 'luna' | 'lunaris'`, `defaultPreference?: 'light' | 'dark' | 'system'`, `useLunaTheme()`, `LunaThemeContext`) and `StickToEnd` (`StickToEndHandle`: `scrollToEnd(animated?)`, `isPinned()`, `renderJumpToBottom`).
+
+### 4.7 `@aloka-lynx/testing` (`vitest@^3.2.7`)
+- Root exports (`@aloka-lynx/testing`): `installAlokaTestHost(options?)`, `resetAlokaTestHost()`, `getAlokaTestHost()`.
+- Vitest 3 config exports (`@aloka-lynx/testing/vitest`): `createAlokaVitestConfig(overrides?)`, `setupAlokaVitest(options?)`. **MUST pin `vitest@^3.2.7` + `jsdom`** (`@lynx-js/react/testing-library` breaks on Vitest v4/v5).
+- Stateful native fakes: `host.shell` (`LynxShellModule` route stack, KV storage, locale, theme/layout events), `host.capacitor` (all 40 domains / 146 methods including `ScreenReader.speak` `spokenMessages`), and `host.devices` (7 ergonomic device fake suites: `accounts`, `connectivity`, `device`, `media`, `people`, `sensors`, `sharing` + `storage` & `web`) covering all 38 `AngularLynx*` modules.
 
 ---
 
@@ -337,12 +356,17 @@ All 6 packages declare `"peerNativeSdk": ">=1.2.0 <2.0.0"`.
   - `pauseAnimation`
   - `resumeAnimation` (optional `params: { animationStep?: number }`)
 
-### 5.5 SVG Charts & Glass UI (`@aloka-lynx/ui`)
+### 5.5 SVG Charts, Liquid Glass, `LunaThemeProvider` & `StickToEnd` (`@aloka-lynx/ui`)
 - **Charts**: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`. Powered by pure SVG (`<svg>` XElement) with `ChartSurface`, `createChartTheme`, zoom/pan windows, and `primjs-compat`.
 - **Glass UI**:
   - `<GlassCard>` / `<GlassSurface>`: `blurMaterial?: 'ultra-thin' | 'thin' | 'regular' | 'thick' | 'chrome'`, `blurRadius?: string` (default `'24px'`), `variant?: 'regular' | 'clear'`, `borderRadius?: number`, `padding?: number`, `glassEffectId?: string`, `interactive?: boolean`, `tintColor?: string`, `appearance?: 'light' | 'dark'`, `glassOptions?: { android?: 'material' | 'glass' }`, `children?: ReactNode | (({ innerRadius }) => ReactNode)`.
   - `<GlassContainer>`: `spacing?: number` (default `12`, merges sibling Liquid Glass surfaces on iOS 26+).
   - `<GlassPillBar>`: `items: { id, label, badge? }[]`, `activeId`, `onChange`, `glassEffectId`, `outerRadius`, `inset`.
+  - `<GlassDock>`: `items: readonly GlassDockItem[]`, `activeId`, `onSelect`, `accessory?`, `bottomInset?`, `style?`.
+  - `<GlassNavBar>`: `title`, `subtitle?`, `leading?`, `trailing?`, `topInset?`, `tint?`, `borderRadius?`, `style?`.
+- **Theme & AI Chat Layout**:
+  - `<LunaThemeProvider>`: `palette?: 'luna' | 'lunaris'`, `defaultPreference?: 'light' | 'dark' | 'system'`, `className?`, `style?`, `children` (applies `.luna-light`/`.luna-dark`/`.lunaris-light`/`.lunaris-dark` and provides `useLunaTheme()`).
+  - `<StickToEnd>`: `ref: StickToEndHandle` (`scrollToEnd(animated?)`, `isPinned()`), `contentKey?`, `pinThreshold?`, `initialPinned?`, `smoothFollow?`, `onPinnedChange?`, `renderJumpToBottom?`, `children`.
 
 ---
 
@@ -459,23 +483,25 @@ npx create-aloka-lynx my-app \
 ```
 Supported `--features`: `core`, `map`, `webgl`, `media`, `location`, `biometrics`, `bluetooth`, `nfc`, `contacts`, `accounts`, `tracking`.
 
-### 8.2 `@aloka-lynx/doctor`
+### 8.2 `@aloka-lynx/doctor` (`v1.2.2`)
 ```bash
 npx @aloka-lynx/doctor --dir my-app --strict
 npx @aloka-lynx/doctor --dir my-app --strict --check-ai --json
 ```
 - `--json`: returns structured checks including `targetFile` and `fixSnippet` for automated AI remediation.
 - `--check-ai`: verifies `AGENTS.md`, `.mcp.json`, `.agents/skills`, and SDK version consistency.
+- Conditional Web checks (`@lynx-js/lynx-ui` & Vitest): `web-lynx-ui-styling` (fails on Tailwind v4, warns on missing Luna/Tailwind v3), `web-lynx-ui-gesture` (warns without `enableNewGesture: true`), `web-lynx-ui-types` (warns without `@types/react`), `web-vitest-version` (fails on Vitest v4+ with `@lynx-js/react`), and `android-keyboard-double-shift` (warns if `KeyboardAwareRoot` + `keyboardBehavior=resize` appear together in `web/src/**`).
 
-### 8.3 `@aloka-lynx/skills`
+### 8.3 `@aloka-lynx/skills` (`v1.2.2`)
 ```bash
 npx @aloka-lynx/skills list
-npx @aloka-lynx/skills install --dir . --agent all --with-mcp
+npx @aloka-lynx/skills install --dir . --agent all --with-mcp --with-lynx-ui
 # Or via universal skills CLI:
 npx skills add fulisadawang/lynx-navigation-to-ota
 ```
 - `--agent`: `all | cursor | claude | antigravity | codex`.
 - `--with-mcp`: installs/losslessly merges `.mcp.json` / `.cursor/mcp.json` without overwriting existing servers.
+- `--with-lynx-ui`: outputs companion guidance/metadata for pairing with official `@lynx-js/skill-lynx-ui`.
 
 ### 8.4 `@aloka-lynx/mcp` (Stdio MCP Server, JSON-RPC 2.0 `2024-11-05`)
 ```json
@@ -514,3 +540,6 @@ npx skills add fulisadawang/lynx-navigation-to-ota
 6. **Never use `rotate(45deg)` triangle pointers inside `<LynxMapMarker>`**: Causes Android offscreen software Canvas clipping/tearing artifacts. Keep `<LynxMapMarker>` children symmetric (`flatten={false}`) and invoke `refreshMarker()` after async state updates.
 7. **ES2021/ES2022 built-ins in PrimJS/QuickJS**: `Object.hasOwn`, `Array.prototype.at`, `String.prototype.at`, and `String.prototype.replaceAll` may be missing. Import `@aloka-lynx/ui` (auto-runs `installPrimJsChartCompat()`) or avoid unguarded usage.
 8. **Zero hardcoded secrets & thread isolation**: Never embed AMap keys, OTA tokens, or credentials in JSX/TS or native manifests. Mark background-only event handlers with `'background only'` and canvas/gesture handlers with `'main thread'` per `docs/lynx-threading-contract.md`.
+9. **Never import `@angularlynx/*` or `@blotch/*`** (`no-angularlynx-imports`): Use `@aloka-lynx/*` or official `@lynx-js/lynx-ui`.
+10. **Style headless `@lynx-js/lynx-ui` primitives** (`lynx-ui-headless-unstyled`): Always apply Tailwind v3 + Luna `className` or `style` (or local `web/src/components/ui/` wrappers) on `<Button>`, `<Switch>`, `<Checkbox>`, `<DialogContent>`, `<SheetContent>`, `<Input>`, `<Slider>`.
+11. **Never combine `KeyboardAwareRoot` with `keyboardBehavior=resize` on Android** (`keyboard-aware-double-shift`): Causes 2x double-shift on Android fullscreen `LynxShellActivity` pages.

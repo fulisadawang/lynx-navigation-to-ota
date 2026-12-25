@@ -105,15 +105,16 @@ Select only the features your app actually uses so unused binary engines (e.g., 
        }
    }
    ```
-3. **Open Local or OTA Pages**:
+3. **Open Local/OTA Pages, Deep Links & Keyboard Rule**:
    ```kotlin
-   // Embedded asset bundle or hybrid:// / lynxshell:// scheme
    LynxHost.open(activity, "assets://bundles/main.lynx.bundle")
-
-   // Remote OTA Store v3 bundle by appId + bundleName
    LynxHost.openOta(activity, lynxAppId = "10000001", bundleName = "home.lynx.bundle")
+   // In MainActivity AFTER LynxHost.activate(...), forward cold-start & warm-start Deep Links:
+   intent?.let { LynxHost.onNewIntent(this, it) }
+   // override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); LynxHost.onNewIntent(this, intent) }
    ```
-   - **Security Guardrail**: Never override `LynxShellActivity` with `android:exported="true"` in `AndroidManifest.xml`, and never hardcode literal API keys in Gradle/Manifest/Kotlin.
+   - **Security Guardrail**: Never set `android:exported="true"` on `LynxShellActivity`, and never hardcode literal API keys in Gradle/Manifest/Kotlin.
+   - **Android Keyboard Rule**: `MainActivity` is a launcher trampoline (`android:windowSoftInputMode="adjustResize"` on `MainActivity` is a no-op). `LynxShellActivity` manages IME via route param `keyboardBehavior`. Never combine `?keyboardBehavior=resize` with `@lynx-js/lynx-ui` `KeyboardAwareRoot` on fullscreen pages (causes 2x double-shift).
 
 For full `LynxHostConfig.Builder` options (`okHttpClientFactory`, `appHome`, `sessionExit`, custom `LynxPlugin` SPI), read [references/android-host.md](./references/android-host.md).
 
@@ -147,32 +148,18 @@ For full `LynxHostConfig.Builder` options (`okHttpClientFactory`, `appHome`, `se
 
    @main
    final class AppDelegate: UIResponder, UIApplicationDelegate {
-       func application(
-           _ application: UIApplication,
-           didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-       ) -> Bool {
+       func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
            LynxHost.prepare { config in
                config.amap(apiKey: Bundle.main.object(forInfoDictionaryKey: "AMAP_API_KEY") as? String)
                if let otaURL = URL(string: "https://ota.example.com") {
-                   config.configureOTA(
-                       apiBaseURL: otaURL,
-                       hostApp: "my-app",
-                       defaultLynxAppId: "10000001",
-                       environment: "PROD",
-                       clientToken: ProcessInfo.processInfo.environment["OTA_CLIENT_TOKEN"] ?? ""
-                   )
+                   config.configureOTA(apiBaseURL: otaURL, hostApp: "my-app", defaultLynxAppId: "10000001", environment: "PROD", clientToken: ProcessInfo.processInfo.environment["OTA_CLIENT_TOKEN"] ?? "")
                }
            }
-
-           if PrivacyStore.hasUserConsented {
-               LynxHost.activate(consent: .all) // or .standard (map=false) / .coreOnly
-           }
+           if PrivacyStore.hasUserConsented { LynxHost.activate(consent: .all) }
            return true
        }
-
        func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-           LynxHost.handleOpenURL(url)
-           return true
+           LynxHost.handleOpenURL(url); return true
        }
    }
    ```

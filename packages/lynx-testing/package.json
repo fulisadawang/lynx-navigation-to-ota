@@ -1,0 +1,69 @@
+{
+  "name": "@aloka-lynx/testing",
+  "version": "1.2.2",
+  "description": "Zero-flake unit & component testing toolkit for Aloka Lynx SDK: non-destructive test host, stateful LynxShellModule, 40-domain LynxCapacitorModule, all 38 AngularLynx* fakes, and Vitest 3 preset.",
+  "type": "module",
+  "peerNativeSdk": ">=1.2.0 <2.0.0",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "import": "./dist/vitest.js",
+      "default": "./dist/vitest.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulisadawang/lynx-navigation-to-ota.git",
+    "directory": "packages/lynx-testing"
+  },
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.100.0",
+    "@lynx-js/types": ">=4.0.0",
+    "vitest": "^3.2.7",
+    "jsdom": ">=24.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@lynx-js/react": {
+      "optional": true
+    },
+    "@lynx-js/types": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    },
+    "jsdom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@lynx-js/react": "0.130.0",
+    "@lynx-js/types": "4.4.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "jsdom": "26.0.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/testing.test.mjs"
+  },
+  "license": "Apache-2.0"
+}

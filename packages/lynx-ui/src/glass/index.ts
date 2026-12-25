@@ -1,4 +1,4 @@
-import './xelement-ext.d.ts'
+import type {} from './xelement-ext.js'
 
 export { concentricRadius } from './concentric-radius.js'
 
@@ -32,3 +32,14 @@ export {
   type GlassPillBarProps,
   type GlassPillItem,
 } from './GlassPillBar.js'
+
+export {
+  GlassNavBar,
+  type GlassNavBarProps,
+} from './GlassNavBar.js'
+
+export {
+  GlassDock,
+  type GlassDockItem,
+  type GlassDockProps,
+} from './GlassDock.js'

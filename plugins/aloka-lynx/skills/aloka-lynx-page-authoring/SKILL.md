@@ -25,12 +25,22 @@ ReactLynx pages run on **Lynx 4.3 + PrimJS (QuickJS-based) dual-thread runtime**
 | 4 | **Lazy Closure Lookup for Globals** | Top-level `const shell = NativeModules.LynxShellModule` at module load time | Resolve `(globalThis as { lynx?: ... }).lynx` and `(globalThis as { NativeModules?: ... }).NativeModules` lazily inside functions, or call `@aloka-lynx/bridge` / `@aloka-lynx/capabilities` helpers. |
 | 5 | **ES2022 Built-in Gap (`primjs-compat`)** | Calling `Object.hasOwn`, `arr.at(-1)`, or `str.replaceAll(...)` before polyfill on older QuickJS builds | Import `@aloka-lynx/ui` (auto-runs `installPrimJsChartCompat()`) or call `installPrimJsChartCompat()` + `installWebStandards()` at entry startup. |
 | 6 | **Intrinsic Lynx Elements & Dual-Thread Directives** | Using HTML `<div>`/`<span>`/`<button>` or passing non-serializable objects across MTS/BTS | Use `<view>`, `<text>`, `<scroll-view>`, `<image>`, `<input>`, `<svg>`, `<markdown>`, `<Canvas>`. Mark MTS handlers `'main thread'` and BTS handlers `'background only'`. |
+| 7 | **Android Keyboard Double-Shift & Forbidden Imports** | Combining `KeyboardAwareRoot` with `?keyboardBehavior=resize` (2x shift on Android fullscreen pages); importing `@angularlynx/*` or `@blotch/*`; installing Tailwind v4 | Keep default `system` or `keyboardBehavior=nothing` on `KeyboardAwareRoot` pages (use `?keyboardBehavior=resize` only on plain pages). Import only `@aloka-lynx/*` and `@lynx-js/lynx-ui` with `tailwindcss@^3.4.17`. |
 
 See [references/primjs-pitfalls.md](./references/primjs-pitfalls.md) for complete safe-area hooks, URL parsing snippets, and dual-thread rules.
 
 ---
 
-## 2. Native `<markdown>` Typewriter + SSE Streaming Chat
+## 2. Two-Layer UI Architecture, Runtime Hooks & Testing
+
+- **Layer 1 — Standard UI Primitives (`@lynx-js/lynx-ui`)**: Use official `@lynx-js/lynx-ui` (`Button`, `Input`, `TextArea`, `Dialog`, `Sheet`, `Popover`, `Tooltip`, `Toast`, `Switch`, `Checkbox`, `RadioGroup`, `Slider`, `TabGroup`, `FormRoot`, `FeedList`, `ScrollCoordinator`, `Swiper`, `ViewPager`, `KeyboardAwareRoot`) paired with `@lynx-js/luna-styles` + Tailwind v3 (`tailwindcss@^3.4.17`, `@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind` — **never Tailwind v4**). Because `@lynx-js/lynx-ui` is 100% headless (0 component CSS), style primitives in local `web/src/components/ui/` wrappers, enable `enableNewGesture: true` in `web/lynx.config.ts`, include `@types/react`, and consult official `@lynx-js/skill-lynx-ui`.
+- **Layer 2 — Aloka Value-Add UI (`@aloka-lynx/ui`)**: 6 pure-SVG Charts (`AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart`), adaptive Liquid Glass (`GlassSurface`/`GlassCard`, `GlassContainer`, `GlassPillBar`, `GlassDock`, `GlassNavBar`, `concentricRadius`), `<LunaThemeProvider>` (`useLunaTheme`, maps host dark/light to `.luna-light`/`.luna-dark`), and `<StickToEnd>` (auto-scroll container for streaming `<markdown>` AI chat).
+- **7 Thin Runtime Hooks (`@aloka-lynx/bridge/react`)**: Root `@aloka-lynx/bridge` stays 100% React-free; import ReactLynx hooks from `@aloka-lynx/bridge/react`: `useTheme`, `useLocale`, `useViewport`, `useSafeArea`, `loadFont`, `prefetchResources` (+ `cancelResourcePrefetch`), and `accessibility.announce` (backed by 1.2.0 `ScreenReader.speak`). Use `@lynx-js/react-use` and `@lynx-js/gesture-runtime` for general exposure/debounce/gesture hooks.
+- **Unit Testing (`@aloka-lynx/testing`)**: Pin **`vitest@^3.2.7`** + `jsdom` (Vitest v4+ breaks `@lynx-js/react/testing-library`). Configure `web/vitest.config.ts` with `createAlokaVitestConfig()` from `@aloka-lynx/testing/vitest` and call `installAlokaTestHost()` / `resetAlokaTestHost()` from `@aloka-lynx/testing` for stateful `LynxShellModule`, 40-domain Capacitor, and 7 device fake suites (`accounts`, `connectivity`, `device`, `media`, `people`, `sensors`, `sharing`) covering all 38 `AngularLynx*` modules.
+
+---
+
+## 3. Native `<markdown>` Typewriter + SSE Streaming Chat
 
 Lynx 4.3 ships a C++/native `<markdown>` XElement (`XElement/Markdown`) supporting smooth character-level typewriter streaming without JS layout thrashing. Pair it with `streamFetch` or `LynxEventSource` from `@aloka-lynx/web-standards`:
 
@@ -119,40 +129,32 @@ Key `<markdown>` attributes & UIMethods:
 
 ---
 
-## 3. `@aloka-lynx/ui`: 6 Vector SVG Charts & Adaptive Liquid Glass
+## 4. `@aloka-lynx/ui`: Charts, Liquid Glass, `LunaThemeProvider` & `StickToEnd`
 
-`@aloka-lynx/ui` automatically installs `primjs-compat` (`Object.hasOwn`, `Array/String.prototype.at`, `String.prototype.replaceAll`) and renders crisp native `<svg>` charts plus adaptive iOS/Android Glass surfaces:
-
-- **6 Pure-SVG Vector Charts**: `AreaChart`, `LineChart`, `BarChart`, `CandlestickChart`, `ScatterChart`, `PieChart` (backed by `ChartSurface`, `createChartTheme`, `zoomWindow`/`panWindow`, and native `getLynxTextMeasurer`).
-- **Adaptive Liquid Glass UI**: `GlassSurface` (alias of `GlassCard`), `GlassContainer`, `GlassPillBar`, and `concentricRadius(outerRadius, padding)` for optically concentric nested corners.
+`@aloka-lynx/ui` automatically installs `primjs-compat` (`Object.hasOwn`, `Array/String.prototype.at`, `String.prototype.replaceAll`) and renders crisp native `<svg>` charts, adaptive Liquid Glass (`GlassSurface`/`GlassCard`, `GlassContainer`, `GlassPillBar`, `GlassDock`, `GlassNavBar`), `<LunaThemeProvider>`, and `<StickToEnd>`:
 
 ```tsx
-import { AreaChart, concentricRadius, GlassPillBar, GlassSurface } from '@aloka-lynx/ui'
+import { AreaChart, concentricRadius, GlassDock, GlassNavBar, GlassSurface, LunaThemeProvider } from '@aloka-lynx/ui'
 
 export function MetricsPanel() {
-  const innerRadius = concentricRadius(24, 16) // 8px concentric inner radius
+  const innerRadius = concentricRadius(24, 16)
   return (
-    <GlassSurface variant="regular" cornerRadius={24} style={{ padding: '16px' }}>
-      <view style={{ borderRadius: `${innerRadius}px`, overflow: 'hidden' }}>
-        <AreaChart
-          width={320}
-          height={180}
-          series={[{ id: 'qps', label: 'QPS', data: [{ x: 1, y: 120 }, { x: 2, y: 195 }, { x: 3, y: 240 }] }]}
-        />
-      </view>
-      <GlassPillBar
-        activeId="1d"
-        items={[{ id: '1d', label: '24H' }, { id: '7d', label: '7D' }]}
-        onSelect={(id) => console.log('range', id)}
-      />
-    </GlassSurface>
+    <LunaThemeProvider palette="luna">
+      <GlassNavBar title="Metrics" />
+      <GlassSurface variant="regular" borderRadius={24} padding={16}>
+        <view style={{ borderRadius: `${innerRadius}px`, overflow: 'hidden' }}>
+          <AreaChart width={320} height={180} series={[{ id: 'qps', name: 'QPS', data: [{ x: 1, y: 120 }, { x: 2, y: 240 }] }]} />
+        </view>
+      </GlassSurface>
+      <GlassDock activeId="1d" items={[{ id: '1d', label: '24H' }, { id: '7d', label: '7D' }]} onSelect={() => {}} />
+    </LunaThemeProvider>
   )
 }
 ```
 
 ---
 
-## 4. `@aloka-lynx/canvas`: Canvas 2D, WebGL2, Three.js & Video-to-Canvas
+## 5. `@aloka-lynx/canvas`: Canvas 2D, WebGL2, Three.js & Video-to-Canvas
 
 `@aloka-lynx/canvas` drives the synchronous main-thread `AngularLynxWebGL` MTS module:
 - **Canvas 2D**: Always available in `LynxShellKit/Core` and `lynx-shell-android` (`wrapCanvas(ref).getContext('2d')`, `LynxPath2D`, `OffscreenCanvas`, `createImageBitmap`).

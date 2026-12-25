@@ -1,7 +1,7 @@
 {
   "name": "@aloka-lynx/ui",
-  "version": "1.2.1",
-  "description": "Aloka Lynx UI components: pure-SVG vector charts (Area/Line/Bar/Candlestick/Scatter/Pie + primjs-compat) and adaptive Liquid Glass surfaces (GlassSurface/GlassContainer).",
+  "version": "1.2.2",
+  "description": "Aloka Lynx UI components: pure-SVG vector charts (Area/Line/Bar/Candlestick/Scatter/Pie + primjs-compat), adaptive Liquid Glass surfaces (GlassSurface/GlassContainer/GlassNavBar/GlassDock), LunaThemeProvider, and StickToEnd streaming layout.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",
   "main": "./dist/index.js",
@@ -22,6 +22,16 @@
       "types": "./dist/glass/index.d.ts",
       "import": "./dist/glass/index.js",
       "default": "./dist/glass/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme/index.js",
+      "default": "./dist/theme/index.js"
+    },
+    "./layout": {
+      "types": "./dist/layout/index.d.ts",
+      "import": "./dist/layout/index.js",
+      "default": "./dist/layout/index.js"
     },
     "./primjs-compat": {
       "types": "./dist/charts/primjs-compat.d.ts",
@@ -65,8 +75,9 @@
     }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src",
+    "build": "rm -rf dist && tsc --noEmit false --declaration --declarationMap --sourceMap --outDir dist --rootDir src && cp src/glass/xelement-ext.d.ts dist/glass/xelement-ext.d.ts",
     "prepack": "npm run build",
+    "test": "node --test test/ui.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "license": "Apache-2.0"

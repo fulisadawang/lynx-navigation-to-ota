@@ -47,10 +47,10 @@ npx @aloka-lynx/doctor --dir my-app --strict --check-ai
 
 ## What Gets Generated
 
-- **`android/`**: Zero-token public Maven (`cdn.jsdelivr.net/gh/fulisadawang/lynx-navigation-to-ota@native-maven`), BOM `com.aloka.lynx:lynx-bom:1.2.0`, two-stage privacy-compliant `LynxHost.prepare()` / `LynxHost.activate()`, and minimal permissions.
-- **`ios/`**: Modular `Podfile` (`use_frameworks! :linkage => :static`), 1:1 `Info.plist` `NS*UsageDescription` keys (App Store `ITMS-90683` safe), `PrivacyInfo.xcprivacy`, and `LynxHost.prepare/activate` in `AppDelegate.swift`.
-- **`web/`**: ReactLynx + Rspeedy setup that compiles `main.lynx.bundle` and automatically syncs into both Android and iOS bundle folders.
-- **AI-Ready files** (enabled by default): `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/aloka-lynx.mdc`, `.mcp.json` (`@aloka-lynx/mcp`), and `.agents/skills/aloka-lynx/SKILL.md`.
+- **`android/`**: Zero-token public Maven (`cdn.jsdelivr.net/gh/fulisadawang/lynx-navigation-to-ota@native-maven`), BOM `com.aloka.lynx:lynx-bom:1.2.0`, two-stage privacy-compliant `LynxHost.prepare()` / `LynxHost.activate()`, Deep Link `<intent-filter>` (`aloka-<slug>://`) + `LynxHost.onNewIntent(this, intent)`, and minimal permissions.
+- **`ios/`**: Modular `Podfile` (`use_frameworks! :linkage => :static`), `CFBundleURLTypes` (`aloka-<slug>://`), 1:1 `Info.plist` `NS*UsageDescription` keys (App Store `ITMS-90683` safe), `PrivacyInfo.xcprivacy`, and `LynxHost.prepare/activate` + `LynxHost.handleOpenURL(url)` in `AppDelegate.swift`.
+- **`web/`**: ReactLynx 4.3 (`engineVersion: '4.3.0'`, `enableNewGesture: true`) + Rspeedy multi-entry (`main.lynx.bundle`, `details.lynx.bundle`) setup with `@lynx-js/lynx-ui`, `@lynx-js/luna-styles`, Tailwind CSS v3 (`@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind`), 8 local Luna-styled UI wrappers under `web/src/components/ui/`, `<LunaThemeProvider>`, `installWebStandards()`, `vitest@^3.2.7` + `@aloka-lynx/testing` starter test, and automatic native bundle syncing.
+- **AI-Ready files** (enabled by default): `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/aloka-lynx.mdc`, `.mcp.json` (`@aloka-lynx/mcp`), and `.agents/skills/aloka-lynx/SKILL.md` documenting the 2-layer UI architecture, Android keyboard double-shift rule, Deep Link scheme, and testing workflow.
 
 ## Documentation & Source
 

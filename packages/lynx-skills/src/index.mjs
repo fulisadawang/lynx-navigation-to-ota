@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const SKILLS_VERSION = '1.2.0'
+export const SKILLS_VERSION = '1.2.2'
 
 export const OFFICIAL_SKILL_NAMES = Object.freeze([
   'aloka-lynx-host-integration',
@@ -24,6 +24,33 @@ export const ALOKA_MCP_SERVER_NAME = 'aloka-lynx'
 export const ALOKA_MCP_SERVER_ENTRY = Object.freeze({
   command: 'npx',
   args: ['-y', '@aloka-lynx/mcp'],
+})
+
+export const LYNX_UI_SKILL_GUIDANCE = Object.freeze({
+  officialSkillPackage: '@lynx-js/skill-lynx-ui',
+  installCommand: 'npx skills add lynx-family/lynx-ui',
+  recommendedPackages: Object.freeze({
+    dependencies: Object.freeze([
+      '@lynx-js/lynx-ui@^3.146.0',
+      '@lynx-js/luna-styles@^0.2.3',
+      '@lynx-js/react-use@^0.2.2',
+      '@lynx-js/motion@^0.0.10',
+    ]),
+    devDependencies: Object.freeze([
+      'tailwindcss@^3.4.17',
+      '@lynx-js/tailwind-preset@^0.6.0',
+      '@lynx-js/luna-tailwind@^0.2.3',
+      'rsbuild-plugin-tailwindcss@^0.2.4',
+      '@types/react@^18.3.28',
+      'vitest@^3.2.7',
+      '@aloka-lynx/testing@^1.2.0',
+    ]),
+  }),
+  notes: Object.freeze([
+    'Pair Aloka Lynx skills with official @lynx-js/skill-lynx-ui for headless @lynx-js/lynx-ui primitives (Button, Input, Dialog, Sheet, Tabs, Switch, Toast, Slider, FeedList, Swiper).',
+    'Keep tailwindcss pinned to ^3.4.17 (Tailwind v4 is incompatible with @lynx-js/tailwind-preset and @lynx-js/luna-tailwind).',
+    'Enable enableNewGesture: true in web/lynx.config.ts and style headless primitives via Luna + Tailwind v3 wrappers in web/src/components/ui/.',
+  ]),
 })
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -200,10 +227,14 @@ alwaysApply: true
 2. **Modular Dependencies**:
    - Android (\`minSdk >= 26\`): \`implementation(platform("com.aloka.lynx:lynx-bom:1.2.0"))\` + \`lynx-shell-android\` / \`lynx-capacitor-android\`, optional \`lynx-map-android\`, and \`debugImplementation("com.aloka.lynx:lynx-debug-tool-android")\`. Never set \`LynxShellActivity\` to \`android:exported="true"\`.
    - iOS (\`14.0+\`): \`use_frameworks! :linkage => :static\`, \`OTHER_LDFLAGS = $(inherited) -ObjC\`, on-demand \`LynxShellKit\` (\`Core\`, \`WebGL\`, \`Map\`) and \`LynxCapacitorKit\` subspecs matched 1:1 with non-empty \`Info.plist\` \`NS*UsageDescription\` keys + \`PrivacyInfo.xcprivacy\`.
-3. **ReactLynx 4.3 & PrimJS**:
+3. **ReactLynx 4.3, 2-Layer UI & PrimJS**:
+   - **2-Layer UI Architecture**: Use official \`@lynx-js/lynx-ui\` (headless) + \`@lynx-js/luna-styles\` + \`tailwindcss@^3.4.17\` (\`@lynx-js/tailwind-preset\`, \`@lynx-js/luna-tailwind\`, NEVER Tailwind v4) + local \`web/src/components/ui/\` wrappers + \`enableNewGesture: true\` + \`@types/react\`. Use \`@aloka-lynx/ui\` for SVG Charts, Liquid Glass (\`GlassCard\`, \`GlassContainer\`, \`GlassPillBar\`, \`GlassDock\`, \`GlassNavBar\`), \`LunaThemeProvider\`, and \`StickToEnd\`. Never import \`@angularlynx/*\` or \`@blotch/*\`.
+   - **7 Thin Runtime Hooks (\`@aloka-lynx/bridge/react\`)**: \`useTheme\`, \`useLocale\`, \`useViewport\`, \`useSafeArea\`, \`loadFont\`, \`prefetchResources\`, \`accessibility.announce\`.
+   - **Testing (\`@aloka-lynx/testing\`)**: Pin \`vitest@^3.2.7\` + \`jsdom\` (Vitest v4+ breaks \`@lynx-js/react/testing-library\`).
+   - **Android Keyboard Rule**: Never combine \`KeyboardAwareRoot\` with \`?keyboardBehavior=resize\` on Android fullscreen pages (causes 2x double-shift).
    - Never call \`new URL(...)\`; use \`parseHttpUrl()\` from \`@aloka-lynx/web-standards\`.
    - Never use inline \`style={{ flex: 1 }}\`; expand to \`{ flexGrow: 1, flexShrink: 1, flexBasis: '0%' }\` or use a CSS class.
-   - Compute top safe area via \`topInset = isAndroid && hasNativeNavBar ? 0 : insets.top\` (\`getSafeAreaInsetsFromGlobalProps()\`).
+   - Compute top safe area via \`topInset = isAndroid && hasNativeNavBar ? 0 : insets.top\` (\`getSafeAreaInsetsFromGlobalProps()\` or \`useSafeArea()\`).
    - Look up \`lynx\` and \`NativeModules\` lazily inside functions via \`globalThis\`, or use \`@aloka-lynx/bridge\` / \`@aloka-lynx/capabilities\`.
    - For \`<LynxMapMarker>\`, keep \`flatten={false}\`, use a symmetric 4-border circular ring anchor (\`anchor={[0.5, 1]}\`), and call \`refreshMarker()\` on dynamic updates.
 4. **Doctor Gate**: Run \`npx @aloka-lynx/doctor --dir . --strict\` after host, dependency, manifest, or Podfile edits and resolve all FAIL/WARN items.
@@ -293,6 +324,7 @@ export function installSkills({
   dir = '.',
   agent = 'all',
   withMcp = false,
+  withLynxUi = false,
   sourceDir,
 } = {}) {
   const targetDir = path.resolve(dir)
@@ -364,6 +396,7 @@ export function installSkills({
     installedSkillDirs,
     ruleFiles,
     mcpFiles,
+    ...(withLynxUi ? { lynxUiGuidance: LYNX_UI_SKILL_GUIDANCE } : {}),
   }
 }
 
@@ -389,6 +422,15 @@ export function formatInstallReport(result) {
           : ''
       lines.push(`  + ${m.path}${preserved}`)
     }
+  }
+
+  if (result.lynxUiGuidance) {
+    lines.push(
+      '',
+      `Official Lynx UI Skill Pairing (${result.lynxUiGuidance.officialSkillPackage}):`,
+      `  • Install companion skill: ${result.lynxUiGuidance.installCommand}`,
+      ...result.lynxUiGuidance.notes.map((n) => `  • ${n}`),
+    )
   }
 
   return lines.join('\n')

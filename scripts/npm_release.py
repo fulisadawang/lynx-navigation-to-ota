@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aloka Lynx 前端与工具链 10 个 NPM 包的统一校验、状态检查与幂等发布脚本。"""
+"""Aloka Lynx 前端与工具链 11 个 NPM 包的统一校验、状态检查与幂等发布脚本。"""
 
 import argparse
 import json
@@ -22,6 +22,7 @@ PACKAGE_DIRS = (
     "packages/lynx-canvas",
     "packages/lynx-map",
     "packages/lynx-ui",
+    "packages/lynx-testing",
     "packages/lynx-doctor",
     "packages/lynx-skills",
     "packages/lynx-mcp",

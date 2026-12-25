@@ -1,6 +1,6 @@
 {
   "name": "@aloka-lynx/mcp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Official zero-dependency local Stdio MCP Server for Aloka Lynx SDK v1.2.0 (API search, 38+40 capability matrix, component specs, Android/iOS host integration codegen, project scaffolding, doctor diagnostics, and PrimJS static linter).",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",

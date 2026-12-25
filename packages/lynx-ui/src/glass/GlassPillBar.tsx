@@ -6,7 +6,7 @@ import {
   type GlassMaterial,
   type GlassOptions,
 } from './glass-design.js'
-import './xelement-ext.d.ts'
+import type {} from './xelement-ext.js'
 
 export type GlassPillItem = {
   readonly id: string

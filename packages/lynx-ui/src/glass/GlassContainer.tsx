@@ -4,7 +4,7 @@ import {
   resolveGlassDesign,
   type GlassOptions,
 } from './glass-design.js'
-import './xelement-ext.d.ts'
+import type {} from './xelement-ext.js'
 
 export type GlassContainerProps = {
   /** Distance in px at which sibling glass surfaces begin merging on iOS 26+. */

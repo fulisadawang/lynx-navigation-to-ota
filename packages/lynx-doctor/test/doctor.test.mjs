@@ -326,3 +326,158 @@ test('--check-ai detects invalid .mcp.json and SDK version drift in AGENTS.md / 
     fs.rmSync(workDir, { recursive: true, force: true })
   }
 })
+
+function upgradeProjectWithLynxUi(targetDir, overrides = {}) {
+  const webPkgPath = path.join(targetDir, 'web/package.json')
+  const webPkg = JSON.parse(fs.readFileSync(webPkgPath, 'utf8'))
+  webPkg.dependencies = {
+    ...(webPkg.dependencies ?? {}),
+    '@lynx-js/lynx-ui': '^3.146.0',
+    '@lynx-js/luna-styles': '^0.2.3',
+    ...(overrides.dependencies ?? {}),
+  }
+  webPkg.devDependencies = {
+    ...(webPkg.devDependencies ?? {}),
+    tailwindcss: '^3.4.17',
+    '@lynx-js/tailwind-preset': '^0.6.0',
+    '@lynx-js/luna-tailwind': '^0.2.3',
+    '@types/react': '^18.3.28',
+    vitest: '^3.2.7',
+    ...(overrides.devDependencies ?? {}),
+  }
+  for (const key of overrides.deleteDeps ?? []) {
+    delete webPkg.dependencies[key]
+    delete webPkg.devDependencies[key]
+  }
+  fs.writeFileSync(webPkgPath, JSON.stringify(webPkg, null, 2), 'utf8')
+
+  const lynxConfigPath = path.join(targetDir, 'web/lynx.config.ts')
+  if (overrides.lynxConfig !== undefined) {
+    fs.writeFileSync(lynxConfigPath, overrides.lynxConfig, 'utf8')
+  } else {
+    fs.writeFileSync(
+      lynxConfigPath,
+      `import { defineConfig } from '@lynx-js/rspeedy'
+import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'
+export default defineConfig({
+  plugins: [pluginReactLynx({ engineVersion: '4.3.0', enableNewGesture: true })],
+})
+`,
+      'utf8',
+    )
+  }
+}
+
+test('project with @lynx-js/lynx-ui + Tailwind v3.4 + enableNewGesture + @types/react + vitest@^3.2.7 passes --strict --check-ai with 0 failures and 0 warnings', () => {
+  const { workDir, targetDir } = createSampleProject(['core', 'map'], { includeAi: true })
+  try {
+    upgradeProjectWithLynxUi(targetDir)
+    fs.writeFileSync(
+      path.join(targetDir, 'web/src/App.tsx'),
+      `import { KeyboardAwareRoot } from '@lynx-js/lynx-ui'
+// Do NOT pass keyboardBehavior=resize in comments — comments must be ignored
+export function App() {
+  return <KeyboardAwareRoot><view><text>OK</text></view></KeyboardAwareRoot>
+}
+`,
+      'utf8',
+    )
+
+    const res = invokeDoctorCli(['--dir', targetDir, '--strict', '--check-ai', '--json'])
+    assert.equal(res.status, 0, res.stderr || res.stdout)
+    const report = JSON.parse(res.stdout)
+    assert.equal(report.ok, true)
+    assert.equal(report.summary.fail, 0)
+    assert.equal(report.summary.warn, 0)
+    for (const id of [
+      'web-lynx-ui-styling',
+      'web-lynx-ui-gesture',
+      'web-lynx-ui-types',
+      'web-vitest-version',
+      'android-keyboard-double-shift',
+    ]) {
+      const check = report.checks.find((c) => c.id === id)
+      assert.equal(check?.status, 'PASS', `Expected ${id} to PASS, got ${JSON.stringify(check)}`)
+    }
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true })
+  }
+})
+
+test('detects Tailwind v4 FAIL, missing enableNewGesture WARN, missing @types/react WARN, vitest v4+ FAIL, and android-keyboard-double-shift WARN', () => {
+  const { workDir, targetDir } = createSampleProject(['core'], { includeAi: false })
+  try {
+    upgradeProjectWithLynxUi(targetDir, {
+      devDependencies: {
+        tailwindcss: '^4.0.0',
+        vitest: '^4.1.0',
+      },
+      deleteDeps: ['@types/react'],
+      lynxConfig: `import { defineConfig } from '@lynx-js/rspeedy'
+import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin'
+export default defineConfig({
+  plugins: [pluginReactLynx({ engineVersion: '4.3.0' })],
+})
+`,
+    })
+    fs.writeFileSync(
+      path.join(targetDir, 'web/src/App.tsx'),
+      `import { KeyboardAwareRoot } from '@lynx-js/lynx-ui'
+import { navigate } from '@aloka-lynx/bridge'
+export function App() {
+  const open = () => navigate({ path: 'chat.lynx.bundle?keyboardBehavior=resize' })
+  return <KeyboardAwareRoot><view bindtap={open}><text>Chat</text></view></KeyboardAwareRoot>
+}
+`,
+      'utf8',
+    )
+
+    const report = runDoctor({ dir: targetDir, strict: true })
+    assert.equal(report.ok, false)
+
+    const styling = report.checks.find((c) => c.id === 'web-lynx-ui-styling')
+    assert.equal(styling?.status, 'FAIL')
+    assert.equal(styling?.targetFile, 'web/package.json')
+    assert.match(styling?.fixSnippet ?? '', /"tailwindcss": "\^3\.4\.17"/)
+
+    const gesture = report.checks.find((c) => c.id === 'web-lynx-ui-gesture')
+    assert.equal(gesture?.status, 'WARN')
+    assert.equal(gesture?.targetFile, 'web/lynx.config.ts')
+    assert.match(gesture?.fixSnippet ?? '', /enableNewGesture: true/)
+
+    const types = report.checks.find((c) => c.id === 'web-lynx-ui-types')
+    assert.equal(types?.status, 'WARN')
+    assert.equal(types?.targetFile, 'web/package.json')
+    assert.match(types?.fixSnippet ?? '', /@types\/react/)
+
+    const vitestCheck = report.checks.find((c) => c.id === 'web-vitest-version')
+    assert.equal(vitestCheck?.status, 'FAIL')
+    assert.equal(vitestCheck?.targetFile, 'web/package.json')
+    assert.match(vitestCheck?.fixSnippet ?? '', /"vitest": "\^3\.2\.7"/)
+
+    const kbCheck = report.checks.find((c) => c.id === 'android-keyboard-double-shift')
+    assert.equal(kbCheck?.status, 'WARN')
+    assert.equal(kbCheck?.targetFile, 'web/src/App.tsx')
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true })
+  }
+})
+
+test('warns on web-lynx-ui-styling when @lynx-js/luna-styles or tailwindcss / @lynx-js/tailwind-preset is missing', () => {
+  const { workDir, targetDir } = createSampleProject(['core'], { includeAi: false })
+  try {
+    upgradeProjectWithLynxUi(targetDir, {
+      deleteDeps: ['@lynx-js/luna-styles', '@lynx-js/tailwind-preset'],
+    })
+
+    const report = runDoctor({ dir: targetDir, strict: true })
+    assert.equal(report.ok, false)
+    const styling = report.checks.find((c) => c.id === 'web-lynx-ui-styling')
+    assert.equal(styling?.status, 'WARN')
+    assert.equal(styling?.targetFile, 'web/package.json')
+    assert.match(styling?.detail ?? '', /@lynx-js\/luna-styles/)
+    assert.match(styling?.detail ?? '', /@lynx-js\/tailwind-preset/)
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true })
+  }
+})

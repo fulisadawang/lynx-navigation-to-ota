@@ -39,6 +39,11 @@ Use this workflow whenever auditing an Aloka Lynx project, running automated sel
 | Check ID | Enforced Invariant | Auto-Fix Action |
 | :--- | :--- | :--- |
 | `version-web` | All `@aloka-lynx/*` in `web/package.json` satisfy `>=1.2.0 <2.0.0` | Upgrade `@aloka-lynx/*` dependencies to `"^1.2.0"` |
+| `web-lynx-ui-styling` | When `@lynx-js/lynx-ui` is installed: `tailwindcss` is NOT v4+ (`FAIL`) and `@lynx-js/luna-styles` + `tailwindcss` + `@lynx-js/tailwind-preset` are present (`WARN`) | Pin `"tailwindcss": "^3.4.17"` and install `@lynx-js/luna-styles`, `@lynx-js/tailwind-preset`, `@lynx-js/luna-tailwind` |
+| `web-lynx-ui-gesture` | When `@lynx-js/lynx-ui` is installed: `web/lynx.config.{ts,mjs,js}` enables `enableNewGesture: true` (`WARN`) | Add `enableNewGesture: true` inside `pluginReactLynx({ ... })` |
+| `web-lynx-ui-types` | When `@lynx-js/lynx-ui` is installed: `@types/react` is present in `web/package.json` (`WARN`) | Add `"@types/react": "^18.3.28"` to `devDependencies` |
+| `web-vitest-version` | When both `vitest` and `@lynx-js/react` are installed: `vitest` major version `< 4` (`FAIL`) | Pin `"vitest": "^3.2.7"` for `@lynx-js/react/testing-library` + `@aloka-lynx/testing` |
+| `android-keyboard-double-shift` | `web/src/**` does NOT combine `KeyboardAwareRoot` with `keyboardBehavior=resize` (`WARN`) | Remove `?keyboardBehavior=resize` from `KeyboardAwareRoot` pages (keep default `system` or `nothing`) |
 | `android-min-sdk` | Android `defaultConfig.minSdk >= 26` | Set `minSdk = 26` in `android/app/build.gradle(.kts)` |
 | `version-android` | Uses `platform("com.aloka.lynx:lynx-bom:1.2.0")` & aligned coords | Add `lynx-bom:1.2.0` platform dependency |
 | `android-manifest-exported` | `LynxShellActivity` is **never** `android:exported="true"` | Remove override or set `android:exported="false"` |

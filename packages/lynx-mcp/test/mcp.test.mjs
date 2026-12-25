@@ -392,3 +392,133 @@ test('E2E LSP Content-Length framing compatibility (multi-byte UTF-8 safe)', asy
     await client.close()
   }
 })
+
+test('v1.2.2 MCP specs, routing aliases, 3 new PrimJS lint rules, and Android Deep Link forwarding', async () => {
+  const client = createStdioMcpClient({ framing: 'ndjson' })
+  try {
+    await client.request('initialize', {
+      protocolVersion: '2024-11-05',
+      capabilities: {},
+      clientInfo: { name: 'mcp-v122-test', version: '1.0.0' },
+    })
+    client.notify('notifications/initialized', {})
+
+    // 1. New COMPONENT_SPECS entries
+    for (const comp of [
+      'LunaThemeProvider',
+      'StickToEnd',
+      'GlassDock',
+      'GlassNavBar',
+      '@aloka-lynx/bridge/react',
+      'useTheme',
+      'accessibility.announce',
+      '@aloka-lynx/testing',
+      'installAlokaTestHost',
+    ]) {
+      const res = await client.request('tools/call', {
+        name: 'aloka_get_component_spec',
+        arguments: { component: comp },
+      })
+      const data = JSON.parse(res.result.content[0].text)
+      assert.equal(data.found, true, `Expected spec for ${comp}`)
+      assert.ok(Array.isArray(data.props) && data.props.length > 0)
+      assert.ok(typeof data.tsxExample === 'string' && data.tsxExample.length > 30)
+    }
+
+    // 2. Standard UI component routing aliases -> official @lynx-js/lynx-ui + Luna + Tailwind v3
+    for (const uiComp of [
+      'Button',
+      'Input',
+      'TextArea',
+      'Dialog',
+      'Sheet',
+      'Popover',
+      'Tooltip',
+      'Toast',
+      'Switch',
+      'Checkbox',
+      'RadioGroup',
+      'Slider',
+      'Tabs',
+      'TabGroup',
+      'Form',
+      'FeedList',
+      'ScrollCoordinator',
+      'Swiper',
+      'ViewPager',
+    ]) {
+      const res = await client.request('tools/call', {
+        name: 'aloka_get_component_spec',
+        arguments: { component: uiComp },
+      })
+      const data = JSON.parse(res.result.content[0].text)
+      assert.equal(data.found, true, `Expected routing spec for ${uiComp}`)
+      assert.equal(data.npmPackage, '@lynx-js/lynx-ui')
+      assert.equal(data.recommendedSkill, '@lynx-js/skill-lynx-ui')
+      assert.match(data.primjsNotes.join(' '), /@lynx-js\/luna-styles/)
+      assert.match(data.primjsNotes.join(' '), /@lynx-js\/tailwind-preset/)
+      assert.match(data.primjsNotes.join(' '), /web\/src\/components\/ui\//)
+    }
+
+    // 3. New PrimJS lint rules: no-angularlynx-imports, lynx-ui-headless-unstyled, keyboard-aware-double-shift
+    const badUiTsx = [
+      "import { Button as OldBtn } from '@angularlynx/ui'",
+      "import { Card } from '@blotch/dolan'",
+      "import { Button, Switch, KeyboardAwareRoot } from '@lynx-js/lynx-ui'",
+      "import { navigate } from '@aloka-lynx/bridge'",
+      'export function BrokenUi() {',
+      '  const go = () => navigate({ path: "chat.lynx.bundle?keyboardBehavior=resize" })',
+      '  return (',
+      '    <KeyboardAwareRoot>',
+      '      <Button bindtap={go}><text>Go</text></Button>',
+      '      <Switch checked={true} />',
+      '      <Button className="bg-primary px-4 py-2"><text>Styled OK</text></Button>',
+      '    </KeyboardAwareRoot>',
+      '  )',
+      '}',
+    ].join('\n')
+
+    const lintRes = await client.request('tools/call', {
+      name: 'aloka_check_primjs_code',
+      arguments: { code: badUiTsx, filename: 'BrokenUi.tsx' },
+    })
+    const lintData = JSON.parse(lintRes.result.content[0].text)
+    assert.equal(lintData.ok, false)
+
+    const angularImports = lintData.diagnostics.filter((d) => d.ruleId === 'no-angularlynx-imports')
+    assert.equal(angularImports.length, 2)
+    assert.equal(angularImports[0].severity, 'error')
+
+    const unstyled = lintData.diagnostics.filter((d) => d.ruleId === 'lynx-ui-headless-unstyled')
+    assert.equal(unstyled.length, 2, 'Expected only unstyled <Button> and <Switch> to warn, not styled <Button>')
+    assert.equal(unstyled[0].severity, 'warning')
+
+    const doubleShift = lintData.diagnostics.filter((d) => d.ruleId === 'keyboard-aware-double-shift')
+    assert.equal(doubleShift.length, 1)
+    assert.equal(doubleShift[0].severity, 'warning')
+
+    // 4. Android host codegen includes post-activation LynxHost.onNewIntent(this, intent) alongside iOS handleOpenURL
+    const hostRes = await client.request('tools/call', {
+      name: 'aloka_generate_host_integration',
+      arguments: {
+        platform: 'both',
+        packageName: 'com.acme.deeplink',
+        appName: 'AcmeDeepLink',
+        features: ['core'],
+      },
+    })
+    const hostData = JSON.parse(hostRes.result.content[0].text)
+    const mainActivity =
+      hostData.android.files['android/app/src/main/java/com/acme/deeplink/MainActivity.kt']
+    assert.ok(mainActivity, 'Expected Android MainActivity.kt in host integration output')
+    assert.match(mainActivity, /activateAfterPrivacyConsent\(\)/)
+    assert.match(mainActivity, /LynxHost\.onNewIntent\(this, intent\)/)
+    assert.match(mainActivity, /override fun onNewIntent\(intent: Intent\)/)
+    assert.match(
+      hostData.ios.files['ios/App/AppDelegate.swift'],
+      /LynxHost\.handleOpenURL\(url\)/,
+    )
+  } finally {
+    await client.close()
+  }
+})

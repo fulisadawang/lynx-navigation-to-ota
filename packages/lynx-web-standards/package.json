@@ -1,6 +1,6 @@
 {
   "name": "@aloka-lynx/web-standards",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Web Standards runtime gap-fill for Aloka Lynx: crypto, WebSocket, TextEncoder/TextDecoder (streaming), ReadableStream, streamFetch, and EventSource.",
   "type": "module",
   "peerNativeSdk": ">=1.2.0 <2.0.0",

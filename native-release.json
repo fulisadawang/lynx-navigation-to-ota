@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "1.2.0",
-  "npmVersion": "1.2.1",
+  "npmVersion": "1.2.2",
   "tagPrefix": "native-v",
   "repository": "fulisadawang/lynx-navigation-to-ota",
   "lynxVersion": "4.3.0",

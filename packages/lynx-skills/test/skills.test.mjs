@@ -10,6 +10,7 @@ import {
   ALOKA_MCP_SERVER_NAME,
   installSkills,
   listSkills,
+  LYNX_UI_SKILL_GUIDANCE,
   mergeMcpConfigFile,
   OFFICIAL_SKILL_NAMES,
   parseSkillFrontmatter,
@@ -268,4 +269,38 @@ test('selective --agent install only writes to the requested agent layout and re
   const brokenMcpPath = path.join(tmpDir, 'broken.mcp.json')
   fs.writeFileSync(brokenMcpPath, '{ invalid json ')
   assert.throws(() => mergeMcpConfigFile(brokenMcpPath), /invalid JSON/)
+})
+
+test('install --with-lynx-ui emits official @lynx-js/skill-lynx-ui pairing guidance in text and JSON while preserving default output', (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aloka-lynx-skills-ui-'))
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+
+  // Without --with-lynx-ui: lynxUiGuidance is omitted for backward compatibility
+  const defaultJson = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [CLI_PATH, 'install', '--dir', tmpDir, '--agent', 'codex', '--json'],
+      { encoding: 'utf8' },
+    ),
+  )
+  assert.equal(defaultJson.lynxUiGuidance, undefined)
+
+  // With --with-lynx-ui: text output includes @lynx-js/skill-lynx-ui guidance
+  const textOut = execFileSync(
+    process.execPath,
+    [CLI_PATH, 'install', '--dir', tmpDir, '--agent', 'codex', '--with-lynx-ui'],
+    { encoding: 'utf8' },
+  )
+  assert.match(textOut, /@lynx-js\/skill-lynx-ui/)
+  assert.match(textOut, /tailwindcss@\^3\.4\.17|Tailwind v4/)
+
+  // With --with-lynx-ui --json: structured metadata matches LYNX_UI_SKILL_GUIDANCE
+  const uiJson = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [CLI_PATH, 'install', '--dir', tmpDir, '--agent', 'codex', '--with-lynx-ui', '--json'],
+      { encoding: 'utf8' },
+    ),
+  )
+  assert.deepEqual(uiJson.lynxUiGuidance, LYNX_UI_SKILL_GUIDANCE)
 })

@@ -1,7 +1,7 @@
 /**
  * @aloka-lynx/mcp - Static PrimJS 4.3 & ReactLynx Runtime Pitfall Scanner.
  *
- * Detects 8 high-frequency runtime landmines in ReactLynx TSX/TS source code:
+ * Detects 11 high-frequency runtime landmines in ReactLynx TSX/TS source code:
  * 1. `primjs-no-new-url`: Direct `new URL(...)` usage
  * 2. `lynx-no-flex-shorthand`: Inline `style` numeric `flex: 1` shorthand
  * 3. `lynx-android-safe-area-top`: Using `insets.top` without `isAndroid && hasNativeNavBar` guard
@@ -10,6 +10,9 @@
  * 6. `lynx-map-marker-rotated-asymmetric`: `<LynxMapMarker>` flattened rotated asymmetric teardrop
  * 7. `primjs-unshimmed-es2022`: Unshimmed `Object.hasOwn` / `.at(` / `.replaceAll(`
  * 8. `security-hardcoded-api-key`: Hardcoded suspected AMap Key / secret token literal
+ * 9. `no-angularlynx-imports`: Imports from `@angularlynx/*` or `@blotch/*`
+ * 10. `lynx-ui-headless-unstyled`: Unstyled interactive `@lynx-js/lynx-ui` headless primitives
+ * 11. `keyboard-aware-double-shift`: Combining `KeyboardAwareRoot` with `keyboardBehavior=resize`
  */
 
 /**
@@ -336,6 +339,105 @@ export function checkPrimJsCode({ code, filename = 'Component.tsx' }) {
         fixSuggestion:
           'Remove hardcoded credentials from source code. Inject AMap keys natively via `AMAP_API_KEY` env / `local.properties` -> `BuildConfig.AMAP_API_KEY` (Android) or `Info.plist` (iOS), and issue short-lived tokens at runtime.',
         fixSnippet: `// Android build.gradle.kts:\n// val amapApiKey = providers.environmentVariable("AMAP_API_KEY").orElse("").get()`,
+      })
+    }
+  }
+
+  // 9. Disallowed `@angularlynx/*` or `@blotch/*` imports
+  for (const match of cleaned.matchAll(
+    /(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)['"](@(?:angularlynx|blotch)\/[^'"]+)['"]/g,
+  )) {
+    const pkg = match[1]
+    addDiagnostic({
+      ruleId: 'no-angularlynx-imports',
+      severity: 'error',
+      offset: match.index,
+      message: `Disallowed import from \`${pkg}\`. \`@angularlynx/*\` and \`@blotch/*\` packages are not part of Aloka Lynx SDK.`,
+      fixSuggestion:
+        'Replace with official `@aloka-lynx/*` packages (`@aloka-lynx/bridge`, `@aloka-lynx/capabilities`, `@aloka-lynx/ui`, `@aloka-lynx/canvas`, `@aloka-lynx/map`, `@aloka-lynx/web-standards`, `@aloka-lynx/testing`) or `@lynx-js/lynx-ui` + `@lynx-js/luna-styles` for standard UI primitives.',
+      fixSnippet: `import { Button } from '@lynx-js/lynx-ui'\nimport { LunaThemeProvider, AreaChart } from '@aloka-lynx/ui'`,
+    })
+  }
+
+  // 10. Unstyled headless interactive `@lynx-js/lynx-ui` primitives
+  const importsLynxUi = /from\s+['"]@lynx-js\/lynx-ui(?:\/[^'"]*)?['"]/.test(cleaned)
+  if (importsLynxUi) {
+    const headlessTagRegex =
+      /<(Button|Switch|Checkbox|DialogContent|SheetContent|Input|Slider)(?=[\s/>])/g
+    for (const match of cleaned.matchAll(headlessTagRegex)) {
+      const prevChar = match.index > 0 ? cleaned[match.index - 1] : ''
+      if (/[A-Za-z0-9_$]/.test(prevChar)) continue // skip TS generics like useRef<Input>(null)
+
+      const tagName = match[1]
+      const attrStart = match.index + 1 + tagName.length
+      let pos = attrStart
+      let braceDepth = 0
+      let quote = null
+      while (pos < cleaned.length) {
+        const ch = cleaned[pos]
+        if (quote) {
+          if (ch === '\\' && pos + 1 < cleaned.length) {
+            pos += 2
+            continue
+          }
+          if (ch === quote) quote = null
+          pos += 1
+          continue
+        }
+        if (ch === "'" || ch === '"' || ch === '`') {
+          quote = ch
+          pos += 1
+          continue
+        }
+        if (ch === '{') {
+          braceDepth += 1
+          pos += 1
+          continue
+        }
+        if (ch === '}') {
+          braceDepth = Math.max(0, braceDepth - 1)
+          pos += 1
+          continue
+        }
+        if (braceDepth === 0 && ch === '>') {
+          break
+        }
+        pos += 1
+      }
+
+      const attrSlice = cleaned.slice(attrStart, pos)
+      const hasClassName = /\bclassName\s*=/.test(attrSlice)
+      const hasStyle = /\bstyle\s*=/.test(attrSlice)
+      if (!hasClassName && !hasStyle) {
+        addDiagnostic({
+          ruleId: 'lynx-ui-headless-unstyled',
+          severity: 'warning',
+          offset: match.index,
+          message: `\`<${tagName}>\` from \`@lynx-js/lynx-ui\` is rendered with neither \`className\` nor \`style\`. \`@lynx-js/lynx-ui\` primitives are 100% headless and render with no visual skin by default.`,
+          fixSuggestion:
+            'Apply Tailwind v3 + `@lynx-js/luna-styles` utility classes via `className` (or explicit `style`), or wrap the primitive in a styled local component under `web/src/components/ui/`.',
+          fixSnippet: `<${tagName} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground" />`,
+        })
+      }
+    }
+  }
+
+  // 11. Combining `KeyboardAwareRoot` with `keyboardBehavior=resize` (Android 2x double-shift)
+  const hasKeyboardAwareRoot = /\bKeyboardAwareRoot\b/.test(cleaned)
+  if (hasKeyboardAwareRoot) {
+    const resizeMatch =
+      cleaned.match(/\bkeyboardBehavior\s*=\s*resize\b/i) ??
+      cleaned.match(/\bkeyboardBehavior\s*[:=]\s*['"]resize['"]/i)
+    if (resizeMatch && typeof resizeMatch.index === 'number') {
+      addDiagnostic({
+        ruleId: 'keyboard-aware-double-shift',
+        severity: 'warning',
+        offset: resizeMatch.index,
+        message:
+          'File combines `KeyboardAwareRoot` with `keyboardBehavior=resize`. On Android fullscreen `LynxShellActivity` pages this triggers both native `imeBottom` padding and `KeyboardAwareRoot` translation (2x double-shift).',
+        fixSuggestion:
+          'Remove `keyboardBehavior=resize` on pages wrapped in `KeyboardAwareRoot` (keep default `system` or `keyboardBehavior=nothing`). Reserve `?keyboardBehavior=resize` strictly for plain pages without `KeyboardAwareRoot`.',
+        fixSnippet: `// Omit keyboardBehavior=resize when using KeyboardAwareRoot:\nnavigate({ path: 'chat.lynx.bundle' })`,
       })
     }
   }
